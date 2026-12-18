@@ -1,0 +1,33 @@
+ // Фонари на газоне. Консоль и световое пятно направлены к дорожке.
+ function lantern(x,z,X,Z,h=3.55){
+  const a=-Math.atan2(Z-z,X-x),dx=Math.cos(a),dz=-Math.sin(a)
+  pole(x,z,h,.056,frame)
+  item(tube,frame,x,.145,z,.105,.39,.105)
+  item(tube,0x937251,x,.36,z,.067,.055,.067)
+  block(frame,x+dx*.41,h,z+dz*.41,.98,.09,.17,a)
+  item(lampsGeo,white,x+dx*.56,h-.052,z+dz*.56,.61,.024,.124,a)
+  spot(X,Z,Math.abs(dx)>.7?3:5.6,Math.abs(dx)>.7?5.6:3)
+ }
+ function bollard(x,z,X,Z){
+  block(frame,x,.34,z,.125,.78,.125)
+  item(lampsGeo,white,x,.77,z,.115,.12,.115)
+  block(frame,x,.854,z,.15,.055,.15)
+  spot(X,Z,2.45,2.55)
+ }
+ for(const s of [-1,1]){
+  for(const x of [10.8,19.1]){
+   lantern(x*s,-12.56,x*s,-14.5)
+   lantern(x*s,-67.44,x*s,-65.5)
+   for(const k of [-1,1])lantern(30.44*s,-36+k*x,28.5*s,-36+k*x)
+  }
+  for(const z of [-10,-62])lantern(30.45*s,z,28.5*s,z)
+  for(const z of [-24,-39,-49]){
+   const X=z===-39?16.67:17.17
+   lantern((X-1.78)*s,z,X*s,z)
+  }
+  for(const z of [-30,-42])lantern(8.8*s,z,7.25*s,z+(z===-30?-1:1),4.1)
+  bollard(6.66*s,-24.6,5.75*s,-24.6)
+  bollard(3.37*s,-19,5.26*s,-19)
+  bollard(1.15*s,-47.36,.46*s,-47.36)
+  bollard(5.96*s,-54.32,5.96*s,-55.77)
+ }

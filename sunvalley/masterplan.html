@@ -1,0 +1,208 @@
+<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Солнечная долина · Эскиз генплана</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#e5e7da;color:#203f37;font:16px Arial,sans-serif}main{display:grid;grid-template-columns:29% 71%;margin:auto;max-width:1800px;background:#fbf9f1}aside{padding:8% 8% 4%;display:flex;flex-direction:column}small{font:600 clamp(10px,.8vw,15px) Arial;letter-spacing:.15em;text-transform:uppercase;color:#83714c}h1{font:normal clamp(30px,3.85vw,72px)/.97 Georgia;letter-spacing:-.055em;margin:.45em 0 .32em}p{font:clamp(13px,1.1vw,20px)/1.44 Arial;margin:0 0 1.2em;color:#52665c}nav{border-top:1px solid #d5dacd;margin-bottom:1.4em}button{font:inherit;color:inherit;border:0;cursor:pointer;background:none}nav button{width:100%;display:flex;align-items:center;border-bottom:1px solid #d5dacd;padding:.65em .1em;gap:.75em;text-align:left;font-size:clamp(13px,1.18vw,21px)}b{display:grid;place-items:center;width:1.74em;height:1.74em;background:#21483f;border-radius:100%;font-size:.84em;color:white}button:hover,button.is-active{color:#a4482a}button.is-active b{background:#bb5232}.info{margin-top:auto;border-left:3px solid #c58156;padding-left:1em}.info strong{font:normal clamp(18px,1.55vw,29px) Georgia}.info p{margin:.45em 0}footer{padding-top:1.6em;font-size:clamp(11px,.9vw,17px);color:#63776c}section{position:relative;align-self:center}svg{display:block;width:100%;font:3px Arial;fill:#273d34}svg text{text-anchor:middle;dominant-baseline:central}svg .pin{cursor:pointer;outline:none}.pin circle{fill:#21483f;stroke:white;stroke-width:.38}.pin text{fill:white;font-weight:600}.pin:hover circle,.pin:focus circle,.pin.is-active circle{fill:#bc522e;stroke-width:.7}.tools{position:absolute;right:2%;top:2%;background:#fffdf5;border-radius:25px;box-shadow:0 2px 10px #25463024;padding:5px 10px}.tools button{font-size:14px;padding:6px}.tools button[aria-pressed=true]{font-weight:bold;color:#af482f}.route{display:none}.route.is-active{display:block} @media(max-width:980px){main{display:flex;flex-direction:column}aside{display:contents}small,h1,aside>p{margin-left:5%;margin-right:5%}small{margin-top:22px}h1 br{display:none}section{width:100%}nav{order:4;display:grid;grid-template-columns:1fr 1fr;margin:10px 4%;gap:0 6px}.info{order:3;margin:16px 5% 0}footer{order:5;padding:10px 5% 20px}.tools{padding:1px 4px}.tools button{font-size:11px;padding:5px}svg .pin{transform-box:fill-box;transform-origin:center;scale:1.35}}@media print{main{display:grid}aside{display:flex}.tools{display:none}@page{size:landscape;margin:0}}
+</style>
+<main><aside><small>Эскиз генплана　/　05</small><h1>Солнечная <br>долина</h1><p>Четыре корпуса вокруг тихого двора. За «Дубом» — парк, со стороны улицы — бульвар с выходом к кофейне.</p>
+<nav class="js-list"></nav><div class="info" aria-live="polite"><strong class="js-title">Все подъезды выходят во двор</strong><p class="js-text">От фасада корпуса 02 «Ясень» до края проезжей части около 30 м. По бокам квартала две парковки на 48 мест каждая.</p></div><footer>Концепция для портфолио · Размеры условные</footer></aside>
+<section><svg class="js-map" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg" aria-label="Схема четырёх корпусов жилого квартала с парком и боковыми парковками">
+<defs>
+<pattern id="grass" width="5" height="5" patternUnits="userSpaceOnUse"><rect width="5" height="5" fill="#ceddb4"/><path d="M.4 .2h.5m1 2h.3m2 2h.4" stroke="#b7cda0" stroke-width=".22"/></pattern>
+<pattern id="deck" width="1" height="1" patternUnits="userSpaceOnUse"><rect width="1" height="1" fill="#ce9871"/><path d="M0 0H1" stroke="#976749" stroke-width=".15"/></pattern>
+<pattern id="tile" width="2" height="2" patternUnits="userSpaceOnUse"><rect width="2" height="2" fill="#e7dfcc"/><path d="M0 0H2V2" fill="none" stroke="#b6af9f" stroke-width=".12"/></pattern>
+<g id="bench"><rect x="-1.3" y="-.44" width="2.6" height=".88" rx=".16" fill="#986241"/><path d="M-1.25 0H1.25" stroke="#ecc08e" stroke-width=".14"/></g>
+<g id="car"><rect width="4.4" height="1.92" x="-2.2" y="-.96" rx=".52" fill="#263435" opacity=".38" transform="translate(.26 .26)"/><rect width="4.4" height="1.92" x="-2.2" y="-.96" rx=".45" fill="currentColor"/><rect x="-1.38" y="-.83" width="2.71" height="1.66" rx=".32" fill="#43535a"/><rect x="-.89" y="-.74" width="1.63" height="1.48" rx=".15" fill="currentColor"/></g>
+</defs></svg>
+<div class="tools"><button class="js-route" aria-pressed="false">Пешком</button> · <button class="js-drive" aria-pressed="false">На машине</button></div></section></main>
+<script>
+let seed=1031,s=''
+const rand=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296)
+const rect=(x,y,w,h,c,r=0)=>s+='<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" fill="'+c+'" rx="'+r+'"/>'
+const circ=(x,y,r,c)=>s+='<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="'+c+'"/>'
+const path=(d,w,c,extra='')=>s+='<path d="'+d+'" fill="none" stroke="'+c+'" stroke-linejoin="round" stroke-linecap="round" stroke-width="'+w+'" '+extra+'/>'
+const use=(id,x,y,a=0,color='')=>s+='<use href="#'+id+'" transform="translate('+x+' '+y+') rotate('+a+')" color="'+color+'"/>'
+const label=(x,y,t,size=2.4,c='#25453b')=>s+='<text x="'+x+'" y="'+y+'" style="font-size:'+size+'px" fill="'+c+'">'+t+'</text>'
+const grass='url(#grass)',tile='url(#tile)',deck='url(#deck)',pale='#fff8e8',ash='#88908b'
+function tree(x,y,r){
+ const palette=[['#689467','#8eb376','#aac986'],['#456f57','#629766','#91b371'],['#729250','#a3b961','#c1d67e'],['#46775e','#6a9c78','#8dbc8c'],['#ad7042','#d69254','#e9b86b']]
+ const [dark,mid,light]=palette[rand()<.072?4:Math.floor(rand()*4)]
+ circ(x+r*.35,y+r*.49,r*1.03,'#233c2d31')
+ circ(x,y,r*.92,dark)
+ for(let j=0;j<8;j++){
+  let a=j*.785
+  circ(x+r*.54*Math.sin(a),y+r*.54*Math.cos(a),r*(.35+rand()*.21),j>2&&j<7?mid:dark)
+ }
+ circ(x-r*.08,y-r*.12,r*.74,mid)
+ circ(x-r*.27,y-r*.35,r*.43,light)
+ circ(x+r*.17,y-r*.5,r*.24,light)
+}
+function grove(x,y,w,h,n,rad){for(let i=0;i<n;i++)tree(x+w*rand(),y+h*rand(),rad*(.58+.54*rand()))}
+function walk(d,w=2.7){path(d,w+.32,'#adb697');path(d,w,pale)}
+rect(0,0,200,200,grass)
+grove(0,0,200,10,218,4.9);grove(0,3,9,164,165,4);grove(191,5,9,161,165,4)
+grove(9,9,182,49,114,3.95)
+const loop='M71 43 Q62 49 49 49 S12 56 14 34 Q15 15 41 17 C70 20 66 10 96 14 S120 24 147 18 Q187 12 186 34 C185 57 156 50 143 51 Q135 50 129 43 Q124 38 115 38 H85 Q76 38 71 43Z'
+walk(loop,3.2)
+walk('M105 38 Q100 29 105 15 M49 49 Q63 33 59 18')
+// Пруд между двумя настилами
+s+='<path d="M71 27C71 19 81 16 88 18C95 18 101 23 98 29C95 36 84 36 79 34Q70 34 71 27Z" fill="#72a8ab" stroke="#b8c5a5" stroke-width="1"/>'
+walk('M79 14V18 M85 35V38',2.25)
+for(const [x,y] of [[79,18],[85,34]]){
+ rect(x-3.4,y-2,6.8,4,deck,.2)
+ for(let k=-1.5;k<2;k+=.6)path('M'+(x-3.3)+' '+(y+k)+'h6.6',.13,'#885b3b')
+}
+rect(20,23,27,20,'#496857',4);rect(20.45,23.45,26.1,19.1,'#afc783',3.7)
+walk('M34 43L34 48',2)
+for(let i=0;i<4;i++)rect(24+i*2,29,1,4,'#b6784b')
+rect(35,35,8,1.8,deck);circ(38,28,2,'#658c73');circ(38,28,1.4,'#c1d899')
+rect(150,23,27,19,'#476956',2);rect(151,24,25,17,'#7caa91',1)
+path('M152 25h23v15h-23Z M163.5 25v15 M152 29h4v7h-4 M175 29h-4v7h4',.25,pale)
+circ(163.5,32.5,3,pale);circ(163.5,32.5,2.78,'#7caa91');walk('M164 42V50')
+walk('M119 39L120 28H132')
+for(const x of [117,130]){
+ rect(x-4.5,24,9,8,deck,1)
+ rect(x-3,25,6,5,'#986446',.5)
+ path('M'+(x-3)+' 27.5h6',.42,'#e6bc8b')
+ rect(x+3.3,30,1,1.5,'#383d36')
+}
+for(let i=0;i<14;i++)tree((i<7?48:134)+(i%7)*3,55+rand()*4,1.7+rand())
+// Улица, бульвар и боковые парковки
+rect(0,166,200,34,tile);rect(0,171,200,8,ash)
+path('M0 175H200',.22,pale,'stroke-dasharray="4 4"')
+walk('M12 148H188',3.4)
+for(const x of [24,176]){
+ rect(x-8.5,67,17,81,ash,2)
+ rect(x-3,142,6,29,ash)
+ for(const sign of [-1,1]){
+  for(let k=0;k<3;k++){
+   const top=72+k*24
+   const a=x+sign*5.65
+   for(let j=0;j<9;j++)path('M'+(a-2.49)+' '+(top+j*2.65)+'h4.98',.13,pale)
+   for(let j=0;j<8;j++)if(rand()<.72)use('car',a,top+1.325+j*2.65,sign>0?0:180,['#f3ede2','#c5ccc9','#c57957','#4c6869','#e8d6ae'][Math.floor(rand()*5)])
+   rect(a-2.6,top-2.7,5.2,2.6,grass,1);tree(a,top-1.4,1.6)
+  }
+ }
+ for(const y of [63,145])walk("M"+(x+(x<100?5:-5))+" "+(y===63?67:y)+"V"+y+"H"+(x<100?42:158))
+ for(let i=0;i<11;i++){tree(x-11,70+i*7,2+rand());tree(x+11,70+i*7,1.8+rand())}
+ for(let i=0;i<5;i++)rect(x-3+i*1.25,166,.64,4,pale)
+}
+walk('M37 148Q58 171 87 159T137 159Q150 165 163 148',3)
+for(let i=0;i<22;i++){
+ let x=35+i*6.2
+ if(Math.min(...[85,115,100].map(a=>Math.abs(x-a)))>3)tree(x,153+rand()*2,2+rand())
+ if(Math.abs(x-85)>3&&Math.abs(x-115)>3)tree(x,164,1.6+rand())
+}
+walk('M85 148V167')
+for(let i=0;i<7;i++)rect(82.7,171.35+i*1.12,4.6,.65,pale)
+for(const x of [44,156])for(let i=0;i<5;i++)tree(x,111+i*6,2.25)
+for(const x of [42,158])walk('M'+x+' 62V148')
+for(const y of [63,129])walk('M42 '+y+'H72 M128 '+y+'H158')
+// Из двора в парк вдоль обоих торцов «Дуба».
+const oakPaths='M71 43V67H129V43 M85 67V65 M115 67V65 M100 67V71'
+walk(oakPaths,3)
+for(const x of [71,129])walk('M'+x+' 63V148')
+const ring='M100 71H110Q122 71 122 83V103Q122 115 108 115H92Q78 115 78 103V83Q78 71 90 71Z'
+walk(ring,3.4);walk('M100 115V117 M71 81H78 M122 81H129 M71 111H80 M120 111H129')
+walk('M71 117H129',3)
+for(const x of [85,115])walk('M'+x+' 117V120',3.8)
+for(const x of [57,143])for(const y of [81,111])walk('M'+x+' '+y+'H'+(x===57?71:129),3.8)
+for(const x of [74.6,125.4])for(const y of [70,76,87,94,100,106,122,134,141])tree(x,y,2.1)
+for(const x of [66.8,133.2])for(const y of [72,90,98,104,117])tree(x,y,1.75)
+for(const x of [80,120])tree(x,63.5,1.5)
+rect(83,77,25,20,'#dcad70',8);circ(92,86,7.5,'#88b6a1')
+rect(87,84,12,2.5,deck);rect(87,83,4,4,'#a75534');rect(95,83,4,4,'#396557');rect(95.7,87,2.4,5,'#f5dea6')
+rect(101,82,4,1,'#99633e');rect(101,90,4,1,'#99633e')
+walk('M78 88H83 M108 88H122 M78 101H122',2)
+rect(96,104,12,9,deck,.4)
+for(let i=0;i<7;i++)rect(96.3+i*1.75,104,.65,9,'#855437')
+for(const x of [84,90,113,117])for(const y of [105,111])tree(x,y,2.6)
+for(const y of [80,95])tree(116,y,2.6)
+for(const x of [86,94,110,115]){use('bench',x,73.3);use('bench',x,98.8)}
+for(const x of [54,68,96,106,130,146])use('bench',x,150.25)
+for(let i=0;i<10;i++){const x=82+i*4;if(Math.min(Math.abs(x-85),Math.abs(x-115))>3)tree(x,121,1.25);tree(x,144.6,1.36)}
+// Кровли и входы, ориентированные по текущей модели
+function house(x,y,a,id){
+ s+='<g transform="translate('+x+' '+y+') rotate('+a+')">'
+ rect(-23,-5,51,17.6,'#24383136',.6)
+ rect(-25.2,-8.8,50.4,17.6,'#514d46',.35)
+ path('M-24.8 -8.3H24.8L17 0H-17Z',.18,'#ada697','fill="#847d70"')
+ path('M-24.8 8.3H24.8L17 0H-17Z',.18,'#bcb4a4','fill="#646057"')
+ for(const u of [-15,15]){
+  rect(u-1.8,9,3.6,4,tile)
+  for(let i=0;i<6;i++)rect(u-1.8,10+i*.49,3.6,.12,'#8a8278')
+  rect(u-2.1,8,4.2,2.8,'#a49b86')
+  path('M'+(u-1.1)+' 14.7l1.1 -1.35 1.1 1.35Z',.1,'#9f482b','fill="#9f482b"')
+ }
+ for(const u of [-21,-9,9,21])for(const v of [-4.5,4.5])rect(u-1,v,2,1.2,'#403e39')
+ s+='</g>'
+ label(x,y-1.4,'0'+id,3.4,'white')
+ label(x,y+2.3,['','Клён','Ясень','Липа','Дуб'][id],2.75,'white')
+}
+house(57,96,-90,1);house(100,132,180,2);house(143,96,90,3);house(100,52,0,4)
+for(const x of [0,36,115,157])rect(x,186,32,14,'#aca395')
+rect(59,184,42,16,'#776e5e');rect(59,184,42,2,'#396359')
+label(80,192,'Кофейня и маркет',2.75,'white')
+for(let i=0;i<4;i++)circ(105+i%2*5,187+Math.floor(i/2)*5,2.05,pale)
+label(132,168.4,'У Л И Ц А',2.1)
+rect(150,187,46,10,'#fbf9f1',2)
+rect(154,191,10,1.1,'#264339');rect(164,191,10,1.1,'#9ba79a');rect(174,191,10,1.1,'#264339');label(190,191.5,'30 м')
+// Остановки в обоих направлениях, за переходом
+for(const [x,y,angle] of [[66,173,180],[104,177,0]]){
+ s+='<g transform="translate('+x+' '+y+') rotate('+angle+')">'
+ rect(-8,2,16,2.6,'#c5d9db',.25)
+ rect(-4,4,8,1.95,'#315760',.24)
+ rect(-3.8,4.18,7.6,1.5,'#79a4aa',.15)
+ for(const u of [-2,0,2])rect(u,4.18,.14,1.5,pale)
+ rect(-6,-1.27,12,2.54,'#19586a',.52)
+ rect(-5.6,-.93,10.4,1.86,'#e6f2ef',.27)
+ rect(5.1,-.93,.48,1.86,'#102e37',.15)
+ for(const u of [-3,1])rect(u,-.64,1.65,1.28,'#8aafb1',.2)
+ path('M8 0h5m-1.4 -1.1L13 0l-1.4 1.1',.38,pale)
+ s+='</g>'
+}
+const sites=[
+ ['Детская площадка',93,89,'Горка и качели в центре двора. Скамейки вдоль дорожек обращены к площадке.'],
+ ['Тихий сад',102,109,'Пергола, клёны и столы в стороне от качелей. К саду ведёт кольцевая дорожка.'],
+ ['Прогулочный парк',70,36,'В парк ведут две дорожки по обе стороны корпуса 04 «Дуб». По поперечной аллее можно вернуться домой раньше.'],
+ ['Площадка для собак',33,33,'Огороженный участок у западной части парка. Вход со стороны прогулочной дорожки.'],
+ ['Зона барбекю',124,28,'Две беседки на отдельной поляне. Места для грилей условные, их расположение нужно проверить при проектировании.'],
+ ['Спортплощадка',164,33,'Открытая площадка для игры в мяч на дальней стороне парка.'],
+ ['Зелёный бульвар',99,148,'Прогулочная полоса перед домом. Из двора сюда можно выйти с обеих сторон корпуса 02 «Ясень». К переходу ведёт дорожка между деревьями.'],
+ ['Парковка',24,106,'Два боковых кармана по 48 мест. У каждого свой въезд с улицы. До входов можно пройти по внешним дорожкам.'],
+ ['Кофейня и маркет',80,185,'Через дорогу от квартала. Летняя терраса выходит на тротуар.'],
+ ['Остановки автобуса',55,167.6,'Одна остановка у бульвара, вторая — через переход, рядом с кофейней. На каждой стороне предусмотрен навес со скамьёй.'],
+ ['Пруд',85,26,'Два деревянных настила со скамейками. С дальнего берега открывается вид на корпус «Дуб».']
+]
+s+='<g class="route js-foot">'
+for(const d of ['M79 14V18 M85 35V38 M105 38 Q100 29 105 15 M49 49 Q63 33 59 18 M34 43V49 M164 42V50 M119 39L120 28H132',loop,ring,oakPaths,'M70 81H78 M122 81H130 M71 111H80 M120 111H129 M71 67V148H129V67 M71 117H129 M85 117V119 M115 117V119 M85 148V184 M85 169.5H66 M85 180.5H104 M100 115V117 M29 145H42V148H71 M129 148H158V145H171 M42 148V63H71 M158 148V63H129']){
+ path(d,1.35,'white');path(d,.88,'#007e9a','stroke-dasharray="1.7 1"')
+}
+s+='</g><g class="route js-auto">'
+for(const d of ['M0 177H24Q24 177 24 173V71 M200 173H179Q176 173 176 170V71']){
+ path(d,1.5,'white');path(d,.96,'#ba4429','stroke-dasharray="2.4 1"')
+}
+s+='</g>'
+const list=document.querySelector('.js-list')
+sites.forEach(([title,x,y,detail],i)=>{
+ let b=document.createElement('button')
+ b.innerHTML='<b>'+(i+1)+'</b>'+title
+ b.className='js-location';list.append(b)
+ for(const [X,Y] of i===7?[[x,y],[176,y]]:i===9?[[x,y],[116,182]]:[[x,y]]){
+ s+='<g transform="translate('+X+' '+Y+')"><g class="pin js-pin" tabindex="0" role="button" aria-label="'+title+'" data-i="'+i+'">'
+ circ(0,0,3.44,'');label(0,0,i+1,3.2,'white');s+='</g></g>'
+ }
+})
+document.querySelector('.js-map').insertAdjacentHTML('beforeend',s)
+const pins=[...document.querySelectorAll('.js-pin')]
+function select(i){
+ document.querySelector('.js-title').textContent=sites[i][0]
+ document.querySelector('.js-text').textContent=sites[i][3]
+ for(const pin of pins)pin.classList.toggle('is-active',+pin.dataset.i===i)
+ ;[...list.children].forEach((b,j)=>b.classList.toggle('is-active',j===i))
+}
+pins.forEach(p=>{p.onclick=()=>select(+p.dataset.i);p.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();p.onclick()}}})
+;[...list.children].forEach((b,i)=>b.onclick=()=>select(i))
+for(const [btn,g] of [['.js-route','.js-foot'],['.js-drive','.js-auto']]){
+ const b=document.querySelector(btn)
+ b.onclick=()=>b.setAttribute('aria-pressed',document.querySelector(g).classList.toggle('is-active'))
+}
+</script></html>

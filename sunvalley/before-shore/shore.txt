@@ -1,0 +1,117 @@
+// Группы камней и прибрежные травы. Общая линия берега для воды и грунта.
+function shoreline(){
+ const shape=new T.Shape(),tau=Math.PI*2,V=T.Vector3
+ let seed=847
+ const rand=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296)
+ const pos=(a,d=0)=>{
+  const r=1+.068*Math.sin(3*a)+.055*Math.cos(5*a)
+  return [-15+(13.7*r+d)*Math.cos(a),-111+(8.62*r+d)*Math.sin(a)]
+ }
+ const clear=(x,z)=>z>-105&&Math.abs(x+15)<3.84||z<-117&&Math.abs(x+21)<3.84
+ const tint=c=>new T.Color(c).convertSRGBToLinear()
+ const banks=[],faces=[],colors=[]
+ for(let i=0;i<=156;i++){
+  const a=tau*i/156,[x,z]=pos(a)
+  if(i)shape.lineTo(x+15,-z-111);else shape.moveTo(x+15,-z-111)
+  const w=.49+.22*Math.sin(a*7)+.18*Math.cos(a*13)
+  for(const [d,h,c] of [[-.3,-.104,0x393427],[.05,-.009,0x564736],[w,.039,0x816b4f],[w+.33,-.074,0x55552f]]){
+   const [X,Z]=pos(a,d)
+   banks.push(X,h,Z);colors.push(...tint(c).multiplyScalar(.72+.36*rand()).toArray())
+   const b=banks.length/3-1
+   if(i&&b%4)faces.push(b-5,b-1,b,b-5,b,b-4)
+  }
+ }
+ function surface(vertices,indices,rgb){
+  const g=new T.BufferGeometry()
+  g.setAttribute('position',new T.Float32BufferAttribute(vertices,3))
+  g.setAttribute('color',new T.Float32BufferAttribute(rgb,3))
+  g.setIndex(indices);g.computeVertexNormals()
+  const mesh=new T.Mesh(g,new T.MeshLambertMaterial({side:T.DoubleSide,vertexColors:true}))
+  mesh.receiveShadow=true;scene.add(mesh)
+ }
+ surface(banks,faces,colors)
+ // У валунов разные профили, прожилки минералов и тёмная полоса у воды.
+ const rockMat=new T.MeshStandardMaterial({roughness:.87})
+ rockMat.onBeforeCompile=s=>{
+  s.vertexShader='varying vec3 bankPoint;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nbankPoint=(instanceMatrix*vec4(position,1.)).xyz;')
+  s.fragmentShader=`varying vec3 bankPoint;
+   float seedRock(vec3 p){
+    p=fract(p*.1031);p+=dot(p,p.yzx+33.33);return fract((p.x+p.y)*p.z);
+   }
+   float mineral(vec3 p){
+    vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);
+    vec3 x=vec3(1.,0.,0.),y=x.zxy,z=x.yzx;
+    return mix(mix(mix(seedRock(i),seedRock(i+x),f.x),mix(seedRock(i+y),seedRock(i+x+y),f.x),f.y),
+     mix(mix(seedRock(i+z),seedRock(i+x+z),f.x),mix(seedRock(i+y+z),seedRock(i+x+y+z),f.x),f.y),f.z);
+   }
+  `+s.fragmentShader.replace('#include <color_fragment>',`
+   #include <color_fragment>
+   vec3 p=bankPoint;
+   float veins=mineral(p*5.);
+   float wet=smoothstep(.008,.18,p.y+.07*(veins-.5));
+   float grain=.67+.38*veins+.33*mineral(p*37.)+.13*mineral(p*107.);
+   diffuseColor.rgb*=grain*mix(.39,1.,wet);
+  `)
+ }
+ function batch(geo,mat,items){
+  const m=new T.InstancedMesh(geo,mat,items.length)
+  items.forEach(([x,y,z,w,h,d,ry,rx,rz,c],i)=>{
+   m.setMatrixAt(i,new T.Matrix4().compose(new V(x,y,z),new T.Quaternion().setFromEuler(new T.Euler(rx,ry,rz,'YXZ')),new V(w,h,d)))
+   m.setColorAt(i,tint(c))
+  })
+  m.castShadow=m.receiveShadow=true;scene.add(m)
+ }
+ const stones=[[],[],[],[]],tones=[0x92887a,0xaf9e88,0x746e61,0xaba28e,0x857e73,0x6f695f]
+ function stone(a,d,r){
+  const [x,z]=pos(a,d)
+  if(clear(x,z))return
+  const kind=r<.16?3:Math.floor(rand()*3)
+  stones[kind].push([x,.018-r*.09,z,r,r*(.42+.54*rand()),r*(.57+.37*rand()),-a+1.1+rand(),rand()*.47-.23,rand()*.46-.23,tones[Math.floor(rand()*tones.length)]])
+ }
+ for(let i=0;i<710;i++)stone(rand()*tau,rand()*.72-.13,.036+.117*rand())
+ for(const a of [.12,.57,.91,1.93,2.26,2.89,3.21,3.69,4.78,5.22,5.86]){
+  stone(a,.04,.59+rand()*.58)
+  for(let j=0;j<15;j++)stone(a+(rand()-.5)*.31,rand()*1.29-.61,.14+rand()**2*.48)
+ }
+ stones.forEach((items,k)=>{
+  const g=new T.SphereGeometry(1,k===3?7:16,k===3?5:11),p=g.attributes.position
+  for(let j=0;j<p.count;j++){
+   const x=p.getX(j),y=p.getY(j),z=p.getZ(j)
+   const r=1+.094*Math.sin(x*4+y*2+k)*Math.cos(5*z-y)+.08*Math.sin(y*5+z*3+k)
+   const bend=t=>Math.sign(t)*Math.pow(Math.abs(t),.72+k*.065)
+   p.setXYZ(j,bend(x)*r+y*.13,Math.min(.84+.13*x-.1*z,bend(y)*r),bend(z)*r-x*.12)
+  }
+  g.computeVertexNormals();batch(g,rockMat,items)
+ })
+ const blades=[],tri=[],rgb=[],stems=[],heads=[]
+ for(const a of [.34,.8,1.09,2.08,2.55,2.71,3.44,3.91,4.95,5.57,6.09]){
+  for(let j=0;j<35;j++){
+   const [x,z]=pos(a+(rand()-.5)*.28,rand()*1.21-.34)
+   if(clear(x,z))continue
+   const h=.45+rand()*.86
+   if(j%4===0){
+    const H=h+.26
+    stems.push([x,H*.5-.05,z,.011,H,.011,0,0,0,0x717335])
+    heads.push([x,H-.086,z,.029,.152,.029,0,0,0,0x6a3e21])
+   }
+   for(let k=0;k<8;k++){
+    const b=rand()*tau,u=Math.cos(b),v=Math.sin(b),reach=.16+.43*rand(),H=h*(.56+.44*rand())
+    const c=tint([0x8c993e,0x596832,0x6c8036,0xb2a454][k%4])
+    for(let i=0;i<=4;i++){
+     const t=i*.25,w=.025*(1-t*t),d=reach*t*t
+     for(const s of [-1,1]){
+      blades.push(x+u*d+v*s*w,H*t-.078-.4*d*t,z+v*d-u*s*w)
+      rgb.push(...c.clone().multiplyScalar(.29+t*.94).toArray())
+     }
+     const l=blades.length/3-1
+     if(i)tri.push(l-3,l-2,l,l-3,l,l-1)
+    }
+   }
+  }
+ }
+ surface(blades,tri,rgb)
+ const mat=new T.MeshLambertMaterial()
+ batch(new T.CylinderGeometry(.66,1,1,5),mat,stems)
+ batch(new T.SphereGeometry(1,8,7),mat,heads)
+ return shape
+}

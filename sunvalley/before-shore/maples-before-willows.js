@@ -1,0 +1,133 @@
+// Клёны на газоне. Размеры в метрах, Y вверх.
+function plantMaples(){
+ const V=T.Vector3, up=new V(0,1,0)
+ let seed=25431
+ const rnd=()=>((seed=Math.imul(1664525,seed)+1013904223>>>0)/4294967296)
+ const twig={p:[],c:[],i:[]}, leaves={p:[],c:[],i:[],uv:[]}
+ const direction=(a,y)=>new V(Math.cos(a),y,Math.sin(a)).normalize()
+ // Небольшая веточка с резными листьями для прозрачных участков кроны.
+ function spray(){
+  const canvas=document.createElement('canvas')
+  canvas.width=canvas.height=256
+  const ctx=canvas.getContext('2d')
+  const shape=new Path2D('M0 0 L-15 4 -13 -2 -24 -9 -20 -10 -24 -18 -14 -16 -14 -21 -8 -15 -10 -30 -5 -27 0 -39 5 -27 10 -30 8 -15 14 -21 14 -16 24 -18 20 -10 24 -9 13 -2 15 4 Z')
+  function line(x,y,X,Y,w){
+   ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(X,Y);ctx.lineWidth=w;ctx.stroke()
+  }
+  ctx.strokeStyle='#766038'
+  for(let j=-2;j<=2;j++){
+   const X=128+j*43,Y=53+j*j*18
+   line(128,252,X,Y,2)
+   for(let i=0;i<9;i++){
+    const t=.22+i*.095,x=128+(X-128)*t,y=252+(Y-252)*t
+    const a=j*.34+(i===8?0:(i%2?1:-1)*(.6+rnd()*.76))
+    const bx=x+Math.sin(a)*16,by=y-Math.cos(a)*16
+    line(x,y,bx,by,1.5)
+    ctx.save();ctx.translate(bx,by);ctx.rotate(a)
+    const size=.65+rnd()*.62;ctx.scale(size,size)
+    const c=Math.floor(155+rnd()*100)
+    ctx.fillStyle='rgb('+c+','+c+','+c+')';ctx.fill(shape)
+    ctx.strokeStyle='#ffffff54';line(0,0,0,-31,1.4)
+    ctx.restore()
+   }
+  }
+  return new T.CanvasTexture(canvas)
+ }
+ const map=spray()
+ function branch(a,b,r,s){
+  const d=b.clone().sub(a).normalize()
+  const u=d.clone().cross(new V(1,0,.37)).normalize(),v=d.clone().cross(u)
+  const n=r>.07?9:5,base=twig.p.length/3
+  for(let j=0;j<n;j++){
+   const t=j*2*Math.PI/n,w=u.clone().multiplyScalar(Math.cos(t)).addScaledVector(v,Math.sin(t))
+   twig.p.push(...a.clone().addScaledVector(w,r).toArray(),...b.clone().addScaledVector(w,s).toArray())
+   const light=.65+.6*rnd()
+   for(let k=0;k<2;k++)twig.c.push(.153*light,.096*light,.06*light)
+   const x=base+j*2,y=base+(j+1)%n*2
+   twig.i.push(x,y,x+1,y,y+1,x+1)
+  }
+ }
+ function tuft(p,scale,shade){
+  for(let k=0;k<5;k++){
+   const a=rnd()*6.283,d=direction(a,rnd()*2.4-.95)
+   const u=d.clone().cross(direction(a+1.57,rnd()*3-1.5)).normalize()
+   const w=scale*(.72+rnd()*.57)
+   const origin=p.clone().addScaledVector(d,-w*.12)
+   const base=leaves.p.length/3
+   const c=new T.Color().setHSL(.217+rnd()*.058,.48+rnd()*.28,.12+rnd()*.14).multiplyScalar(shade)
+   for(const [x,y] of [[0,0],[1,0],[1,1],[0,1]]){
+    const pt=origin.clone().addScaledVector(d,w*y).addScaledVector(u,(x-.5)*w)
+    leaves.p.push(...pt.toArray());leaves.uv.push(x,y)
+    leaves.c.push(...c.clone().multiplyScalar(.54+y*.63).toArray())
+   }
+   leaves.i.push(base,base+1,base+2,base,base+2,base+3)
+  }
+ }
+ function maple(x,z,height){
+  const scale=height/8,rotation=rnd()*6.283
+  let start=new V(x,-.08,z)
+  const tint=.77+rnd()*.41, spread=.83+rnd()*.38
+  for(let i=0;i<11;i++){
+   const end=start.clone().addScaledVector(direction(rotation+i*1.6,5+rnd()*6),scale*(i===0?2.28:.48))
+   branch(start,end,scale*(i===0?.225:.146-i*.012),scale*(.134-i*.012))
+   start=end
+   for(let k=0;k<2;k++){
+    const a=rotation+i*2.4+k*3.03+rnd()*.34
+    const len=spread*scale*(2.2+rnd()*.86)*(1-.055*i)
+    const elbow=start.clone().addScaledVector(direction(a,.75+rnd()*.6),len*.51)
+    branch(start,elbow,len*.031,len*.019)
+    for(let j=-1;j<=1;j++){
+     const angle=a+j*.86
+     const fork=elbow.clone().addScaledVector(direction(angle,rnd()*.98+.06),len*.54)
+     branch(elbow,fork,len*.016,.017*scale)
+     for(let t=-1;t<=1;t++){
+      const tip=fork.clone().addScaledVector(direction(angle+t*1.3,rnd()*2-.22),scale*(.42+rnd()*.51))
+      branch(fork,tip,.017*scale,.003*scale)
+      tuft(tip,scale*.83,tint*(.58+i*.052))
+     }
+    }
+   }
+  }
+ }
+ ;[[-31.25,10.6,8.6],[-30,-1,6.2],[-24.8,-13.55,9.1],[-13,-14,7.8],[3,-14,6.5],[21,-14,8.5],[29.8,-8,7.3],[31.25,8.25,8.4],[.3,12.53,5.6]].forEach(args=>maple(...args))
+ function add(data,material,name){
+  const g=new T.BufferGeometry()
+  g.setAttribute('position',new T.Float32BufferAttribute(data.p,3))
+  g.setAttribute('color',new T.Float32BufferAttribute(data.c,3))
+  if(data.uv)g.setAttribute('uv',new T.Float32BufferAttribute(data.uv,2))
+  g.setIndex(data.i);g.computeVertexNormals()
+  const mesh=new T.Mesh(g,material)
+  mesh.name=name;mesh.castShadow=mesh.receiveShadow=true;scene.add(mesh)
+ }
+ add(twig,new T.MeshLambertMaterial({vertexColors:true}),'Maple branches')
+ const foliage=new T.MeshLambertMaterial({vertexColors:true,map,alphaTest:.4,side:T.DoubleSide})
+ const wind={value:0}
+ foliage.onBeforeCompile=shader=>{
+  shader.uniforms.wind=wind
+  shader.fragmentShader=shader.fragmentShader.replace('#include <alphatest_fragment>','#include <alphatest_fragment>\ndiffuseColor.a=1.;')
+  shader.vertexShader='uniform float wind;\n'+shader.vertexShader.replace('#include <begin_vertex>',`
+   #include <begin_vertex>
+   float phase=position.x*.72+position.z*.51;
+   float gust=sin(wind*1.45+phase)+.48*sin(wind*2.4+position.y);
+   transformed.x+=gust*position.y*.007+uv.y*.045*sin(wind*3.7+phase*3.);
+   transformed.z+=uv.y*.04*cos(wind*3.+phase);
+   transformed.y+=uv.y*.035*sin(wind*4.4+phase*5.);
+  `)
+ }
+ add(leaves,foliage,'Maple foliage')
+ const button=$('.js-wind')
+ let last=0,id=0
+ function breeze(now){
+  id=requestAnimationFrame(breeze)
+  if(now-last<60)return
+  wind.value+=Math.min(120,now-last)/1000;last=now
+  if(!frame)draw()
+ }
+ function enable(on){
+  button.setAttribute('aria-pressed',on)
+  cancelAnimationFrame(id)
+  if(on)id=requestAnimationFrame(breeze)
+ }
+ button.onclick=()=>enable(button.getAttribute('aria-pressed')!=='true')
+ enable(!matchMedia('(prefers-reduced-motion: reduce)').matches)
+}

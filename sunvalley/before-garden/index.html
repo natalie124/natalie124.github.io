@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Солнечная долина · Квартал</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#ecebe4;color:#293d34;font:15px Arial,sans-serif;--panel:#fffffff0;--ink:#263e34;--line:#39544422}
+body.is-night{--panel:#1b2839ed;--ink:#f6e9d4;--line:#ffffff30}
+main{height:100dvh;overflow:hidden;position:relative;background:radial-gradient(ellipse at 48% 72%,#c4c5b4,transparent 55%),linear-gradient(#cbdbe2,#f7f4e9 53%,#dfded4);color:var(--ink)}
+canvas{position:absolute;inset:0;touch-action:none;cursor:grab}canvas:active{cursor:grabbing}
+header,footer,.floors{position:absolute;display:flex;align-items:center;gap:6px}
+header{left:4%;right:4%;top:5%;justify-content:space-between;pointer-events:none}
+h1{margin:6px 0;font:normal clamp(27px,3vw,54px)/1 Georgia,serif;letter-spacing:-.04em}
+small{font-size:11px;text-transform:uppercase;letter-spacing:.18em}
+button{color:inherit;font:inherit;border:0;cursor:pointer;background:none;padding:12px 16px;border-radius:32px;pointer-events:auto}
+button:hover{background:var(--line)}button[aria-pressed=true]{background:#29483b;color:white}.is-night button[aria-pressed=true]{color:#22374a;background:#ffebc7}
+.panel{display:flex;gap:2px;background:var(--panel);padding:5px;border-radius:42px;box-shadow:0 5px 24px #2036270d}
+footer{bottom:5%;left:4%;right:4%;justify-content:space-between}
+.floors{right:4%;top:48%;transform:translateY(-50%);flex-direction:column}
+.floors button{width:42px;height:42px;padding:0}
+#finishes button{display:flex;align-items:center;gap:8px}
+i{width:16px;height:16px;border-radius:50%;background:linear-gradient(120deg,var(--a) 50%,var(--b) 50%);border:1px solid #ffffff70}
+#hint{position:absolute;left:4%;bottom:calc(5% + 64px);text-shadow:0 0 6px var(--panel);font-size:13px;opacity:.82;pointer-events:none}
+@media(max-width:760px){body{font-size:13px}header{align-items:flex-start;top:4%}small{font-size:9px}button{padding:10px}.panel{padding:4px}footer{flex-direction:column-reverse;bottom:4%;gap:10px}#hint{bottom:calc(4% + 111px);text-align:center;right:4%}.floors{top:20%;flex-direction:row}.floors button{width:34px;height:34px}#finishes button{gap:4px}#finishes i{width:12px;height:12px}}
+@media(max-height:520px){#hint{display:none}header{top:3%}footer{flex-direction:row;bottom:2%}.floors{top:50%;flex-direction:column}.floors button{height:29px;width:29px}}
+
+.cycle{align-items:center;pointer-events:auto;border-radius:30px}
+.cycle button{width:40px;height:40px;padding:0;font-size:18px}
+.cycle .js-play{font-size:14px}
+.cycle label{width:clamp(185px,21vw,295px);padding:5px 6px 0}
+.cycle span{display:flex;justify-content:space-between;font-size:13px}
+.cycle time{font-variant-numeric:tabular-nums}
+.cycle input{display:block;appearance:none;margin:0;width:100%;height:25px;cursor:pointer;background:linear-gradient(90deg,#233865,#716498 18%,#ffa381 25%,#ffdb91 33%,#88c8ec 49%,#ffbd64 73%,#fc95ac 81%,#524883 89%,#233865) center/100% 6px no-repeat}
+.cycle input::-webkit-slider-thumb{appearance:none;width:14px;height:14px;background:white;border:2px solid #334a50;border-radius:50%;box-shadow:0 1px 4px #0004}
+.cycle input::-moz-range-thumb{background:white;border:2px solid #334a50;border-radius:50%}
+@media(max-width:620px) and (min-height:521px){
+ header{flex-direction:column;gap:14px}.cycle{width:100%}.cycle label{flex:1}
+ .floors{top:calc(4% + 156px)}
+}
+@media(max-height:520px){.cycle label{width:160px}h1{font-size:21px}small{font-size:8px}footer button{padding:7px}}
+header>div:first-child{text-shadow:0 0 5px var(--panel),0 0 14px var(--panel)}
+@media(max-width:900px){#angles button{padding:9px}}
+@media(max-width:900px) and (max-height:520px){footer{flex-wrap:wrap;justify-content:center}footer button{font-size:11px}}
+@media(max-width:980px){#angles button,#finishes button{padding:10px 7px}}@media(max-width:395px){#angles button{padding:10px 5px;font-size:12px}}@media(max-width:340px){#angles button{padding:9px 3px;font-size:11px}}
+#hint{color:white;text-shadow:0 1px 5px #000,0 0 12px #000}
+@media(max-width:1080px){#angles button{padding:9px 7px;font-size:13px}}
+@media(max-width:860px){footer{flex-direction:column-reverse;gap:6px}#hint{display:none}#angles{max-width:100%;flex-wrap:wrap;justify-content:center;border-radius:20px}}
+@media(max-width:540px){#angles{max-width:325px}#angles button{font-size:13px;padding:8px 9px}}
+.js-houses{font-size:12px;margin-bottom:4px;text-shadow:0 0 4px var(--panel)}
+@media(max-width:620px){.js-houses{font-size:11px;margin:0}}
+</style></head>
+<body><main>
+<header><div><small>Солнечная долина &nbsp; / &nbsp; Эскиз 12</small><h1>02 · Ясень</h1><div class="js-houses" hidden>01 Клён　02 Ясень　03 Липа　04 Дуб</div></div><div class="panel cycle">
+<button class="js-play" aria-label="Запустить смену суток">▶</button>
+<label><span><b class="js-phase"></b><time class="js-time"></time></span>
+<input class="js-clock" aria-label="Время суток" type="range" min="0" max="1439" value="840"></label><button class="js-wind" aria-label="Ветер" title="Ветер"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" style="vertical-align:middle"><path d="M3 8h9a3 3 0 1 0-3-3M2 12h17a3 3 0 1 0-3-3M5 16h9a3 3 0 1 1-3 3"/></svg></button>
+<button id="reset" aria-label="Вернуть начальный ракурс" title="Начальный ракурс">↺</button></div></header>
+<div class="panel floors" aria-label="Выделить этаж"></div>
+<div id="hint">Загружаю модель…</div>
+<footer><div class="panel" id="finishes"></div><div class="panel" id="angles"><button>Входы</button><button>Двор</button><button>Сверху</button><button>Скамья</button><button>Подъезд</button><button>Квартал</button><button>Улица</button><button>Терраса</button></div></footer>
+</main>
+<script src="lib/three.min.js"></script><script src="lib/OrbitControls.js"></script><script src="lib/GLTFLoader.js"></script><script src="house-data.js"></script>
+<script>
+// Сцена и камера
+const $=s=>document.querySelector(s), main=$('main'), T=THREE, scene=new T.Scene(),cam=new T.PerspectiveCamera(33,1,.15,600)
+const ren=new T.WebGLRenderer({antialias:true,alpha:true})
+main.prepend(ren.domElement);ren.outputEncoding=T.sRGBEncoding
+ren.shadowMap.enabled=true;ren.shadowMap.type=T.PCFSoftShadowMap;ren.shadowMap.autoUpdate=false
+const orbit=new T.OrbitControls(cam,ren.domElement)
+orbit.maxPolarAngle=Math.PI*.493;orbit.minDistance=12;orbit.enablePan=true;orbit.zoomSpeed=.78
+const hemi=new T.HemisphereLight(0xfffaff,0xffe2cf,.81),sun=new T.DirectionalLight(0xffefd6,1.3)
+scene.add(hemi,sun);sun.position.set(37,53,32);sun.castShadow=true
+Object.assign(sun.shadow.camera,{left:-94,right:94,top:100,bottom:-96,near:1,far:320});sun.shadow.camera.updateProjectionMatrix()
+sun.shadow.mapSize.set(2048,2048);sun.shadow.normalBias=.022;sun.shadow.bias=-.00012
+
+const draw=()=>{sun.position.setLength(150);ren.render(scene,cam)}
+function angle(i=0){
+ $('.js-houses').hidden=i!==5
+ $('h1').textContent=['02 · Ясень','Общий двор','02 · Ясень','У дома','Подъезд 2','Квартал','Улица','Терраса'][i]
+ ;[...$('#angles').children].forEach((b,j)=>b.setAttribute('aria-pressed',i===j))
+ $('.floors').style.display=[1,5,6,7].includes(i)?'none':''
+ $('small').textContent='Солнечная долина  /  Эскиз 12'
+ cam.fov=(i<3||i>=5)?Math.min(63,33/Math.min(1,cam.aspect)):33
+ if(i===7){
+  cam.fov=cam.aspect<1?69:47;cam.updateProjectionMatrix();orbit.minDistance=1.5
+  orbit.target.set(cam.aspect<1?-1.85:0,1.42,-52);cam.position.set(cam.aspect<1?1:4,1.81,cam.aspect<1?-44.7:-43.6)
+  orbit.update();draw();return
+ }
+ if(i===6)cam.fov=2*Math.atan(18/(26*cam.aspect))*180/Math.PI
+ cam.updateProjectionMatrix()
+ orbit.minDistance=i>=3?2.5:12
+ if(i===5||i===6||i===1){
+  const preset=i===5?[0,1,-26,50,102,131]:i===6?[-17,1.65,32,10,6,-20]:[0,1,-36,13,17,19]
+  orbit.target.fromArray(preset)
+  orbit.maxDistance=560
+  const scale=i===6?1:Math.max(1,1.54/cam.aspect*Math.tan(33*Math.PI/360)/Math.tan(cam.fov*Math.PI/360))
+  cam.position.copy(orbit.target).addScaledVector(new T.Vector3().fromArray(preset,3),scale)
+  orbit.update();draw();return
+ }
+ if(i===0){
+  orbit.target.set(0,7,0);cam.position.set(0,23,-58)
+  cam.fov=2*Math.atan(30/(48*cam.aspect))*180/Math.PI;cam.updateProjectionMatrix();orbit.update();draw();return
+ }
+ if(i===4){
+  orbit.target.set(-14.96,1.68,-10.1)
+  cam.position.copy(orbit.target).addScaledVector(new T.Vector3(-2.35,1.26,-11.65),Math.max(1.06,1.06/cam.aspect))
+  orbit.update();draw();return
+ }
+ if(i===3){
+  orbit.target.set(-7,.65,-12.7)
+  cam.position.copy(orbit.target).addScaledVector(new T.Vector3(-1.9,.95,-3.9),Math.max(1.08,1.21/cam.aspect))
+  orbit.update();draw();return
+ }
+ const dist=Math.max(i===2?108:88,126/cam.aspect*Math.tan(33*Math.PI/360)/Math.tan(cam.fov*Math.PI/360)+14)
+ orbit.target.set(0,8.4,0);orbit.maxDistance=dist*2.5
+ cam.position.copy(orbit.target).addScaledVector(new T.Vector3(...[[.46,.057,1],[-.48,.057,-1],[.001,1,.04]][i]).normalize(),dist)
+ orbit.update();draw()
+}
+function size(){
+ cam.aspect=main.clientWidth/main.clientHeight;cam.updateProjectionMatrix()
+ ren.setPixelRatio(Math.min(devicePixelRatio,1.7));ren.setSize(main.clientWidth,main.clientHeight)
+ angle(5)
+}
+orbit.addEventListener('change',draw);window.addEventListener('resize',size);size()
+$('#reset').onclick=()=>angle(5)
+;[...$('#angles').children].forEach((b,i)=>b.onclick=()=>angle(i))
+// Отделка, свет, выделение этажа
+const schemes=[['Шоколад','#795744','#ebca94'],['Лён','#d8c6a9','#464748'],['Камень','#98867a','#f1e5c7']]
+let house,scheme=2,level=0
+const part=o=>Number(o.name.match(/^Level([1-4])/ )?.[1]||0)
+function paint(){
+ if(!house)return
+ house.traverse(o=>{
+ if(!o.isMesh)return
+ const m=o.material,k=m.name
+ if(k==='Brick'||k==='Sand')m.color.set(schemes[scheme][k==='Brick'?1:2]).convertSRGBToLinear()
+ m.emissive.set(0)
+ if(level&&part(o)===level)m.emissive.add(new T.Color(.26,.145,.032))
+ })
+ updateTime(false)
+ ;[...$('.floors').children].forEach(b=>b.setAttribute('aria-pressed',Number(b.dataset.floor)===level))
+ ;[...$('#finishes').children].forEach((b,i)=>b.setAttribute('aria-pressed',i===scheme))
+ draw()
+}
+schemes.forEach(([label,a,b],i)=>{let el=document.createElement('button');el.innerHTML='<i style="--a:'+a+';--b:'+b+'"></i>'+label;el.onclick=()=>{scheme=i;paint()};$('#finishes').append(el)})
+for(let i=4;i>=0;i--){let el=document.createElement('button');el.textContent=i||'Все';el.dataset.floor=i;el.title=i?'Этаж '+i:'Все этажи';el.onclick=()=>{level=i===level?0:i;paint()};$('.floors').append(el)}
+</script>
+<script src="town.js"></script>
+<script src="district-valley.js"></script>
+<script src="residences.js"></script>
+<script src="entry.js"></script>
+<script src="ground.js"></script>
+<script src="court.js"></script>
+<script src="maples.js"></script>
+<script src="glass.js"></script>
+<script src="daylight.js"></script>
+<script>
+new T.GLTFLoader().parse(Uint8Array.from(atob(houseData),c=>c.charCodeAt(0)).buffer,'',g=>{
+ house=g.scene;house.name="02 · Ясень";house.traverse(o=>{if(!o.isMesh)return;o.castShadow=o.receiveShadow=true;o.material=o.material.clone();if(o.material.map)o.material.map.anisotropy=4})
+ const start=scene.children.length
+ scene.add(house);setupLights();plantMaples();furnishCourt();landscapeCourt();const porch=entrances()
+ const local=scene.children.slice(start),landscape=valley(),district=quarter()
+ // Разворачиваем Ясень после создания остальных корпусов.
+ const ash=new T.Group();ash.add(...local);ash.rotation.y=Math.PI;scene.add(ash)
+ window.updateEntry=()=>{porch();landscape();district()};paint()
+ $('#hint').textContent='Вращайте дом и приближайте детали. У корпуса «Ясень» можно выделить этаж.'
+},()=>$('#hint').textContent='Модель не загрузилась')
+</script></body></html>

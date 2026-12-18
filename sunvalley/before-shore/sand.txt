@@ -1,0 +1,25 @@
+ // Бесшовная фактура песка. Отдельный генератор сохраняет расположение камней.
+ function sandMaterial(){
+  const n=512,data=new Uint8Array(n*n*4)
+  let state=751
+  const grain=()=>((state=Math.imul(state,1664525)+1013904223>>>0)/4294967296)
+  const layers=[5,16,55].map(size=>{
+   const grid=Float32Array.from({length:size*size},()=>grain()-.5)
+   const at=(x,y)=>grid[(y%size)*size+x%size]
+   return (x,y)=>{
+    const u=x*size/n,v=y*size/n,i=Math.floor(u),j=Math.floor(v)
+    const f=u-i,g=v-j
+    return (at(i,j)*(1-f)+at(i+1,j)*f)*(1-g)+(at(i,j+1)*(1-f)+at(i+1,j+1)*f)*g
+   }
+  })
+  for(let y=0;y<n;y++)for(let x=0;x<n;x++){
+   const i=(y*n+x)*4
+   const shade=208+layers[0](x,y)*33+layers[1](x,y)*24+layers[2](x,y)*16+(grain()+grain()-1)*67-(grain()<.035?62:0)
+   data[i]=data[i+1]=data[i+2]=Math.min(255,shade);data[i+3]=255
+  }
+  const map=new T.DataTexture(data,n,n,T.RGBAFormat)
+  map.wrapS=map.wrapT=T.RepeatWrapping
+  map.magFilter=T.LinearFilter;map.minFilter=T.LinearMipmapLinearFilter
+  map.generateMipmaps=true;map.anisotropy=Math.min(4,ren.capabilities.getMaxAnisotropy());map.needsUpdate=true
+  return new T.MeshStandardMaterial({vertexColors:true,side:T.DoubleSide,map,bumpMap:map,bumpScale:.003,roughness:.96})
+ }

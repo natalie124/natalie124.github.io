@@ -1,0 +1,34 @@
+ // Разрывы в бордюрах на пересечениях. Координаты вдоль фасада каждого корпуса.
+ function openCurbs(mesh,side){
+  const matrix=new T.Matrix4()
+  let count=0
+  for(let i=0;i<mesh.count;i++){
+   mesh.getMatrixAt(i,matrix)
+   const e=matrix.elements,x=e[12],z=e[14],w=e[0]
+   let cuts=[]
+   if(Math.abs(z-15.77)<.01||Math.abs(z-13.23)<.01){
+    if(side===1||side===-1){
+     cuts=[[20.18,22.82],[-30.82,-28.18]].map(([a,b])=>side===1?[a,b]:[-b,-a])
+     if(z>15)cuts.push([-16.175,-13.825],[13.825,16.175])
+    }else{
+     cuts=[[27.18,29.82],[-29.82,-27.18]]
+     if(z>15){
+      const openings=side===0?[[16.3,1.225]]:[[15,1.225],[8,.975]]
+      for(const [u,r] of openings)cuts.push([u-r,u+r],[-u-r,-u+r])
+     }
+    }
+   }
+   let left=x-w/2,right=x+w/2
+   for(const [a,b] of cuts){
+    if(right<=a||left>=b)continue
+    if(left<a)right=a
+    else left=b
+   }
+   if(right-left<.003)continue
+   e[0]=right-left;e[12]=(left+right)/2
+   mesh.setMatrixAt(count,matrix)
+   if(count!==i)mesh.instanceColor.copyAt(count,mesh.instanceColor,i)
+   count++
+  }
+  mesh.count=count
+ }

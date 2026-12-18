@@ -1,0 +1,213 @@
+// Парк за Дубом. Начало координат — центр Ясеня, север направлен вдоль −Z.
+function planPark({trail,item,block,disk,tube,pole}){
+ const trees=[],pi=Math.PI,wood=0xb7794d,steel=0x35443e,ivory=0xf1e6cc
+ let seed=45
+ const rnd=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296)
+ const walk=(pts,w=2.6,y=.003)=>trail(pts,w,y,false)
+ const loop=[[-29,-95],[-43,-87],[-66,-85],[-82,-89],[-87,-103],[-81,-119],[-63,-125],[-41,-124],[-18,-130],[4,-128],[23,-125],[45,-127],[68,-125],[83,-117],[87,-102],[80,-89],[64,-85],[44,-86],[29,-95],[9,-97],[-11,-96],[-29,-95]]
+ walk(loop,3.1)
+ walk([[-43,-87],[-42,-99],[-41,-111],[-41,-124]],2.3,.008)
+ walk([[6,-97],[3,-106],[5,-117],[4,-128]],2.3,.009)
+ walk([[18,-96],[18,-107],[29,-107]],2.5,.012)
+ walk([[-66,-85],[-66,-93]],2.25,.01)
+ walk([[64,-85],[64,-94]],2.25,.011)
+ walk([[-15,-96],[-15,-101]],2.6,.009)
+ walk([[-21,-130],[-21,-120]],2.5,.011)
+ for(const s of [-1,1]){
+  walk([[28.5*s,-68.35],[29.5*s,-77],[29.5*s,-88],[29*s,-95]],2.65,.007)
+  walk([[29*s,-70],[43*s,-70],[58*s,-70],[66*s,-75],[66*s,-85]],2.6,.013)
+  walk([[58*s,-70],[58*s,12.8]],2.6,.005)
+  walk([[28.5*s,-3.7],[28.5*s,12.6]],2.6,.004)
+  walk([[28.5*s,-1],[43*s,-1],[58*s,-1]],2.5,.009)
+  // Два кармана по 48 мест, разделённые деревьями.
+  const x=76*s
+  block(0x555c5f,x,-.075,-29,17,.09,76)
+  block(0x555c5f,x,-.068,14.7,6,.09,11.55)
+  for(const j of [-1,1]){
+   const X=x+j*5.72
+   for(let row=0;row<3;row++){
+    const start=-64+row*24
+    for(let i=0;i<=8;i++){
+     const z=start+i*2.65
+     block(ivory,X,-.022,z,5.24,.012,.092)
+     if(i<8&&rnd()<.54){
+      const c=[0xdedbd1,0x657782,0x9e5142,0x383e42][Math.floor(rnd()*4)]
+      block(c,X,.57,z+1.325,4.32,.82,1.79)
+      block(0x364951,X,1.14,z+1.325,2.67,.51,1.66)
+      block(c,X,1.42,z+1.325,2.4,.09,1.65)
+      for(const a of [-1,1])for(const b of [-1,1])item(tube,0x27272b,X+1.4*a,.31,z+1.325+b*.86,.31,.18,.31,0,pi/2)
+     }
+    }
+    trees.push([X,start-1.45,.86])
+    block(0x64824c,X,.007,start-1.45,5.28,.086,2.5)
+   }
+  }
+  for(const z of [-65,6])walk([[58*s,z],[68*s,z]],2.2,.011)
+  for(const z of [-57,-41,-25,-10])trees.push([62*s,z,1.23])
+  for(const z of [-79,-91])trees.push([35*s,z,1.25])
+ }
+ // Навесы остановок по обе стороны улицы.
+ function bench(x,z,s=1,base=.025){
+  for(let i=0;i<5;i++)block(wood,x,.49+base,z+(i-2)*.12,2.48,.067,.106)
+  for(let i=0;i<3;i++)block(wood,x,.61+base+i*.145,z-s*.27,2.48,.128,.06)
+  for(const j of [-1,1]){
+   block(steel,x+j,.24+base,z,.07,.48,.46)
+   block(steel,x+j,.55+base,z-s*.29,.065,.86,.06)
+  }
+ }
+ for(const [x,z,s] of [[-40,18.55,1],[7,31.5,-1]]){
+  block(0xb9b3a9,x,-.025,z,9,.09,3.7)
+  block(steel,x,2.75,z,6.5,.18,2.78)
+  for(const j of [-1,1]){
+   block(steel,x+j*3,1.34,z-s*.91,.14,2.7,.14)
+   bench(x+j*1.37,z-.42*s,s)
+  }
+  for(let i=-19;i<=19;i++)block(wood,x+i*.15,1.4,z-s, .073,2.48,.072)
+  pole(x+4,z,3)
+  block(0x27668a,x+4,2.62,z,.6,.68,.084)
+  block(ivory,x+4,2.65,z,.43,.31,.091)
+ }
+ walk([[-40,12.6],[-40,18]],2.75,.014)
+ walk([[-40,19],[-15,19]],2.4,.006)
+ // Ограждения с входами, снаряды и разметка игровых зон.
+ function fence(x,z,w,d,h){
+  for(const s of [-1,1]){
+   for(let i=0;i<=d;i++)if(x<0||s>0||Math.abs(i-8)>1)pole(x+s*w/2,z-d/2+i,h,.045)
+   for(let i=0;i<w;i++)if(s<0||Math.abs(i-w/2)>1)pole(x-w/2+i,z+s*d/2,h,.045)
+   for(const y of [.28,h]){
+    if(x>0&&s<0){
+     block(steel,x-w/2,y,z-6.75,.066,.068,6.5)
+     block(steel,x-w/2,y,z+4.75,.066,.068,10.5)
+    }else block(steel,x+s*w/2,y,z,.066,.068,d)
+    if(s<0)block(steel,x,y,z-d/2,w,.068,.066)
+    else for(const j of [-1,1])block(steel,x+j*(w/4+.75),y,z+d/2,w/2-1.5,.068,.066)
+   }
+  }
+ }
+ fence(-66,-103,26,20,1.34)
+ block(0x849958,-66,-.04,-103,26,.085,20)
+ for(let i=0;i<7;i++)pole(-75+i*1.54,-107,1.13,.084,i%2?wood:ivory)
+ for(const j of [-1,1])block(wood,-64+j*2,.54,-101,4.22,.12,1.22,0,0,-j*.25)
+ item(new T.CylinderGeometry(.86,.86,3.8,32,1,true),0x367268,-59,.87,-107,1,1,1,0,0,pi/2)
+
+ fence(64,-104,26,20,3.4)
+ block(0x548274,64,-.04,-104,26,.09,20)
+ for(const s of [-1,1]){
+  block(ivory,64,.013,-104+s*8,23,.012,.1)
+  block(ivory,64+s*11.5,.013,-104,.1,.012,16)
+  block(0xb7734d,64+s*9.5,.013,-104,3.95,.012,5)
+  pole(64+s*11.86,-104,3.6,.092)
+  block(ivory,64+s*11.63,3.37,-104,.15,1.16,1.86)
+  item(new T.TorusGeometry(.25,.027,6,24),0xb44625,64+s*11.29,3.02,-104,1,1,1,0,pi/2)
+ }
+ item(new T.TorusGeometry(2.4,.06,6,48),ivory,64,.045,-104,1,1,1,0,pi/2)
+
+ block(ivory,64,.04,-104,.095,.008,16)
+ for(const x of [43,45,47]){
+  for(const j of [-1,1])pole(x,-101+j,2.5,.062)
+  block(wood,x,2.5,-101,.085,.085,2.1)
+ }
+ walk([[42,-86],[40,-99],[41,-106],[51,-106]],2,.009)
+ // Деревянные беседки с общими столами.
+ for(const x of [17,30]){
+  block(wood,x,.028,-111,8,.16,7)
+  for(const s of [-1,1]){
+   for(const j of [-1,1])block(steel,x+s*3.6,1.63,-111+j*2.92,.19,3.25,.19)
+   block(steel,x+s*2.1,3.8,-111,4.52,.18,7.55,0,0,-s*.35)
+   block(wood,x,3.1,-111+s*3,7.6,.19,.19)
+   for(const j of [-1,1])bench(x+j*1.28,-111+s*1.12,-s,.107)
+   block(steel,x+s*1.95,.53,-111,.15,.94,1.14)
+  }
+  block(wood,x,.97,-111,5.36,.11,1.26)
+  for(let i=-18;i<=18;i++)block(wood,x+i*.19,1.58,-114,.103,3,.122)
+  block(0x605d55,x+4.9,.49,-108.34,1.36,1,.8)
+  block(steel,x+4.9,1.04,-108.34,1.47,.16,.86)
+ }
+ // Берег, мостки и группы деревьев.
+ for(const [x,z] of [[-37,-94],[-35,-102],[-33,-116],[-29,-120],[-14,-122.1],[-7,-121],[-1,-117],[-2,-101],[10,-102],[11,-118],[23,-119],[37,-115],[40,-92],[-51,-95],[-49,-110],[-49,-118],[-72,-117],[53,-119],[73,-118],[-54,-79],[54,-79],[-7,-93],[10,-93]]){
+  trees.push([x,z,1.14+rnd()*.55],[x+2.94,z-1.7,.75+rnd()*.43])
+ }
+ for(let x=-82;x<86;x+=5+rnd()*4)trees.push([x,-139+rnd()*5,.9+rnd()*.97])
+ const shape=new T.Shape(),rock=new T.DodecahedronGeometry(1,0)
+ for(let i=0;i<156;i++){
+  const a=i*2*pi/156,r=1+.068*Math.sin(3*a)+.055*Math.cos(5*a)
+  const x=13.7*r*Math.cos(a),z=8.62*r*Math.sin(a)
+  if(i)shape.lineTo(x,-z);else shape.moveTo(x,-z)
+  if((z>0&&Math.abs(x)<3.8)||(z<0&&Math.abs(x+6)<3.5))continue
+  const size=.32+.48*rnd()
+  item(rock,[0x968a73,0x766f61,0xb1a58c][i%3],x-15,.016,z-111,size,.14+rnd()*.27,size*.82,rnd()*pi)
+  if(i%5<2)for(let k=0;k<21;k++){
+   const h=.32+rnd()*.74
+   block(k%2?0x758240:0x566c39,x*1.067-15+rnd()-.5,h/2-.07,z*1.08-111+rnd()-.5,.051,h,.035,k,.42*rnd()-.21)
+  }
+ }
+ for(const [x,z,s] of [[-15,-100.9,-1],[-21,-121,1]]){
+  for(let i=-19;i<=19;i++)block([wood,0xac764e,0xc88c5b][(i+19)%3],x,.093,z+i*.188,7,.16,.178)
+  for(const j of [-1,1]){
+   bench(x+j*1.72,z-s*1.84,s,.17)
+   for(const k of [-1,1])rodPost(x+j*3.35,z+k*3.4)
+   block(steel,x+3.35*j,.86,z,.06,.07,6.8)
+  }
+ }
+ function rodPost(x,z){pole(x,z,.87,.063);item(tube,wood,x,.925,z,.084,.066,.084)}
+ makePond(shape)
+ return {trees,light({lantern,bollard}){
+  for(const s of [-1,1]){
+   for(const z of [-74,-84,-91])lantern(31.26*s,z,29.5*s,z)
+   for(const z of [-62,-44,-26,-8,8])lantern(59.8*s,z,58*s,z)
+   for(const x of [51,58,72])lantern(x*s,-83.4,x*s,-85.4)
+   for(const x of [10,24])lantern(x*s,-99.1,x*s,-97)
+   for(const x of [-15,-21])bollard(x+3.93*s,x===-15?-100:-122,-s)
+  }
+  for(const s of [-1,1]){
+   for(const x of [54,67,78])lantern(x*s,-121.5,x*s,-124)
+   for(const z of [-110,-97])lantern(84*s,z,86*s,z)
+  }
+  for(const [x,z] of [[-32,-123],[-22,-128],[-9,-127],[2,-120],[1.9,-110],[-40,-106],[16,-104],[25,-105],[34,-105]])bollard(x,z,0,-1)
+ }}
+}
+
+// Отражение с пониженным разрешением для ближних ракурсов.
+function makePond(shape){
+ const target=new T.WebGLRenderTarget(512,384),mirror=new T.PerspectiveCamera(),matrix=new T.Matrix4()
+ const strength={value:0}
+ const water=new T.Mesh(new T.ShapeGeometry(shape),new T.ShaderMaterial({
+  uniforms:{reflection:{value:target.texture},matrix:{value:matrix},skyLow,skyTop,strength,lamps},
+  vertexShader:`uniform mat4 matrix;
+   varying vec4 q;varying vec3 world;
+   void main(){
+    vec4 p=modelMatrix*vec4(position,1.);
+    world=p.xyz;q=matrix*p;
+    gl_Position=projectionMatrix*viewMatrix*p;
+   }`,
+  fragmentShader:`uniform sampler2D reflection;uniform vec3 skyLow,skyTop;
+   uniform float strength,lamps;varying vec4 q;varying vec3 world;
+   void main(){
+    vec2 p=world.xz;
+    float ripple=sin(p.y*41.+sin(p.x*4.))*0.48+sin(p.x*2.+p.y*22.)*.34+sin(p.y*67.+p.x*7.)*.18;
+    vec2 uv=q.xy/q.w*.5+.5+vec2(.0015,.005)*ripple;
+    float facing=normalize(cameraPosition-world).y;
+    vec3 reflected=mix(mix(skyLow,skyTop,.35),texture2D(reflection,clamp(uv,.002,.998)).rgb,strength);
+    vec3 deep=mix(vec3(.028,.14,.125),vec3(.008,.022,.041),lamps);
+    vec3 c=mix(deep,reflected,.24+.62*pow(1.-clamp(facing,0.,1.),2.));
+    gl_FragColor=vec4(c*(1.+ripple*.105),1.);
+    #include <encodings_fragment>
+   }`
+ }))
+ water.position.set(-15,-.022,-111);water.rotation.x=-Math.PI/2;scene.add(water)
+ const dir=new T.Vector3(),lawn=scene.getObjectByName("Park lawn")
+ window.reflectPond=()=>{
+  const dist=cam.position.distanceTo(water.position)
+  strength.value=1-T.MathUtils.smoothstep(dist,43,67)
+  if(!strength.value)return
+  cam.getWorldDirection(dir);dir.y*=-1
+  mirror.projectionMatrix.copy(cam.projectionMatrix)
+  mirror.position.copy(cam.position);mirror.position.y=2*water.position.y-cam.position.y
+  mirror.up.set(0,-1,0);mirror.lookAt(dir.add(mirror.position));mirror.updateMatrixWorld()
+  matrix.multiplyMatrices(mirror.projectionMatrix,mirror.matrixWorldInverse)
+  const previous=ren.getRenderTarget(),auto=ren.shadowMap.autoUpdate,dirty=ren.shadowMap.needsUpdate
+  lawn.visible=false;water.visible=false;ren.shadowMap.autoUpdate=false;ren.shadowMap.needsUpdate=false
+  try{ren.setRenderTarget(target);ren.render(scene,mirror)}
+  finally{ren.setRenderTarget(previous);lawn.visible=true;water.visible=true;ren.shadowMap.autoUpdate=auto;ren.shadowMap.needsUpdate=dirty}
+ }
+}

@@ -1,0 +1,46 @@
+ // Плитка с общей раскладкой на стыках и полосой бордюра по краям.
+ const stone=house.getObjectByName('Court_Paving').material
+ const vertices=[],uv=[],tints=[],indices=[]
+ function trail(points,width,y=.004,trim=true){
+  const curve=new T.CatmullRomCurve3(points.map(([x,z])=>new V(x,0,z)))
+  const n=points.length===2?1:Math.ceil(curve.getLength()*2.6)
+  const r=width/2, offsets=[-r,-r+.115,r-.115,r]
+  for(let i=0;i<=n;i++){
+   const p=curve.getPointAt(i/n),dir=curve.getTangentAt(i/n)
+   for(let j=0;j<3;j++){
+    const edge=trim&&j!==1,c=color(edge?0x948d81:0xbdb7ae)
+    for(let k=0;k<2;k++){
+     const x=p.x+dir.z*offsets[j+k],z=p.z-dir.x*offsets[j+k]
+     vertices.push(x,y,z);uv.push(x/3.52,(z-13.18)/3.52);tints.push(c.r,c.g,c.b)
+    }
+    const b=vertices.length/3-2
+    if(i)indices.push(b-6,b-5,b,b,b-5,b+1)
+   }
+  }
+ }
+ function paths(){
+  const g=new T.BufferGeometry()
+  for(const [key,data,size] of [['position',vertices,3],['uv',uv,2],['color',tints,3]])g.setAttribute(key,new T.Float32BufferAttribute(data,size))
+  g.setIndex(indices);g.computeVertexNormals()
+  const m=new T.MeshStandardMaterial({map:stone.map,vertexColors:true,roughness:.95,bumpMap:stone.bumpMap,bumpScale:.003,side:T.DoubleSide})
+  const mesh=new T.Mesh(g,m);mesh.name='Аллеи';mesh.receiveShadow=true;scene.add(mesh)
+ }
+ function walk(x,z,X,Z,w=2.2,y=-.038){
+  block(pavement,(x+X)/2,y,(z+Z)/2,Math.hypot(X-x,Z-z)+.1,.089,w,-Math.atan2(Z-z,X-x))
+ }
+ for(const s of [-1,1]){
+  const lane=(points,w,y,trim)=>trail(points.map(([x,z])=>[x*s,z]),w,y,trim)
+  lane([[15,-14.5],[16.1,-17.4],[17,-21],[17.3,-27],[16.4,-36],[17.4,-44],[17,-51],[16.7,-57],[17,-62]],2.45)
+  for(const z of [-21,-51])lane([[28.5,z],[17,z]],2.35,.006,false)
+  lane([[16.6,-36],[9.7,-36]],2.05,.009,false)
+  lane([[17,-51],[14,-54.6],[9.5,-56],[0,-56]],2.25,.008,false)
+  lane([[5.15,-23.55],[5.4,-21.4],[7.2,-18.6],[8,-15]],1.95,.009)
+  lane([[27,-9.9],[28.45,-12.4],[28.5,-14.5]],2.28,.006,false)
+  lane([[26.35,9.9],[26.35,12.5]],2.25,.007,false)
+ }
+ trail([[-27.45,12.54],[27.45,12.54]],2.04,.005)
+ for(const x of [0,-15,15])trail([[x,12.5],[x,20.4]],2.46,.008,false)
+ trail([[-6.13,-24.58],[6.13,-24.58]],2.66,.011,false)
+ trail([[0,-27.4],[0,-25.8]],1.96,.012,false)
+ trail([[0,-49.1],[0,-44.75]],1.42,.01)
+ paths()
