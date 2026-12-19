@@ -48,17 +48,23 @@ header>div:first-child{text-shadow:0 0 5px var(--panel),0 0 14px var(--panel)}
 @media(max-width:620px){.js-houses{font-size:11px;margin:0}}
 @media(max-width:1430px){#angles button,#finishes button{padding:10px 8px;font-size:13px}}
 @media(max-width:1160px){footer{flex-direction:column-reverse}#hint{display:none}#angles{max-width:100%;flex-wrap:wrap;justify-content:center;border-radius:21px}}
-@media(max-width:540px){#angles{max-width:350px}#angles button{font-size:12px;padding:7px 6px}}
+@media(max-width:540px){#angles{max-width:350px}#angles button{font-size:12px;padding:7px 4px}}
+.gate-control{font-size:13px;background:var(--panel);padding:9px 14px}
+.gate-control:hover{background:#29483b;color:white}
+.dog-controls button:disabled{opacity:.55;cursor:default}
+@media(max-width:540px){#angles button{padding-inline:3px}.dog-controls button{padding:8px}}
+@media(max-width:540px){.js-parking button{font-size:12px;padding:8px}}
+@media(min-width:1161px) and (max-width:1800px){footer{flex-direction:column-reverse}#hint{display:none}#angles{flex-wrap:wrap;justify-content:center}#angles button{padding:10px clamp(6px,calc(2vw - 17px),14px);font-size:clamp(13px,1vw,15px)}}
 </style></head>
 <body><main>
-<header><div><small>Солнечная долина &nbsp; / &nbsp; Эскиз 15</small><h1>02 · Ясень</h1><div class="js-houses" hidden>01 Клён　02 Ясень　03 Липа　04 Дуб</div></div><div class="panel cycle">
+<header><div><small>Солнечная долина &nbsp; / &nbsp; Эскиз 15</small><h1>02 · Ясень</h1><button class="gate-control js-gate" hidden>Открыть калитку</button><div class="dog-controls js-dog-controls" hidden><button class="gate-control js-outer">Открыть внешнюю</button> <button class="gate-control js-inner">Открыть внутреннюю</button></div><div class="js-parking" hidden><button class="gate-control js-side">Западная</button> <button class="gate-control js-barrier">Поднять шлагбаум</button></div><div class="js-shops" hidden><button class="gate-control js-shop-prev" aria-label="Предыдущий ракурс">←</button> <button class="gate-control js-shop-next">Кофейня →</button></div><button class="gate-control js-stop" hidden>К магазинам</button><div class="js-houses" hidden>01 Клён　02 Ясень　03 Липа　04 Дуб</div></div><div class="panel cycle">
 <button class="js-play" aria-label="Запустить смену суток">▶</button>
 <label><span><b class="js-phase"></b><time class="js-time"></time></span>
 <input class="js-clock" aria-label="Время суток" type="range" min="0" max="1439" value="840"></label><button class="js-wind" aria-label="Ветер" title="Ветер"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" style="vertical-align:middle"><path d="M3 8h9a3 3 0 1 0-3-3M2 12h17a3 3 0 1 0-3-3M5 16h9a3 3 0 1 1-3 3"/></svg></button>
 <button id="reset" aria-label="Вернуть начальный ракурс" title="Начальный ракурс">↺</button></div></header>
 <div class="panel floors" aria-label="Выделить этаж"></div>
 <div id="hint">Загружаю модель…</div>
-<footer><div class="panel" id="finishes"></div><div class="panel" id="angles"><button>Входы</button><button>Двор</button><button>Сверху</button><button>Скамья</button><button>Подъезд</button><button>Квартал</button><button>Улица</button><button>Терраса</button><button>Игровая</button><button>Парк</button><button>Пруд</button><button>Барбекю</button></div></footer>
+<footer><div class="panel" id="finishes"></div><div class="panel" id="angles"><button data-angle="0">Входы</button><button data-angle="1">Двор</button><button data-angle="2">Сверху</button><button data-angle="3">Скамья</button><button data-angle="4">Подъезд</button><button data-angle="5">Квартал</button><button data-angle="7">Терраса</button><button data-angle="8">Игровая</button><button data-angle="9">Парк</button><button data-angle="10">Пруд</button><button data-angle="11">Барбекю</button><button data-angle="12">Спорт</button><button data-angle="13">Выгул</button><button data-angle="14">Парковка</button><button data-angle="15">Витрины</button><button data-angle="16">Остановки</button></div></footer>
 </main>
 <script src="lib/three.min.js"></script><script src="lib/OrbitControls.js"></script><script src="lib/GLTFLoader.js"></script><script src="house-data.js"></script>
 <script>
@@ -82,11 +88,36 @@ function draw(){
 }
 function angle(i=0){
  $('.js-houses').hidden=i!==5
- $('h1').textContent=['02 · Ясень','Общий двор','02 · Ясень','У дома','Подъезд 2','Квартал','Улица','Терраса','Игровая площадка','За Дубом','У пруда','Барбекю'][i]
- ;[...$('#angles').children].forEach((b,j)=>b.setAttribute('aria-pressed',i===j))
- $('.floors').style.display=[1,5,6,7,8,9,10,11].includes(i)?'none':''
+ $('.js-stop').hidden=i!==16
+ $('.js-shops').hidden=i!==15
+ $('#finishes').style.display=i>=14?'none':''
+ $('.js-parking').hidden=i!==14
+ $('.js-gate').hidden=i!==12
+ $('.js-dog-controls').hidden=i!==13
+ $('h1').textContent=['02 · Ясень','Общий двор','02 · Ясень','У дома','Подъезд 2','Квартал',null,'Терраса','Игровая площадка','За Дубом','У пруда','Барбекю','Спортплощадка','Площадка для собак','Парковка','Галерея','Остановки'][i]
+ ;[...$('#angles').children].forEach(b=>b.setAttribute('aria-pressed',i===Number(b.dataset.angle)))
+ $('.floors').style.display=[1,5,7,8,9,10,11,12,13,14,15,16].includes(i)?'none':''
  $('small').textContent='Солнечная долина  /  Эскиз 15'
  cam.fov=(i<3||i>=5)?Math.min(63,33/Math.min(1,cam.aspect)):33
+ if(i===16){showStop(-1);return}
+ if(i===15){showShops(0);return}
+ if(i===14){showParking();return}
+ if(i===13){
+  const narrow=cam.aspect<1
+  cam.fov=narrow?66:49
+  cam.updateProjectionMatrix();orbit.minDistance=1.35;orbit.maxDistance=560
+  orbit.target.set(-66,.45,-103)
+  cam.position.set(narrow?-99:-58,narrow?32:16,narrow?-96:-81)
+  orbit.update();draw();return
+ }
+ if(i===12){
+  const narrow=cam.aspect<1
+  cam.fov=narrow?66:49
+  cam.updateProjectionMatrix();orbit.minDistance=1.5;orbit.maxDistance=560
+  orbit.target.set(59,.7,-104)
+  cam.position.set(narrow?21:53,narrow?35:20,narrow?-85:-77)
+  orbit.update();draw();return
+ }
  if(i===11){
   const narrow=cam.aspect<1
   cam.fov=narrow?68:46
@@ -115,14 +146,13 @@ function angle(i=0){
   orbit.target.set(cam.aspect<1?-1.85:0,1.42,-52);cam.position.set(cam.aspect<1?1:4,1.81,cam.aspect<1?-44.7:-43.6)
   orbit.update();draw();return
  }
- if(i===6)cam.fov=2*Math.atan(18/(26*cam.aspect))*180/Math.PI
  cam.updateProjectionMatrix()
  orbit.minDistance=i>=3?2.5:12
- if(i===5||i===6||i===1){
-  const preset=i===5?[0,1,-26,50,102,131]:i===6?[-17,1.65,32,10,6,-20]:[0,1,-36,13,17,19]
+ if(i===5||i===1){
+  const preset=i===5?[0,1,-26,50,102,131]:[0,1,-36,13,17,19]
   orbit.target.fromArray(preset)
   orbit.maxDistance=560
-  const scale=i===6?1:Math.max(1,1.54/cam.aspect*Math.tan(33*Math.PI/360)/Math.tan(cam.fov*Math.PI/360))
+  const scale=Math.max(1,1.54/cam.aspect*Math.tan(33*Math.PI/360)/Math.tan(cam.fov*Math.PI/360))
   cam.position.copy(orbit.target).addScaledVector(new T.Vector3().fromArray(preset,3),scale)
   orbit.update();draw();return
  }
@@ -152,7 +182,7 @@ function size(){
 }
 orbit.addEventListener('change',draw);window.addEventListener('resize',size);size()
 $('#reset').onclick=()=>angle(5)
-;[...$('#angles').children].forEach((b,i)=>b.onclick=()=>angle(i))
+;[...$('#angles').children].forEach(b=>b.onclick=()=>angle(Number(b.dataset.angle)))
 // Отделка, свет, выделение этажа
 const schemes=[['Шоколад','#795744','#ebca94'],['Лён','#d8c6a9','#464748'],['Камень','#98867a','#f1e5c7']]
 let house,scheme=2,level=0
@@ -177,9 +207,15 @@ for(let i=4;i>=0;i--){let el=document.createElement('button');el.textContent=i||
 <script src="town.js"></script>
 <script src="district-valley.js"></script>
 <script src="bbq.js"></script>
+<script src="dog-park.js"></script>
+<script src="sports.js"></script>
+<script src="cars.js"></script>
+<script src="parking.js"></script>
+<script src="stops.js"></script>
 <script src="park.js"></script>
 <script src="playground.js"></script>
 <script src="garden.js"></script>
+<script src="gallery.js"></script>
 <script src="residences.js"></script>
 <script src="entry.js"></script>
 <script src="ground.js"></script>

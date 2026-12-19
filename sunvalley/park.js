@@ -1,6 +1,6 @@
 // Парк за Дубом. Начало координат — центр Ясеня, север направлен вдоль −Z.
 function planPark({trail,item,block,disk,tube,pole}){
- const trees=[],pi=Math.PI,wood=0xb7794d,steel=0x35443e,ivory=0xf1e6cc
+ const trees=[],pi=Math.PI,wood=0xb7794d,steel=0x35443e
  let seed=45
  const rnd=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296)
  const walk=(pts,w=2.6,y=.003)=>trail(pts,w,y,false)
@@ -12,42 +12,22 @@ function planPark({trail,item,block,disk,tube,pole}){
  walk([[15.05,-106.35],[31.95,-106.35]],2.5,.018)
  walk([[-66,-85],[-66,-93]],2.25,.01)
  walk([[64,-85],[64,-94]],2.25,.011)
+ for(const side of [-1,1])walk([[64+side*1.125,-91.8],[64+side*7.1,-91.8]],2.9,.011)
  walk([[-15,-96],[-15,-101]],2.6,.009)
  walk([[-21,-130],[-21,-120]],2.5,.011)
+ // Подход с западного края к бульвару
+ walk([[-57.95,13.82],[-57.95,18.02]],2.1,.013)
+ const parking=buildParking({block,item,tube,pole,rnd})
  for(const s of [-1,1]){
   walk([[28.5*s,-68.35],[29.5*s,-77],[29.5*s,-88],[29*s,-95]],2.65,.007)
   walk([[29*s,-70],[43*s,-70],[58*s,-70],[66*s,-75],[66*s,-85]],2.6,.013)
   walk([[58*s,-70],[58*s,12.8]],2.6,.005)
   walk([[28.5*s,-3.7],[28.5*s,12.6]],2.6,.004)
   walk([[28.5*s,-1],[43*s,-1],[58*s,-1]],2.5,.009)
-  // Два кармана по 48 мест, разделённые деревьями.
-  const x=76*s
-  block(0x555c5f,x,-.075,-29,17,.09,76)
-  block(0x555c5f,x,-.068,14.7,6,.09,11.55)
-  for(const j of [-1,1]){
-   const X=x+j*5.72
-   for(let row=0;row<3;row++){
-    const start=-64+row*24
-    for(let i=0;i<=8;i++){
-     const z=start+i*2.65
-     block(ivory,X,-.022,z,5.24,.012,.092)
-     if(i<8&&rnd()<.54){
-      const c=[0xdedbd1,0x657782,0x9e5142,0x383e42][Math.floor(rnd()*4)]
-      block(c,X,.57,z+1.325,4.32,.82,1.79)
-      block(0x364951,X,1.14,z+1.325,2.67,.51,1.66)
-      block(c,X,1.42,z+1.325,2.4,.09,1.65)
-      for(const a of [-1,1])for(const b of [-1,1])item(tube,0x27272b,X+1.4*a,.31,z+1.325+b*.86,.31,.18,.31,0,pi/2)
-     }
-    }
-    trees.push([X,start-1.45,.86])
-    block(0x64824c,X,.007,start-1.45,5.28,.086,2.5)
-   }
-  }
-  for(const z of [-65,6])walk([[58*s,z],[68*s,z]],2.2,.011)
-  for(const z of [-57,-41,-25,-10])trees.push([62*s,z,1.23])
+  for(const z of [-65.5,8.65])walk([[58*s,z],[67.5*s,z]],2.2,.011)
   for(const z of [-79,-91])trees.push([35*s,z,1.25])
  }
- // Навесы остановок по обе стороны улицы.
+ // Скамейки в парке и на остановках.
  function bench(x,z,s=1,base=.025,board=block){
   for(let i=0;i<5;i++)board(wood,x,.49+base,z+(i-2)*.12,2.48,.067,.106)
   for(let i=0;i<3;i++)board(wood,x,.61+base+i*.145,z-s*.27,2.48,.128,.06)
@@ -56,67 +36,23 @@ function planPark({trail,item,block,disk,tube,pole}){
    block(steel,x+j,.55+base,z-s*.29,.065,.86,.06)
   }
  }
- for(const [x,z,s] of [[-40,18.55,1],[7,31.5,-1]]){
-  block(0xb9b3a9,x,-.025,z,9,.09,3.7)
-  block(steel,x,2.75,z,6.5,.18,2.78)
-  for(const j of [-1,1]){
-   block(steel,x+j*3,1.34,z-s*.91,.14,2.7,.14)
-   bench(x+j*1.37,z-.42*s,s)
-  }
-  for(let i=-19;i<=19;i++)block(wood,x+i*.15,1.4,z-s, .073,2.48,.072)
-  pole(x+4,z,3)
-  block(0x27668a,x+4,2.62,z,.6,.68,.084)
-  block(ivory,x+4,2.65,z,.43,.31,.091)
- }
- walk([[-40,12.6],[-40,18]],2.75,.014)
- walk([[-40,19],[-15,19]],2.4,.006)
- // Ограждения с входами, снаряды и разметка игровых зон.
- function fence(x,z,w,d,h){
-  for(const s of [-1,1]){
-   for(let i=0;i<=d;i++)if(x<0||s>0||Math.abs(i-8)>1)pole(x+s*w/2,z-d/2+i,h,.045)
-   for(let i=0;i<w;i++)if(s<0||Math.abs(i-w/2)>1)pole(x-w/2+i,z+s*d/2,h,.045)
-   for(const y of [.28,h]){
-    if(x>0&&s<0){
-     block(steel,x-w/2,y,z-6.75,.066,.068,6.5)
-     block(steel,x-w/2,y,z+4.75,.066,.068,10.5)
-    }else block(steel,x+s*w/2,y,z,.066,.068,d)
-    if(s<0)block(steel,x,y,z-d/2,w,.068,.066)
-    else for(const j of [-1,1])block(steel,x+j*(w/4+.75),y,z+d/2,w/2-1.5,.068,.066)
-   }
-  }
- }
- fence(-66,-103,26,20,1.34)
- block(0x849958,-66,-.04,-103,26,.085,20)
- for(let i=0;i<7;i++)pole(-75+i*1.54,-107,1.13,.084,i%2?wood:ivory)
- for(const j of [-1,1])block(wood,-64+j*2,.54,-101,4.22,.12,1.22,0,0,-j*.25)
- item(new T.CylinderGeometry(.86,.86,3.8,32,1,true),0x367268,-59,.87,-107,1,1,1,0,0,pi/2)
-
- fence(64,-104,26,20,3.4)
- block(0x548274,64,-.04,-104,26,.09,20)
- for(const s of [-1,1]){
-  block(ivory,64,.013,-104+s*8,23,.012,.1)
-  block(ivory,64+s*11.5,.013,-104,.1,.012,16)
-  block(0xb7734d,64+s*9.5,.013,-104,3.95,.012,5)
-  pole(64+s*11.86,-104,3.6,.092)
-  block(ivory,64+s*11.63,3.37,-104,.15,1.16,1.86)
-  item(new T.TorusGeometry(.25,.027,6,24),0xb44625,64+s*11.29,3.02,-104,1,1,1,0,pi/2)
- }
- item(new T.TorusGeometry(2.4,.06,6,48),ivory,64,.045,-104,1,1,1,0,pi/2)
-
- block(ivory,64,.04,-104,.095,.008,16)
- for(const x of [43,45,47]){
-  for(const j of [-1,1])pole(x,-101+j,2.5,.062)
-  block(wood,x,2.5,-101,.085,.085,2.1)
- }
+ // Тамбур и места для отдыха у входа
+ walk([[-66,-93],[-66,-96.65]],3.3,.011)
+ walk([[-76,-95.1],[-67.65,-95.1]],2.2,.011)
+ walk([[-64.35,-95.1],[-61.4,-95.1]],2.2,.011)
  walk([[42,-86],[40,-99],[41,-106],[51,-106]],2,.009)
  // Берег, мостки и группы деревьев.
- for(const [x,z] of [[-37,-94],[-35,-102],[-33,-116],[-29,-120],[-14,-122.1],[-7,-121],[-1,-117],[-2,-101],[10,-102],[11,-118],[23,-119],[37,-115],[40,-92],[-51,-95],[-49,-110],[-49,-118],[-72,-117],[53,-119],[73,-118],[-54,-79],[54,-79],[-7,-93],[10,-93]]){
+ for(const [x,z] of [[-37,-94],[-35,-102],[-33,-116],[-29,-120],[-14,-122.1],[-7,-121],[-1,-117],[-2,-101],[10,-102],[11,-118],[23,-119],[37,-115],[36,-92],[-51,-95],[-49,-110],[-49,-118],[-72,-117],[53,-119],[73,-118],[-54,-79],[54,-79],[-7,-93],[10,-93]]){
   trees.push([x,z,1.14+rnd()*.55],[x+2.94,z-1.7,.75+rnd()*.43])
  }
- for(let x=-82;x<86;x+=5+rnd()*4)trees.push([x,-139+rnd()*5,.9+rnd()*.97])
+ // Кроны по краям трибун оставляют вид на кольца.
+ trees.push([54.2,-90.7,1.23],[74.1,-91.2,1.36],[81.4,-99,1.1],[80.2,-110,1.37],
+  [45.6,-91.2,1.07],[46,-111.5,1.27],[49.2,-116.3,1.02],[63,-118.4,1.41])
+ trees.push([-75,-92,1.34],[-70.7,-91.6,1.08],[-81,-103,1.34],[-61,-116,1.5],[-55.7,-91,1.2])
  const shape=shoreline()
  const boards=pondTimber()
  buildBarbecue(boards.add)
+ buildSports({item,block,pole,tube,bench,wood:boards.add})
  for(const [x,z,s] of [[-15,-100.9,-1],[-21,-121,1]]){
   for(let i=-19;i<=19;i++){
    const Z=z+i*.188
@@ -136,9 +72,22 @@ function planPark({trail,item,block,disk,tube,pole}){
   }
  }
  function rodPost(x,z){pole(x,z,.87,.063);item(tube,wood,x,.925,z,.084,.066,.084)}
+ buildDogPark({item,block,pole,tube,bench,wood:boards.add})
+ buildShelters({item,block,pole,bench,wood:boards.add})
  boards.finish()
  makePond(shape)
- return {trees,light({lantern,bollard}){
+ return {trees,cars:parking.cars,light({lantern,bollard,strip}){
+  parking.light(lantern,strip)
+  for(const side of [-1,1]){
+   bollard(64+side*1.49,-89.96,-side)
+   bollard(64+side*7.52,-92.3,-side)
+  }
+  for(const x of [-68,-64])bollard(x,-92.45,x<-66?1:-1)
+  for(const x of [-75,-57])lantern(x,-114,x,-112,4.3)
+  lantern(-77,-92.35,-77,-94.35,4)
+  lantern(-60,-92.35,-60,-94.35,4)
+  bollard(46,-94.45,0,-1)
+  bollard(48,-107.47,0,1)
   for(const s of [-1,1]){
    for(const z of [-74,-84,-91])lantern(31.26*s,z,29.5*s,z)
    for(const z of [-62,-44,-26,-8,8])lantern(59.8*s,z,58*s,z)

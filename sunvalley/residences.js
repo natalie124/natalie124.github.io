@@ -124,7 +124,6 @@ function quarter(){
  trail([[0,-27.4],[0,-25.8]],1.96,.012,false)
  trail([[0,-49.1],[0,-44.75]],1.42,.01)
  const park=planPark({trail,item,block,disk,tube,pole})
- paths()
  playground({item,block,tube,disk})
  // Садовая гостиная и места для родителей
  const strips=new T.BoxGeometry(), oak=[0xb27e53,0xa26c46,0xbd885b,0xad774f],frame=0x343937
@@ -204,12 +203,20 @@ function quarter(){
  // Повторно используем геометрию клёна у центральной клумбы.
  const grove=[]
  for(const s of [-1,1])for(const [x,z] of [[22,-26],[21,-44],[10.45,-20.7],[14,-46],[23,-57],[10,-59],[13,-61],[30,7],[37,10],[24,32],[32,33],[43,32],[48,18],[55,18],[50,34],[57,32],[48,39],[55,42]]){
-  if(s<0&&x>=24&&x<36&&z>=31)continue
+  if(s<0&&(x>=24&&x<36&&z>=31||z===18))continue
   const scale=.89+rnd()*.55
-  grove.push(new T.Matrix4().makeRotationY(rnd()*6.28).scale(new V(scale,scale,scale)).setPosition(x*s,0,z).multiply(new T.Matrix4().makeTranslation(-.3,0,-12.53)))
+  grove.push(new T.Matrix4().makeRotationY(rnd()*6.28).scale(new V(scale,scale,scale)).setPosition(s<0&&x===43&&z===32?-50:x*s,0,s>0&&z>=32&&x<=43?z+5:z).multiply(new T.Matrix4().makeTranslation(-.3,0,-12.53)))
  }
  for(const [x,z,h] of park.trees){
   grove.push(new T.Matrix4().makeRotationY(rnd()*6.28).scale(new V(h,h,h)).setPosition(x,0,z).multiply(new T.Matrix4().makeTranslation(-.3,0,-12.53)))
+ }
+ // Отсекаем участки независимо для основной камеры, отражения и теней.
+ const plots=new Map(),point=new V()
+ for(const m of grove){
+  point.set(.3,0,12.53).applyMatrix4(m)
+  const key=Math.floor(point.x/36)+':'+Math.floor(point.z/36)
+  if(!plots.has(key))plots.set(key,[])
+  plots.get(key).push(m)
  }
  for(const name of ['Maple branches','Maple foliage']){
   const src=scene.getObjectByName(name),g=src.geometry,index=g.index.array,ids=[],pos=g.attributes.position
@@ -217,12 +224,24 @@ function quarter(){
    const a=index[i]
    if(Math.abs(pos.getX(a))<5&&pos.getZ(a)>8)ids.push(a,index[i+1],index[i+2])
   }
-  const geo=new T.BufferGeometry()
-  for(const [key,attr] of Object.entries(g.attributes))geo.setAttribute(key,attr)
-  geo.setIndex(ids)
-  const mesh=new T.InstancedMesh(geo,src.material,grove.length)
-  grove.forEach((m,i)=>mesh.setMatrixAt(i,m))
-  mesh.castShadow=mesh.receiveShadow=true;mesh.customDepthMaterial=src.customDepthMaterial;scene.add(mesh)
+  const tree=new T.Box3(),partBox=new T.Box3()
+  for(const id of ids)tree.expandByPoint(point.fromBufferAttribute(pos,id))
+  // Оставляем запас для ветра. В Three r128 сфера хранится у геометрии.
+  tree.expandByScalar(.6)
+  const sharedIndex=new T.BufferGeometry().setIndex(ids).index
+  for(const plot of plots.values()){
+   const geo=new T.BufferGeometry()
+   for(const [key,attr] of Object.entries(g.attributes))geo.setAttribute(key,attr)
+   geo.setIndex(sharedIndex)
+   const mesh=new T.InstancedMesh(geo,src.material,plot.length),bounds=new T.Box3()
+   plot.forEach((m,i)=>{
+    mesh.setMatrixAt(i,m)
+    bounds.union(partBox.copy(tree).applyMatrix4(m))
+   })
+   geo.boundingSphere=bounds.getBoundingSphere(new T.Sphere())
+   mesh.frustumCulled=true
+   mesh.castShadow=mesh.receiveShadow=true;mesh.customDepthMaterial=src.customDepthMaterial;scene.add(mesh)
+  }
  }
  plantGarden()
  // Мягкие контактные тени под мебелью
@@ -236,69 +255,11 @@ function quarter(){
  shadows.forEach(([x,z,w,d],i)=>shadowMesh.setMatrixAt(i,new T.Matrix4().makeRotationX(-pi/2).scale(new V(w,d,1)).setPosition(x,z < -48 ? .041 : .019,z)))
  scene.add(shadowMesh)
  // Улица с парковочными карманами и переходом
- const asphalt=0x565b5d
- block(asphalt,0,-.057,24,216,.095,7.2)
- block(pavement,0,-.04,28.9,178,.1,2.6)
+ buildStreet({block,stone})
  for(let i=-20;i<=20;i++)if(Math.abs(i)>0)block(white,i*5,-.006,24,2,.005,.11)
  for(let i=-5;i<=5;i++)block(white,0,-.005,24+i*.63,3.6,.006,.34)
- for(const sign of [-1,1]){
-  const x=sign*8
-  block(asphalt,x,-.061,18.14,10.4,.095,4.68)
-  for(let i=-2;i<=2;i++)block(white,x+i*2.55,-.011,18.14,.09,.004,4.4)
- }
- const wheel=new T.CylinderGeometry(1,1,1,18)
- function car(x,z,c){
-  block(c,x,.62,z,1.81,.69,4.22)
-  block(0x283b46,x,1.14,z,1.63,.56,2.43)
-  for(const sign of [-1,1]){
-   block(0x212c34,x,.5,z+sign*2.11,1.78,.13,.065)
-   block(white,x,.59,z+sign*2.15,.49,.12,.02)
-   block(0x283b46,x,1.135,z+sign*1.36,1.62,.073,.743,0,sign*.81)
-   block(c,x+sign*.946,1.085,z+.92,.214,.115,.18)
-  }
-  block(c,x,1.44,z,1.65,.095,2.46)
-  for(const s of [-1,1]){
-   for(const k of [-1,1]){
-    item(wheel,0x232526,x+.87*s,.344,z+1.36*k,.34,.19,.34,0,0,pi/2)
-    item(wheel,0xabb2b6,x+.97*s,.344,z+1.36*k,.195,.03,.195,0,0,pi/2)
-    block(c,x+.809*s,1.13,z+1.14*k,.06,.6,.09)
-    block(k>0?white:red,x+s*.61,.763,z+2.114*k,.45,.16,.018)
-   }
-   block(c,x+.817*s,1.14,z,.043,.6,.085)
-  }
- }
- car(-11.82,18.13,0x465765);car(-6.72,18.13,white);car(4.18,18.13,0x87463a);car(9.27,18.13,0x78858c)
- // Небольшая галерея магазинов с открытой террасой, витрины обращены к дому.
- const bronze=0xdba359
- const canopy=new T.CylinderGeometry(.04,1,1,10)
- const windows=new T.BoxGeometry()
- for(const [x,label] of [[-29,'МАРКЕТ'],[-18,'КОФЕЙНЯ']]){
-  block(0x93765c,x,2.04,36,10.95,4.15,8)
-  block(metal,x,4.18,35.4,11,.32,9.6)
-  block(wood,x,3.54,31.91,10.95,.96,.23)
-  item(windows,0x42616b,x,1.5,31.94,10.48,2.95,.16)
-  for(let i=-4;i<=4;i++)block(metal,x+i*1.27,1.5,31.81,.094,3,.13)
-  block(metal,x,.14,31.8,10.58,.28,.15)
-  block(metal,x,2.47,31.8,10.58,.083,.15)
-  for(const j of [-1,1]){
-   block(bronze,x+j*.18,1.23,31.675,.044,.77,.05)
-   for(let i=0;i<4;i++)block(wood,x+j*5.32,1.5,32.26+i*.26,.38,3,.16)
-  }
-  block(metal,x,1.23,31.735,.068,2.46,.093)
-  block(green,x,2.96,31.36,10.6,.12,1.32,-0,-.16)
-  const canvas=document.createElement('canvas');canvas.width=1024;canvas.height=128
-  const ctx=canvas.getContext('2d');ctx.fillStyle='#fff7d9';ctx.font='bold 87px Arial';ctx.textAlign='center';ctx.fillText(label.split('').join(' '),512,96)
-  const panel=new T.Mesh(new T.PlaneGeometry(6.6,.825),new T.MeshBasicMaterial({map:new T.CanvasTexture(canvas),transparent:true}))
-  panel.rotation.y=pi;panel.position.set(x,3.59,31.78);scene.add(panel)
- }
- walk(-34,31,-12.5,31,2,-.029)
- walk(-13,34,-5,34,7.8)
- for(const x of [-11,-7])for(const z of [32.2,35.8]){
-  pole(x,z,2.46,.046);item(disk,wood,x,.82,z,.74,.079,.74)
-  item(canopy,white,x,2.55,z,1.59,.61,1.59)
-  for(const s of [-1,1]){pole(x+s,z,.44,.06);item(disk,green,x+s,.46,z,.31,.07,.31)}
- }
-
+ buildGuestParking({block,pole,cars:park.cars})
+ buildFleet(park.cars,shadowMesh.material)
  // Общий материал для пятен тёплого света на дорожках.
  const pools=new T.InstancedMesh(new T.PlaneGeometry(),poolMat,156)
  pools.count=0;pools.frustumCulled=false
@@ -308,15 +269,22 @@ function quarter(){
  for(const side of [-1,1]){
   for(const z of [-21,-51])spot(33.6*side,z,2.2,3,1.102)
  }
- for(const x of [-33,-19,1.8,19,33]){spot(x,15,5,2.3);spot(x,29,5,2.6)}
+
  for(const x of [-15,-21])for(const s of [-1,1])spot(x+3.05*s,x===-15?-100:-122,3.8,3.6,.19)
  for(const s of [-1,1])spot(s*2.4,-51.56,5.5,6,.048)
  scene.add(pools)
  const lampsGeo=new T.BoxGeometry()
- for(const x of [-33,-19,1.8,19,33])for(const z of [16.4,27.24]){
+ const {windows,shop,inside,ambient,bulb}=buildGallery({block,item,tube,disk,pole,spot,strips,trail})
+ paths()
+ for(const [x,z] of [[-51,15.6],[-30,15.6],[-19,18.1],[2.25,19.6],[19,19.6],[33,19.6],[-33,28],[-19,28],[2.25,28.05],[16,32],[36,32]]){
+  spot(x,z,5,3,.065)
   pole(x,z,4.44,.061)
   block(metal,x,4.45,z,.16,.11,1.3)
   item(lampsGeo,white,x,4.385,z,.128,.04,1.1)
+ }
+ for(const [x,z] of [[-40,15.1],[26,33.1]]){
+  item(lampsGeo,white,x,2.665,z,5.64,.043,.13)
+  spot(x,z,8,4,.064)
  }
  // Фонари на газоне. Консоль и световое пятно направлены к дорожке.
  function lantern(x,z,X,Z,h=3.55){
@@ -329,7 +297,7 @@ function quarter(){
   spot(X,Z,Math.abs(dx)>.7?3:5.6,Math.abs(dx)>.7?5.6:3)
  }
  // Мягкий свет низких столбиков с небольшим смещением к плитке.
- const lowMat=poolMat.clone(),low=new T.InstancedMesh(new T.PlaneGeometry(),lowMat,8)
+ const lowMat=poolMat.clone(),low=new T.InstancedMesh(new T.PlaneGeometry(),lowMat,32)
  low.count=0;scene.add(low)
  function bollard(x,z,dx,dz=0){
   block(frame,x,.34,z,.125,.78,.125)
@@ -357,26 +325,21 @@ function quarter(){
   bollard(5.96*s,-54.32,0,-1)
  }
 
- park.light({lantern,bollard})
+ park.light({lantern,bollard,strip(x,z){
+  item(lampsGeo,white,x,2.866,z,.12,.07,2.85)
+  spot(x,z,7,8)
+ }})
  const led=new T.MeshBasicMaterial()
- const shop=new T.MeshStandardMaterial({roughness:.26}),bulbs=new T.MeshBasicMaterial()
- shop.onBeforeCompile=shader=>{
-  shader.fragmentShader=shader.fragmentShader.replace('#include <emissivemap_fragment>',`
-    #include <emissivemap_fragment>
-    vec3 ray=inverseTransformDirection(reflect(-normalize(vViewPosition),normal),viewMatrix);
-    diffuseColor.rgb*=mix(vec3(.22,.52,.36),vec3(1.6,1.85,2.),smoothstep(-.2,.17,ray.y+.04*sin(ray.x*28.)));
-    totalEmissiveRadiance*=.55+.45*smoothstep(0.,1.,gl_FragCoord.y/600.);
-  `)
- }
+ const bulbs=new T.MeshBasicMaterial()
  for(const [g,items] of batches){
-  const mesh=new T.InstancedMesh(g,g===strips?led:g===windows?shop:g===lampsGeo?bulbs:new T.MeshLambertMaterial(),items.length)
+  const mesh=new T.InstancedMesh(g,g===strips||g===bulb?led:g===windows?shop:g===inside?ambient:g===lampsGeo?bulbs:new T.MeshLambertMaterial(),items.length)
   items.forEach(([m,c],i)=>{mesh.setMatrixAt(i,m);mesh.setColorAt(i,c)})
-  mesh.castShadow=mesh.receiveShadow=g!==lampsGeo&&g!==strips;scene.add(mesh)
+  mesh.castShadow=mesh.receiveShadow=g!==lampsGeo&&g!==strips&&g!==windows;scene.add(mesh)
  }
  return ()=>{
   lowMat.opacity=.27*lamps.value
   led.color.setRGB(.45+lamps.value*1.8,.41+lamps.value,.32+lamps.value*.25)
-  shop.emissive.setRGB(.65,.32,.105).multiplyScalar(lamps.value)
+  ambient.emissive.setRGB(.29,.16,.065).multiplyScalar(lamps.value)
   bulbs.color.setRGB(.44+lamps.value,.45+.46*lamps.value,.4+.15*lamps.value)
  }
 }

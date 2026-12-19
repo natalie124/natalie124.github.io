@@ -30,7 +30,8 @@ function valley(){
   return mix(land(x,z),-12+hills*.53+middle*.52+peak*.59+far*.54,smooth(r,150,224))
  }
  // Сетка плотнее у дома, вдали растёт шаг. Хребты окружают камеру со всех сторон.
- const points=[],indices=[],colors=[],uv=[],segments=704
+ const points=[],colors=[],uv=[],segments=704
+ const sectors=16,tiles=Array.from({length:3*sectors},()=>[])
  const rings=[0]
  for(let r=2;r<2740;r+=Math.max(2,r*.016))rings.push(r)
  for(let j=0;j<rings.length;j++){
@@ -39,14 +40,18 @@ function valley(){
    const a=2*Math.PI*i/segments,x=r*Math.sin(a),z=r*Math.cos(a),y=height(x,z,r,a)
    points.push(x,y-.35*(1-smooth(Math.max(Math.abs(x),Math.abs(z+47)),95,107)),z);uv.push(x/4,(z-13.18)/4)
    const k=j*segments+i,l=j*segments+(i+1)%segments
-   if(j)indices.push(k-segments,k,l,l,l-segments,k-segments)
+   if(j){
+    const band=r<180?0:r<760?1:2
+    tiles[band*sectors+Math.floor(i*sectors/segments)].push(k-segments,k,l,l,l-segments,k-segments)
+   }
    const shade=.66+.55*noise(x/11,z/11)+.22*(rnd()-.5)
    colors.push(shade,noise(x/48,z/48),rnd())
   }
  }
  const geo=new T.BufferGeometry()
  for(const [key,data,size] of [['position',points,3],['color',colors,3],['uv',uv,2]])geo.setAttribute(key,new T.Float32BufferAttribute(data,size))
- geo.setIndex(indices);geo.computeVertexNormals()
+ // Общие вершины и нормали сохраняют плавное освещение на стыках секторов.
+ geo.setIndex(tiles.flat());geo.computeVertexNormals()
  const dir={value:new T.Vector3()},sunlight={value:new T.Color()},day={value:1},mist={value:0}
  const localLight={value:new T.Color()}
  const uniforms={localLight,skyTop,skyLow,dir,sunlight,day,mist,turf:{value:scene.getObjectByName('Court_Garden').material.map}}
@@ -62,7 +67,7 @@ function valley(){
   vec3 haze=mix(horizon(),skyTop,.88*smoothstep(.015,.21,p.y/r));
   return mix(c,haze,min(.97,fog));
  }`
- const terrain=new T.Mesh(geo,new T.ShaderMaterial({uniforms,vertexColors:true,
+ const terrainMaterial=new T.ShaderMaterial({uniforms,vertexColors:true,
   vertexShader:`
    varying vec3 P,N,C;
    varying vec2 st;
@@ -91,7 +96,20 @@ function valley(){
     gl_FragColor=vec4(atmosphere(diffuse,P),1.);
     #include <encodings_fragment>
    }`
- }))
+ })
+ const terrain=new T.Group(),point=new T.Vector3()
+ let offset=0
+ for(const ids of tiles){
+  const tile=new T.BufferGeometry().setIndex(geo.index)
+  for(const [name,attr] of Object.entries(geo.attributes))tile.setAttribute(name,attr)
+  tile.setDrawRange(offset,ids.length)
+  offset+=ids.length
+  // Стандартный расчёт захватил бы весь общий буфер вершин.
+  const box=new T.Box3()
+  for(const id of ids)box.expandByPoint(point.fromBufferAttribute(geo.attributes.position,id))
+  tile.boundingSphere=box.getBoundingSphere(new T.Sphere())
+  terrain.add(new T.Mesh(tile,terrainMaterial))
+ }
  terrain.name='Valley';scene.add(terrain)
  // Продолжаем тот же газон за границы участка, чтобы тени переходили на склон.
  const grass=scene.getObjectByName('Court_Garden').material
