@@ -104,7 +104,7 @@ function createLobby(){
   }
   let floor
   if(upstairs){
-   floor=buildLanding({lift,box,cylinder,lamp,rail,panel,text,iron,brass,cream,oak,pine,coal,rock})
+   floor=buildLanding({room,lift,box,cylinder,lamp,rail,panel,text,iron,brass,cream,oak,pine,coal,rock})
   }else{
   // Каменные плиты и утопленный плинтус.
   box(0x645d55,0,-.062,-.64,6.8,.08,5.5)
