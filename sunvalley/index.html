@@ -55,8 +55,11 @@ header>div:first-child{text-shadow:0 0 5px var(--panel),0 0 14px var(--panel)}
 @media(max-width:540px){#angles button{padding-inline:3px}.dog-controls button{padding:8px}}
 @media(max-width:540px){.js-parking button{font-size:12px;padding:8px}}
 @media(min-width:1161px) and (max-width:1800px){footer{flex-direction:column-reverse}#hint{display:none}#angles{flex-wrap:wrap;justify-content:center}#angles button{padding:10px clamp(6px,calc(2vw - 17px),14px);font-size:clamp(13px,1vw,15px)}}
-.intro{position:fixed;inset:0;z-index:5;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:9dvh 12px 10dvh;background:#c6d1c4;color:#203e33;transition:opacity .35s}
-.intro picture,.intro img,.intro:after{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-1}
+.intro{position:fixed;inset:0;overflow:hidden;z-index:5;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:9dvh 12px 10dvh;background:#c6d1c4;color:#203e33;transition:opacity .35s}
+.intro picture,.intro:after{position:absolute;inset:0;z-index:-1}
+/* Запас по краям кадра. Масштаб совпадает с камерой квартала. */
+.intro img{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:max(100vw,min(308dvh,200vw));height:auto}
+@media(orientation:portrait){.intro img{width:clamp(80dvh,200vw,100dvh)}}
 .intro:after{content:"";background:linear-gradient(#f7f6eada,transparent 36%,transparent 65%,#10271d66)}
 .intro-title{font:clamp(29px,7vw,62px)/1.1 Georgia,serif;letter-spacing:-.045em;text-align:center;text-shadow:0 1px 14px #fff}
 .intro-status{display:flex;align-items:center;gap:11px;padding:13px 19px;background:#fffffff5;border-radius:28px;box-shadow:0 4px 24px #122b2240;font-size:14px}
@@ -69,7 +72,10 @@ header>div:first-child{text-shadow:0 0 5px var(--panel),0 0 14px var(--panel)}
 </style></head>
 <body>
 <div class="intro js-intro">
- <picture><source media="(orientation:portrait)" srcset="quarter-mobile-start.jpg"><img src="quarter-start.jpg" alt="" fetchpriority="high"></picture>
+ <picture>
+  <source media="(orientation:portrait)" srcset="quarter-portrait.webp">
+  <img src="quarter-wide.webp" alt="" fetchpriority="high">
+ </picture>
  <div class="intro-title">Солнечная долина</div>
  <div class="intro-status" role="status"><span class="js-status">Загружаем квартал…</span><a href="" hidden>Повторить</a></div>
 </div>
@@ -222,7 +228,19 @@ function angle(i=0){
   const preset=i===5?[0,1,-26,50,102,131]:[0,1,-36,13,17,19]
   orbit.target.fromArray(preset)
   orbit.maxDistance=560
-  const scale=Math.max(1,1.54/cam.aspect*Math.tan(33*Math.PI/360)/Math.tan(cam.fov*Math.PI/360))
+  const base=Math.tan(33*Math.PI/360)
+  let scale=Math.max(1,1.54/cam.aspect*base/Math.tan(cam.fov*Math.PI/360))
+  if(i===5){
+   // Сохраняем точку съёмки заставки, меняем только границы видимого кадра.
+   const portrait=matchMedia('(orientation:portrait)').matches
+   const mobileBase=Math.tan(63*Math.PI/360)
+   scale=portrait ? 3.08*base/mobileBase : 1
+   const halfHeight=portrait
+    ? mobileBase*T.MathUtils.clamp(.5/cam.aspect,1,1.25)
+    : base*Math.min(3.08/cam.aspect,Math.max(1,1.54/cam.aspect))
+   cam.fov=2*Math.atan(halfHeight)*180/Math.PI
+   cam.updateProjectionMatrix()
+  }
   cam.position.copy(orbit.target).addScaledVector(new T.Vector3().fromArray(preset,3),scale)
   orbit.update();draw();return
  }
