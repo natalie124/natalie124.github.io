@@ -7,10 +7,10 @@ function createLobby(){
  controls.rotateSpeed=-.48;controls.minPolarAngle=.46;controls.maxPolarAngle=2.57
  controls.addEventListener('change',()=>{if(inLobby)cameraChanged()})
  const views=[
-  [0,1.55,2.06,-.06,1.42,-2.8,69],
+  [0,1.55,1.56,-.06,1.42,-2.8,69],
   [-.63,1.59,1.4,-3.2,1.46,-.28,61],
   [1.98,1.52,.78,1.45,1.41,-3.18,66],
-  [.08,1.52,.29,0,1.46,4.49,68],
+  [.08,1.52,-.47,0,1.46,4.49,70],
   [.14,1.47,-1.24,3.1,1.31,.13,59]
  ]
  const keys=[...hallNav.querySelectorAll('[data-hall]')]
@@ -27,13 +27,13 @@ function createLobby(){
  const V=T.Vector3,pi=Math.PI,iron=0x313738,brass=0xc99656,cream=0xede4d2
  const oak=0xb77e50,pine=0x285149,coal=0x20282a,rock=0xa89d8c
  const batches=new Map(),cube=new T.BoxGeometry(),tube=new T.CylinderGeometry(1,1,1,16)
- const leaf=new T.SphereGeometry(1,12,8),lit=new T.BoxGeometry()
+ const lit=new T.BoxGeometry()
  function add(g,c,p,size,q){
   if(!batches.has(g))batches.set(g,[])
   batches.get(g).push([new T.Matrix4().compose(p,q,size),new T.Color(c).convertSRGBToLinear()])
  }
  const part=g=>(c,x,y,z,w,h,d,rz=0,ry=0,rx=0)=>add(g,c,new V(x,y,z),new V(w,h,d),new T.Quaternion().setFromEuler(new T.Euler(rx,ry,rz)))
- const box=part(cube),lamp=part(lit),oval=part(leaf),cylinder=part(tube)
+ const box=part(cube),lamp=part(lit),cylinder=part(tube)
  function rail(c,a,b,r){
   const p=new V(...a),v=new V(...b).sub(p)
   add(tube,c,p.addScaledVector(v,.5),new V(r,v.length(),r),new T.Quaternion().setFromUnitVectors(new V(0,1,0),v.normalize()))
@@ -158,23 +158,86 @@ function createLobby(){
    for(const h of [.74,1.75])box(brass,s*.125,h,z-.065,.032,.034,.13)
   }
  }
- const glass=new T.Mesh(new T.PlaneGeometry(3.31,2.93),new T.MeshBasicMaterial({color:0x8dbeb9,transparent:true,opacity:.14,side:T.DoubleSide,depthWrite:false}))
- glass.position.set(0,1.5,2.35);room.add(glass)
+ // У наружного стекла рассеянный свет, у внутреннего — отражения холла.
  const frosted=panel(0,1.5,4.548,3.4,3,pi,c=>{
-  const g=c.createLinearGradient(0,0,0,3)
-  for(const [t,col] of [[0,'#b4d5e2'],[.42,'#fff0cf'],[.66,'#90a480'],[1,'#d7cabc']])g.addColorStop(t,col)
+  const g=c.createLinearGradient(0,0,.23,3)
+  for(const [t,col] of [[0,'#698388'],[.34,'#b3c1bc'],[.57,'#8da79a'],[.79,'#526d64'],[1,'#96978b']])g.addColorStop(t,col)
   c.fillStyle=g;c.fillRect(0,0,3.4,3)
-  c.fillStyle='#ffffff88';c.fillRect(0,1.37,3.4,.36)
-  text(c,'Солнечная долина',1.7,1.55,.173,'#29483b')
+  for(const x of [.42,2.94]){
+   const haze=c.createRadialGradient(x,1.61,.1,x,1.61,1.05)
+   haze.addColorStop(0,'#23483999');haze.addColorStop(1,'#324c4500')
+   c.fillStyle=haze;c.fillRect(0,0,3.4,3)
+  }
  })
- for(const [x,z] of [[-2.82,-2.43],[2.71,1.935],[-2.92,1.84]]){
-  cylinder(0x916449,x,.33,z,.281,.66,.281)
-  cylinder(0x40382c,x,.667,z,.258,.017,.258)
-  for(let i=0;i<22;i++){
-   const a=i*2.4
-   oval([0x294d38,0x456a46,0x67815b][i%3],x+.193*Math.cos(a),.91+.16*Math.cos(i*4),z+.2*Math.sin(a),.079,.325+i%4*.065,.043,-.6*Math.cos(a),a,.42*Math.sin(a))
+ frosted.material.transparent=false;frosted.material.depthWrite=true
+ const glass=new T.Mesh(new T.PlaneGeometry(3.31,2.93),new T.ShaderMaterial({
+  transparent:true,depthWrite:false,side:T.DoubleSide,
+  vertexShader:`
+   varying vec3 point;
+   void main(){
+    point=(modelMatrix*vec4(position,1.)).xyz;
+    gl_Position=projectionMatrix*viewMatrix*vec4(point,1.);
+   }`,
+  fragmentShader:`
+   varying vec3 point;
+   void main(){
+    vec3 ray=normalize(point-cameraPosition);
+    float edge=pow(1.-abs(ray.z),3.);
+    float slope=ray.x+.27*ray.y;
+    float glint=.12*exp(-90.*pow(abs(slope-.36),2.))+.06*exp(-260.*pow(abs(slope+.52),2.));
+    float stripe=1.-smoothstep(.004,.009,abs(abs(point.y-1.35)-.09));
+    float mist=1.-smoothstep(.056,.061,abs(point.y-1.35));
+    float shine=glint+.25*edge+.42*stripe+.18*mist;
+    gl_FragColor=vec4(vec3(.018,.052,.051)+vec3(.83,.87,.8)*shine,.42+shine*.65);
+    #include <encodings_fragment>
+   }`
+ }))
+ glass.position.set(0,1.5,2.35);room.add(glass)
+ for(const z of [2.35,4.51]){
+  for(const s of [-1,1]){
+   for(const x of [.075,.923])box(iron,x*s,1.25,z-.038,.022,2.29,.037)
+   for(const y of [.165,2.347])box(iron,.5*s,y,z-.038,.866,.026,.037)
+   for(const y of [.36,2.14])cylinder(coal,s*.972,y,z-.062,.023,.157,.023)
+   box(iron,s*.791,2.31,z-.08,.271,.071,.082)
   }
  }
+
+ // Каждый лист идёт от розетки к острию, сгибаясь вдоль средней жилки.
+ const points=[],tints=[],indices=[]
+ function plant(x,z,scale,phase){
+  const h=.59*scale,r=.237*scale
+  cylinder(iron,x,.041,z,r*.9,.082,r*.9)
+  cylinder(0x9c6f50,x,h/2+.027,z,r,h-.054,r)
+  cylinder(0xbf9066,x,h-.018,z,r+.009,.042,r+.009)
+  cylinder(0x372e26,x,h+.005,z,r-.013,.014,r-.013)
+  for(let i=0;i<27;i++){
+   const a=phase+i*2.4,u=Math.cos(a),v=Math.sin(a),layer=i/27
+   const reach=scale*(.33-.262*layer)*(.91+.08*Math.cos(i*3))
+   const length=scale*(.45+.58*layer+.094*Math.sin(i*4+phase))
+   const shade=new T.Color([0x44734a,0x71964d,0x29563d,0x477b51][i%4]).convertSRGBToLinear()
+   for(let k=0;k<=10;k++){
+    const t=k/10,d=reach*(.25+.75*t*t)
+    const y=h-.016+length*t-(1-layer)*.245*scale*t**4
+    const width=scale*(.049+.011*Math.cos(a))*Math.sin(pi*(.12+.88*t))**.68
+    for(const f of [-1,-.065,.065,1]){
+     const off=width*f,fold=width*Math.abs(f)*.39
+     points.push(x+u*(d+fold)-v*off,y,z+v*(d+fold)+u*off)
+     const light=(.46+.64*t)*(Math.abs(f)<.1?1.54:f<0?.86:1.04)
+     tints.push(shade.r*light,shade.g*light,shade.b*light)
+     const n=points.length/3-1
+     if(k&&f!==-1)indices.push(n-5,n-4,n,n-5,n,n-1)
+    }
+   }
+  }
+ }
+ plant(-2.65,-2.32,1.12,.4)
+ plant(2.21,1.79,.94,2.7)
+ plant(-2.66,1.8,1,4.2)
+ const foliage=new T.BufferGeometry()
+ foliage.setAttribute('position',new T.Float32BufferAttribute(points,3))
+ foliage.setAttribute('color',new T.Float32BufferAttribute(tints,3))
+ foliage.setIndex(indices);foliage.computeVertexNormals()
+ room.add(new T.Mesh(foliage,new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide})))
 
  // Навигация на промежуточной площадке.
  box(pine,1.36,2.88,-5.883,1.18,.48,.052)
