@@ -60,6 +60,12 @@ header>div:first-child{text-shadow:0 0 5px var(--panel),0 0 14px var(--panel)}
 /* Запас по краям кадра. Масштаб совпадает с камерой квартала. */
 .intro img{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:max(100vw,min(308dvh,200vw));height:auto}
 @media(orientation:portrait){.intro img{width:clamp(80dvh,200vw,100dvh)}}
+/* Пока загружается широкий кадр, под ним видна миниатюра из HTML. */
+@media(orientation:landscape){
+ .intro picture:before{content:"";position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:max(100vw,min(308dvh,200vw));aspect-ratio:2;background:center/cover url("data:image/webp;base64,UklGRsYFAABXRUJQVlA4WAoAAAAgAAAAXwAALwAASUNDUMgBAAAAAAHIAAAAAAQwAABtbnRyUkdCIFhZWiAH4AABAAEAAAAAAABhY3NwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQAA9tYAAQAAAADTLQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAlkZXNjAAAA8AAAACRyWFlaAAABFAAAABRnWFlaAAABKAAAABRiWFlaAAABPAAAABR3dHB0AAABUAAAABRyVFJDAAABZAAAAChnVFJDAAABZAAAAChiVFJDAAABZAAAAChjcHJ0AAABjAAAADxtbHVjAAAAAAAAAAEAAAAMZW5VUwAAAAgAAAAcAHMAUgBHAEJYWVogAAAAAAAAb6IAADj1AAADkFhZWiAAAAAAAABimQAAt4UAABjaWFlaIAAAAAAAACSgAAAPhAAAts9YWVogAAAAAAAA9tYAAQAAAADTLXBhcmEAAAAAAAQAAAACZmYAAPKnAAANWQAAE9AAAApbAAAAAAAAAABtbHVjAAAAAAAAAAEAAAAMZW5VUwAAACAAAAAcAEcAbwBvAGcAbABlACAASQBuAGMALgAgADIAMAAxADZWUDgg2AMAALAQAJ0BKmAAMAA+0VajTSgkoyIqq1EAGgljAMc3sSsdtSme7LEfKeX8JNKCzZ/dN9CurnDbUm50kSAc4S7fTbCi8RZA5Xuujax4iiiJc2XiFmyvv8ew/YvgPbh176yn7U6Qr8HuO9B5w726xO8hPZjbrBthOvDHcMUC73AlxJGuu6AzbymgD68wxc0MNAAA/uDT6Q+wf0G4w68FbpHBUTKD6rN4NFJm9ZrsolbyPVOtaCrVc2jQsjEJQp1TwOT0qFqlZGbTUTP887KJIZdocy9LPWLr1lRFR540YZleWYGTSy0RNFEEzbLFnpJEgUo2MrfU7Dbqrpbn3F1dq+UpJwZ6ttguZJC7szBOx3V5bbg2WPnC9XcJXdtYBH++gVZ+haSSqy+rsROA+O8655PfB8z7Xk/e5as1+1OhXmhoDGjLgFGIaxK96K2d61NS4KyYoWYDSKXLLGMc8kETO/MWdxgLTyZGJRF1qvp+IPBrdDCOa4BsOh7oGSmpLM95pNbVwvjxMp/GxAf7Fn/lwcVDNG0OpOFnE8mr4EOFZYzRGnJWB/ALuaZpeXZ85h1Gb2VbViN0c7OXlP2vCGQDt7zyJ85pkMfkKk/baEDpD4Ht6Hsqp709ynhQ3iBG/zHQE2mCFq5m41s9C5kC0oy0La6Vd92rEsiJzhvqL2j6hAim/GiFUX4fAQZBiKgEip9aUXVG6Rv5VxryJIu1HClEzmm2JxmDtoClR0o0kUBwe7HUIr8OYA95XGryOtd0J0I90NgiaWfSq+d8ycnK7h7y6e24QDar0o8AssHVEBDMvqWEaR8vrMGO1/OGr8G7oz+xr+fjgfKTNRTddefBYuga/Fw1i8yysa1Vr1/QRaiUbjLz/Nzfv6XXNfN87p61yu4RSSs1Qh6Sujp12QSO/5v4xL7lQN0houSmE8gr/MHsXRrcZRRGnyLwGWjVQx1UBQY83Ko058qZnE+h/08wXPkA0p3OEu0I0wrbIBqAbyimiaunTjoohi8xWNf6Qe54hd9TiU8+u1eszoprwQlBAYGEaEjSEELAPhic2dioL9Zip9HKVnZMoPQ0BROC+XT38XSEA87VX7wfeLqDb9XIqY0iIfXJyo+6ovAVWAeigC9aZoa9qEv8Y3SxhYIvqPe8KaMCiy/e5ESWTxqYxKn9GNf27z3eYvm6ISGoMzSUFmng1hAbnvhbzjEVoT5FCP5P46zsi++vyKFpzyHaurbmZT+/bP57KGB4VpgQ9402owOSOnobHYXQv36vERrqG1A0tg/ZzZiSArbEvBHBUobTmd/VaEUEEbth5heVBsegAA==");filter:blur(12px)}
+ .intro img{opacity:0;transition:opacity .28s}
+ .intro img.is-loaded{opacity:1}
+}
 .intro:after{content:"";background:linear-gradient(#f7f6eada,transparent 36%,transparent 65%,#10271d66)}
 .intro-title{font:clamp(29px,7vw,62px)/1.1 Georgia,serif;letter-spacing:-.045em;text-align:center;text-shadow:0 1px 14px #fff}
 .intro-status{display:flex;align-items:center;gap:11px;padding:13px 19px;background:#fffffff5;border-radius:28px;box-shadow:0 4px 24px #122b2240;font-size:14px}
@@ -68,13 +74,13 @@ header>div:first-child{text-shadow:0 0 5px var(--panel),0 0 14px var(--panel)}
 .intro.is-error .intro-status:before{display:none}
 .intro a{color:inherit}
 .intro.is-ready{opacity:0;pointer-events:none}
-@media(prefers-reduced-motion:reduce){.intro{transition:none}.intro-status:before{animation:none}}
+@media(prefers-reduced-motion:reduce){.intro,.intro img{transition:none}.intro-status:before{animation:none}}
 </style></head>
 <body>
 <div class="intro js-intro">
  <picture>
   <source media="(orientation:portrait)" srcset="quarter-portrait.webp">
-  <img src="quarter-wide.webp" alt="" fetchpriority="high">
+  <img src="quarter-wide.webp" onload="this.classList.add('is-loaded')" alt="" fetchpriority="high">
  </picture>
  <div class="intro-title">Солнечная долина</div>
  <div class="intro-status" role="status"><span class="js-status">Загружаем квартал…</span><a href="" hidden>Повторить</a></div>
