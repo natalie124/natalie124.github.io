@@ -206,15 +206,15 @@ function quarter(){
  for(const s of [-1,1])for(const [x,z] of [[22,-26],[21,-44],[10.45,-20.7],[14,-46],[23,-57],[10,-59],[13,-61],[30,7],[37,10],[24,32],[32,33],[43,32],[48,18],[55,18],[50,34],[57,32],[48,39],[55,42]]){
   if(s<0&&(x>=24&&x<36&&z>=31||z===18))continue
   const scale=.89+rnd()*.55
-  grove.push(new T.Matrix4().makeRotationY(rnd()*6.28).scale(new V(scale,scale,scale)).setPosition(s<0&&x===43&&z===32?-50:x*s,0,s>0&&z>=32&&x<=43?z+5:z).multiply(new T.Matrix4().makeTranslation(-.3,0,-12.53)))
+  grove.push(new T.Matrix4().makeRotationY(rnd()*6.28).scale(new V(scale,scale,scale)).setPosition(s<0&&x===43&&z===32?-50:x*s,0,s>0&&z>=32&&x<=43?z+5:z).multiply(new T.Matrix4().makeTranslation(-entryMapleX,0,-12.53)))
  }
  for(const [x,z,h] of park.trees){
-  grove.push(new T.Matrix4().makeRotationY(rnd()*6.28).scale(new V(h,h,h)).setPosition(x,0,z).multiply(new T.Matrix4().makeTranslation(-.3,0,-12.53)))
+  grove.push(new T.Matrix4().makeRotationY(rnd()*6.28).scale(new V(h,h,h)).setPosition(x,0,z).multiply(new T.Matrix4().makeTranslation(-entryMapleX,0,-12.53)))
  }
  // Отсекаем участки независимо для основной камеры, отражения и теней.
  const plots=new Map(),point=new V()
  for(const m of grove){
-  point.set(.3,0,12.53).applyMatrix4(m)
+  point.set(entryMapleX,0,12.53).applyMatrix4(m)
   const key=Math.floor(point.x/36)+':'+Math.floor(point.z/36)
   if(!plots.has(key))plots.set(key,[])
   plots.get(key).push(m)
@@ -225,7 +225,7 @@ function quarter(){
   for(let i=0;i<index.length;i+=3){
    if(i===g.userData.mainCount)mainCount=ids.length
    const a=index[i]
-   if(Math.abs(pos.getX(a))<5&&pos.getZ(a)>8)ids.push(a,index[i+1],index[i+2])
+   if(Math.abs(pos.getX(a)-entryMapleX)<5&&pos.getZ(a)>8)ids.push(a,index[i+1],index[i+2])
   }
   const tree=new T.Box3(),partBox=new T.Box3()
   for(const id of ids)tree.expandByPoint(point.fromBufferAttribute(pos,id))

@@ -155,6 +155,16 @@ function addRainwater(house,box,half,run,eave){
    ring(y-.032,center,r)
    box(dark,x,y,side*(wall+.037),.074,.056,.1)
   }
+  // У развилки пандусов вода уходит прямо в закрытый приёмник.
+  if(x===0&&side===1){
+   ring(.42,center,r)
+   ring(.41,center,.086,edge)
+   ring(.36,center,.086,edge)
+   ring(.35,center,.081)
+   ring(.055,center,.081)
+   box(dark,x,.04,center,.214,.09,.214)
+   return
+  }
   // Отвод над дождеприёмником, с тёмным углублением внутри раструба.
   ring(.54,center,r)
   ring(.45,center+.022,r,.46)

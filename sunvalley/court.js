@@ -4,6 +4,15 @@ function furnishCourt(){
  const random=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296)
  house.traverse(o=>{
   if(!o.isMesh||!o.name.startsWith('Court_'))return
+  // Вырезаем среднюю секцию переднего цветника из исходной модели.
+  if(o.name==='Court_Stone'||o.name==='Court_Grass'){
+   const g=o.geometry,p=g.attributes.position,indices=g.index.array,keep=[]
+   for(let i=0;i<indices.length;i+=3){
+    const a=indices[i]
+    if(p.getZ(a)<0||Math.abs(p.getX(a))>13)keep.push(a,indices[i+1],indices[i+2])
+   }
+   g.setIndex(keep)
+  }
   const m=o.material.name
   if(['Leaf','Leaves','Wood'].includes(m))o.visible=false
   if(m==='Grass')o.material.color.setHex(0x51432e).convertSRGBToLinear()
@@ -78,6 +87,8 @@ function furnishCourt(){
  batch('Oak',plank,wood,boards)
  batch('Supports',new T.BoxGeometry(),new T.MeshStandardMaterial({color:0x17191b,metalness:.48,roughness:.49}),steel)
  batch('Fasteners',new T.SphereGeometry(1,8,5),new T.MeshStandardMaterial({color:0x363639,metalness:.61}),fixings,false)
+ // Пять полос мощения между общей аллеей и развилкой пандусов.
+ for(let j=-2;j<=2;j++)paving.push([new V(j*.45,-.022,11.84),turn(0),new V(.45,.065,2.68),tone(0xbab3a4)])
  batch('Apron',new T.BoxGeometry(),new T.MeshLambertMaterial(),paving)
 
  // Два вида посадок: лиственные кусты и низкие цветущие многолетники.
@@ -125,7 +136,7 @@ function furnishCourt(){
      const angle=random()*6.283,r=random()*.38
      const v=new V(x+Math.sin(angle)*r,.195,z+Math.cos(angle)*r-Math.sign(z)*.12)
      const q=new T.Quaternion().setFromEuler(new T.Euler(.14+r*1.9,angle,random()*.45-.225,'YXZ'))
-     green.push([v,q,new V(.49+random()*.33,h*(.66+random()*.58),1),color.clone().multiplyScalar(.65+random()*.55)])
+     if(z<0||Math.abs(v.x)>1.8)green.push([v,q,new V(.49+random()*.33,h*(.66+random()*.58),1),color.clone().multiplyScalar(.65+random()*.55)])
     }
    }
    for(let x=a+.25;x<b-.1;x+=.22){
@@ -133,7 +144,7 @@ function furnishCourt(){
     const dx=random()*.13-.065,dz=random()*.145-.09
     for(let k=0;k<4;k++){
      const q=new T.Quaternion().setFromEuler(new T.Euler(.24,1.6*k,0,'YXZ'))
-     violet.push([new V(x+dx,.2,z+Math.sign(z)*(.47+dz)),q,new V(.42,.28+random()*.26,1)])
+     if(z<0||Math.abs(x+dx)>1.52)violet.push([new V(x+dx,.2,z+Math.sign(z)*(.47+dz)),q,new V(.42,.28+random()*.26,1)])
     }
    }
   }

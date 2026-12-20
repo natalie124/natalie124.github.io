@@ -103,14 +103,14 @@ function landscapeCourt(){
   }
  }
  line(-32.5,15.77,32.5,15.77)
- for(const [a,b] of [[0,5.65],[8.35,12.93],[16.99,20.65],[23.35,32.5]]){
+ for(const [a,b] of [[1.125,5.65],[8.35,12.93],[16.99,20.65],[23.35,32.5]]){
   for(const s of [-1,1])line(s*a,13.23,s*b,13.23)
  }
  for(const x of [-16.94,-12.98,12.98,16.94])line(x,10.5,x,13.18)
  for(const s of [-1,1]){
   line(27.45*s,-10.5,27.45*s,10.5)
   if(s<0)line(-27.4,-10.45,27.4,-10.45)
-  else {line(17,10.45,27.4,10.45);line(-27.4,10.45,-17,10.45);line(-12.93,10.45,12.93,10.45)}
+  else {line(17,10.45,27.4,10.45);line(-27.4,10.45,-17,10.45);line(-12.93,10.45,-1.125,10.45);line(1.125,10.45,12.93,10.45)}
  }
  const curbs=new T.InstancedMesh(new T.BoxGeometry(),new T.MeshStandardMaterial({roughness:.9}),edges.length)
  edges.forEach(([x,z,w,d],i)=>{
@@ -125,7 +125,7 @@ function landscapeCourt(){
   const x=(rand()-.5)*64.94,z=(rand()-.5)*33.94,a=Math.abs(x)
   if((a<27.5&&Math.abs(z)<10.5)||(z>13.18&&z<15.82))continue
   if(z>10.5&&z<13.18&&(
-    (Math.abs(a-14.96)<2.03)||(a<25&&Math.abs(z-11.32)<.67)||
+    a<1.125||(Math.abs(a-14.96)<2.03)||(a<25&&Math.abs(z-11.32)<.67)||
     (Math.abs(a-22)<1.35||Math.abs(a-7)<1.35)))continue
   if(z<0&&Math.abs(z+11.42)<.67&&a<25)continue
   const h=.034+rand()*.032,c=grassTint.clone().multiplyScalar(turfBrightness*(.65+rand()*.6))
