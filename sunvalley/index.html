@@ -319,6 +319,7 @@ for(let i=4;i>=0;i--){let el=document.createElement('button');el.textContent=i||
 <script src="gallery.js"></script>
 <script src="residences.js"></script>
 <script src="roof.js"></script>
+<script src="facade.js"></script>
 <script src="entry.js"></script>
 <script src="ground.js"></script>
 <script src="court.js"></script>
@@ -336,7 +337,7 @@ async function startQuarter(){
  const g=await new Promise((resolve,reject)=>new T.GLTFLoader().parse(data,'',resolve,reject))
  house=g.scene;house.name="02 · Ясень";house.traverse(o=>{if(!o.isMesh)return;o.castShadow=o.receiveShadow=true;o.material=o.material.clone();if(o.material.map)o.material.map.anisotropy=4})
  const start=scene.children.length
- scene.add(house);finishRoof(house);setupLights();const plantShore=plantMaples();furnishCourt();landscapeCourt();const porch=entrances()
+ scene.add(house);finishRoof(house);finishFacade(house);setupLights();const plantShore=plantMaples();furnishCourt();landscapeCourt();const porch=entrances()
  stage.textContent='Готовим парк и освещение…'
  await nextPaint()
  const local=scene.children.slice(start),landscape=valley(),district=quarter()

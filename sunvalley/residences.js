@@ -55,6 +55,7 @@ function quarter(){
   group.name=!side?'04 · Дуб':side===-1?'01 · Клён':'03 · Липа'
   group.position.set(side*43,0,side?-36:-80);group.rotation.y=-side*pi/2
   wing.name=group.name
+  setHouseSign(wing)
   wing.traverse(o=>{
    if(!o.isMesh)return
    if(o.name==="Court_Garden")o.visible=false
