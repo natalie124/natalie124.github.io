@@ -75,6 +75,7 @@ function finishRoof(house){
  for(const s of [-1,1])fence(24.9*s,-8.36,0,1,16.72)
  for(const [a,b] of [[-24.9,-16.24],[-13.68,13.68],[16.24,24.9]])fence(a,8.36,1,0,b-a)
 
+ addRainwater(house,box,half,run,eave)
  const mesh=new T.InstancedMesh(cube,new T.MeshLambertMaterial(),parts.length)
  const bounds=new T.Box3(),partBox=new T.Box3()
  cube.computeBoundingBox()
@@ -87,4 +88,100 @@ function finishRoof(house){
  mesh.name='Crown_Details'
  mesh.castShadow=mesh.receiveShadow=mesh.frustumCulled=true
  house.add(mesh)
+}
+
+function addRainwater(house,box,half,run,eave){
+ const metal=0x40434a,edge=0x585b61,dark=0x24272c
+ // П-образные желоба с завальцованным краем. Торцы стыкуются под углом дома.
+ const lip=eave-.035,base=lip-.145
+ for(const side of [-1,1]){
+  for(const end of [false,true]){
+   const span=end?run:half,wall=end?half:run
+   function strip(c,offset,y,length,h,d){
+    const p=side*(wall+offset)
+    if(end)box(c,p,y,0,d,h,length)
+    else box(c,0,y,p,length,h,d)
+   }
+   strip(dark,.105,base,2*span+(end ? .04 : .38),.023,.17)
+   strip(metal,.016,base+.063,2*span+(end ? .01 : .05),.14,.022)
+   strip(metal,.185,base+.073,2*span+(end ? .35 : .39),.145,.018)
+   strip(edge,.188,lip,2*span+(end ? .348 : .404),.026,.033)
+   const count=end?6:16
+   for(let i=0;i<count;i++){
+    const a=2*span*((i+.5)/count-.5),p=side*(wall+.108)
+    if(end)box(edge,p,base-.023,a,.208,.027,.05)
+    else box(edge,a,base-.023,p,.05,.027,.208)
+   }
+  }
+ }
+
+ // Общая сетка труб. Кольца на изгибах поворачиваются вместе с осью трубы.
+ const positions=[],colors=[],indices=[],n=12
+ function pipe(x,side,wall){
+  const center=wall+.106,top=run+.105,offset=top-center
+  const knee=base-.24,drop=Math.max(.31,offset*.65),turn=knee-drop
+  let previous=-1
+  function ring(y,z,r,angle=0,tone=metal){
+   const first=positions.length/3,c=new T.Color(tone).convertSRGBToLinear()
+   for(let i=0;i<n;i++){
+    const a=side*i*Math.PI*2/n,v=r*Math.sin(a)
+    positions.push(x+r*Math.cos(a),y+v*Math.sin(angle),side*(z+v*Math.cos(angle)))
+    // Лёгкий градиент на металле сохраняет объём в тени карниза.
+    const shade=.66+.4*Math.max(0,Math.sin(a))+.24*Math.max(0,Math.cos(a-.98))**12
+    colors.push(c.r*shade,c.g*shade,c.b*shade)
+    if(previous<0)continue
+    const j=(i+1)%n
+    indices.push(previous+i,previous+j,first+i,first+i,previous+j,first+j)
+   }
+   previous=first
+  }
+  const r=.069,tilt=-Math.atan2(offset,drop)
+  ring(base+.004,top,.103)
+  ring(base-.067,top,.103)
+  ring(base-.15,top,r)
+  ring(knee+.08,top,r)
+  ring(knee,top,r,tilt/2)
+  ring(knee-.08,top-.08*offset/drop,r,tilt)
+  ring(turn+.08,center+.08*offset/drop,r,tilt)
+  ring(turn,center,r,tilt/2)
+  ring(turn-.08,center,r)
+  ring(turn-.09,center,.075,edge)
+  ring(turn-.13,center,.075,edge)
+  ring(turn-.14,center,r)
+  for(const y of [12.19,9.07,5.95,2.83,1.28]){
+   ring(y+.032,center,r)
+   ring(y+.022,center,.079,edge)
+   ring(y-.022,center,.079,edge)
+   ring(y-.032,center,r)
+   box(dark,x,y,side*(wall+.037),.074,.056,.1)
+  }
+  // Отвод над дождеприёмником, с тёмным углублением внутри раструба.
+  ring(.54,center,r)
+  ring(.45,center+.022,r,.46)
+  ring(.39,center+.085,r,.93)
+  ring(.302,center+.204,.074,.93)
+  ring(.29,center+.22,.074,.93,edge)
+  ring(.29,center+.22,.063,.93,dark)
+  ring(.32,center+.18,.061,.93,0x0e1012)
+  const bottom=positions.length/3
+  positions.push(x,.32,side*(center+.18));colors.push(.003,.004,.005)
+  for(let i=0;i<n;i++)indices.push(previous+i,previous+(i+1)%n,bottom)
+  const z=side*(center+.29)
+  box(dark,x,0,z,.38,.02,.42)
+  for(let i=-3;i<=3;i++)box(edge,x+i*.05,.015,z,.021,.012,.38)
+ }
+ for(const s of [-1,1]){
+  pipe(s*24.98,1,7.965)
+  pipe(s*24.98,-1,7.965)
+  pipe(s*7.785,-1,8.94)
+ }
+ pipe(0,1,8.945)
+ const g=new T.BufferGeometry()
+ g.setAttribute('position',new T.Float32BufferAttribute(positions,3))
+ g.setAttribute('color',new T.Float32BufferAttribute(colors,3))
+ g.setIndex(indices);g.computeVertexNormals()
+ const pipes=new T.Mesh(g,new T.MeshStandardMaterial({vertexColors:true,roughness:.56,metalness:.16}))
+ pipes.name='Crown_Drains'
+ pipes.castShadow=pipes.receiveShadow=true
+ house.add(pipes)
 }
