@@ -55,8 +55,25 @@ header>div:first-child{text-shadow:0 0 5px var(--panel),0 0 14px var(--panel)}
 @media(max-width:540px){#angles button{padding-inline:3px}.dog-controls button{padding:8px}}
 @media(max-width:540px){.js-parking button{font-size:12px;padding:8px}}
 @media(min-width:1161px) and (max-width:1800px){footer{flex-direction:column-reverse}#hint{display:none}#angles{flex-wrap:wrap;justify-content:center}#angles button{padding:10px clamp(6px,calc(2vw - 17px),14px);font-size:clamp(13px,1vw,15px)}}
+.intro{position:fixed;inset:0;z-index:5;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:9dvh 12px 10dvh;background:#c6d1c4;color:#203e33;transition:opacity .35s}
+.intro picture,.intro img,.intro:after{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-1}
+.intro:after{content:"";background:linear-gradient(#f7f6eada,transparent 36%,transparent 65%,#10271d66)}
+.intro-title{font:clamp(29px,7vw,62px)/1.1 Georgia,serif;letter-spacing:-.045em;text-align:center;text-shadow:0 1px 14px #fff}
+.intro-status{display:flex;align-items:center;gap:11px;padding:13px 19px;background:#fffffff5;border-radius:28px;box-shadow:0 4px 24px #122b2240;font-size:14px}
+.intro-status:before{content:"";width:14px;height:14px;border:2px solid #29483b38;border-top-color:#29483b;border-radius:50%;animation:spin 1s linear infinite}
+@keyframes spin{to{transform:rotate(1turn)}}
+.intro.is-error .intro-status:before{display:none}
+.intro a{color:inherit}
+.intro.is-ready{opacity:0;pointer-events:none}
+@media(prefers-reduced-motion:reduce){.intro{transition:none}.intro-status:before{animation:none}}
 </style></head>
-<body><main>
+<body>
+<div class="intro js-intro">
+ <picture><source media="(orientation:portrait)" srcset="quarter-mobile-start.jpg"><img src="quarter-start.jpg" alt="" fetchpriority="high"></picture>
+ <div class="intro-title">Солнечная долина</div>
+ <div class="intro-status" role="status"><span class="js-status">Загружаем квартал…</span><a href="" hidden>Повторить</a></div>
+</div>
+<main inert>
 <header><div><small>Солнечная долина &nbsp; / &nbsp; Эскиз 15</small><h1>02 · Ясень</h1><button class="gate-control js-gate" hidden>Открыть калитку</button><div class="dog-controls js-dog-controls" hidden><button class="gate-control js-outer">Открыть внешнюю</button> <button class="gate-control js-inner">Открыть внутреннюю</button></div><div class="js-parking" hidden><button class="gate-control js-side">Западная</button> <button class="gate-control js-barrier">Поднять шлагбаум</button></div><div class="js-shops" hidden><button class="gate-control js-shop-prev" aria-label="Предыдущий ракурс">←</button> <button class="gate-control js-shop-next">Кофейня →</button></div><button class="gate-control js-stop" hidden>К магазинам</button><div class="js-houses" hidden>01 Клён　02 Ясень　03 Липа　04 Дуб</div></div><div class="panel cycle">
 <button class="js-play" aria-label="Запустить смену суток">▶</button>
 <label><span><b class="js-phase"></b><time class="js-time"></time></span>
@@ -66,7 +83,34 @@ header>div:first-child{text-shadow:0 0 5px var(--panel),0 0 14px var(--panel)}
 <div id="hint">Загружаю модель…</div>
 <footer><div class="panel" id="finishes"></div><div class="panel" id="angles"><button data-angle="0">Входы</button><button data-angle="1">Двор</button><button data-angle="2">Сверху</button><button data-angle="3">Скамья</button><button data-angle="4">Подъезд</button><button data-angle="5">Квартал</button><button data-angle="7">Терраса</button><button data-angle="8">Игровая</button><button data-angle="9">Парк</button><button data-angle="10">Пруд</button><button data-angle="11">Барбекю</button><button data-angle="12">Спорт</button><button data-angle="13">Выгул</button><button data-angle="14">Парковка</button><button data-angle="15">Витрины</button><button data-angle="16">Остановки</button></div></footer>
 </main>
-<script src="lib/three.min.js"></script><script src="lib/OrbitControls.js"></script><script src="lib/GLTFLoader.js"></script><script src="house-data.js"></script>
+<script>
+const intro=document.querySelector('.js-intro'),stage=intro.querySelector('.js-status')
+function loadFailed(error){
+ console.error(error)
+ intro.classList.add('is-error')
+ stage.textContent='Не удалось загрузить квартал'
+ intro.querySelector('a').hidden=false
+}
+// На сайте загружаем двоичную модель параллельно со скриптами.
+// При открытии с диска браузер ограничивает fetch для локальных файлов.
+async function loadHouse(){
+ if(location.protocol==='file:'){
+  await new Promise((resolve,reject)=>{
+   const script=document.createElement('script')
+   script.onload=resolve;script.onerror=reject;script.src='house-data.js'
+   document.head.append(script)
+  })
+  const data=atob(houseData),bytes=new Uint8Array(data.length)
+  for(let i=0;i<data.length;i++)bytes[i]=data.charCodeAt(i)
+  return bytes.buffer
+ }
+ const response=await fetch('House.glb')
+ if(!response.ok)throw new Error('House.glb '+response.status)
+ return response.arrayBuffer()
+}
+let modelData=loadHouse().catch(loadFailed)
+</script>
+<script src="lib/three.min.js"></script><script src="lib/OrbitControls.js"></script><script src="lib/GLTFLoader.js"></script>
 <script>
 // Сцена и камера
 const $=s=>document.querySelector(s), main=$('main'), T=THREE, scene=new T.Scene(),cam=new T.PerspectiveCamera(33,1,.15,600)
@@ -99,6 +143,7 @@ function cameraChanged(){
  if(!motionFrame)motionFrame=requestAnimationFrame(()=>draw())
 }
 function draw({windTime}={}){
+ if(!window.updateEntry)return
  if(motionFrame){
   // Кадр ветра или освещения тоже может первым отрисовать новое положение камеры.
   cancelAnimationFrame(motionFrame);motionFrame=0
@@ -256,15 +301,29 @@ for(let i=4;i>=0;i--){let el=document.createElement('button');el.textContent=i||
 <script src="glass.js"></script>
 <script src="daylight.js"></script>
 <script>
-new T.GLTFLoader().parse(Uint8Array.from(atob(houseData),c=>c.charCodeAt(0)).buffer,'',g=>{
+const nextPaint=()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)))
+async function startQuarter(){
+ const data=await modelData
+ modelData=null
+ if(!data)return
+ stage.textContent='Готовим дома и двор…'
+ await nextPaint()
+ const g=await new Promise((resolve,reject)=>new T.GLTFLoader().parse(data,'',resolve,reject))
  house=g.scene;house.name="02 · Ясень";house.traverse(o=>{if(!o.isMesh)return;o.castShadow=o.receiveShadow=true;o.material=o.material.clone();if(o.material.map)o.material.map.anisotropy=4})
  const start=scene.children.length
  scene.add(house);setupLights();const plantShore=plantMaples();furnishCourt();landscapeCourt();const porch=entrances()
+ stage.textContent='Готовим парк и освещение…'
+ await nextPaint()
  const local=scene.children.slice(start),landscape=valley(),district=quarter()
  // Разворачиваем Ясень после создания остальных корпусов.
  const ash=new T.Group();ash.add(...local);ash.rotation.y=Math.PI;scene.add(ash);plantShore()
  updateMapleDetail=prepareMapleDetail()
  window.updateEntry=()=>{porch();landscape();district()};paint()
  $('#hint').textContent='Вращайте дом и приближайте детали. У корпуса «Ясень» можно выделить этаж.'
-},()=>$('#hint').textContent='Модель не загрузилась')
+ await nextPaint()
+ main.inert=false
+ intro.classList.add('is-ready')
+ setTimeout(()=>intro.remove(),400)
+}
+startQuarter().catch(loadFailed)
 </script></body></html>
