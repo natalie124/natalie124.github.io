@@ -63,6 +63,7 @@ function setupLights(){
 }
 const glowOpts={transparent:true,depthWrite:false,blending:T.AdditiveBlending}
 const poolMat=new T.MeshBasicMaterial(glowOpts),haloMat=new T.SpriteMaterial(glowOpts)
+let shadowHour
 function updateTime(render=true){
  const h=hour.value, i=sky.findIndex(row=>row[0]>h),a=sky[i-1],b=sky[i]
  const f=(h-a[0])/(b[0]-a[0])
@@ -79,7 +80,11 @@ function updateTime(render=true){
  sun.color.copy(color(6));sun.intensity=mix(7)
  const arc=(h>=5.5&&h<=19.5 ? (h-12.5)/14 : .5+((h+4.5)%24)/10)*Math.PI
  sun.position.set(55*Math.sin(arc),17+43*Math.max(0,Math.cos(arc))+23*Math.max(0,-Math.cos(arc)),32)
- ren.shadowMap.needsUpdate=true
+ // До загрузки домов карта теней ещё не содержит квартал.
+ if(shadowHour!==h){
+  ren.shadowMap.needsUpdate=true
+  if(window.updateEntry)shadowHour=h
+ }
  lamps.value=1-smooth(h,5,6.25)+smooth(h,18.6,19.65)
  lights.forEach(m=>{m.emissive.setRGB(1,.52,.16);m.emissiveIntensity=.08+1.9*lamps.value})
  poolMat.opacity=.58*lamps.value;haloMat.opacity=.55*lamps.value
@@ -101,6 +106,21 @@ function playback(active){
  if(active){last=performance.now();frame=requestAnimationFrame(tick)}
 }
 play.onclick=()=>playback(!frame)
-clock.oninput=()=>{playback(false);hour.value=clock.valueAsNumber/60;updateTime()}
+// При быстром перетаскивании рисуем только последнее положение за кадр.
+let pendingTime=0
+function applyClock(){
+ pendingTime=0
+ hour.value=clock.valueAsNumber/60
+ updateTime()
+}
+clock.oninput=()=>{
+ playback(false)
+ if(!pendingTime)pendingTime=requestAnimationFrame(applyClock)
+}
+clock.onchange=()=>{
+ if(!pendingTime)return
+ cancelAnimationFrame(pendingTime)
+ applyClock()
+}
 playback(false);updateTime(false)
 

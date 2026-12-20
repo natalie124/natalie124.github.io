@@ -1,3 +1,34 @@
+// Участки неподвижны. Для каждого корпуса нужен свой диапазон отрисовки,
+// но буферы вершин и индексов остаются общими.
+function prepareMapleDetail(){
+ const groups=[]
+ scene.updateMatrixWorld(true)
+ scene.traverse(mesh=>{
+  const source=mesh.geometry,mainCount=source?.userData.mainCount
+  if(!mainCount)return
+  if(!mesh.isInstancedMesh){
+   const geo=new T.BufferGeometry().setIndex(source.index)
+   for(const [name,attr] of Object.entries(source.attributes))geo.setAttribute(name,attr)
+   geo.computeBoundingSphere()
+   mesh.geometry=geo
+  }
+  const geo=mesh.geometry
+  const bounds=geo.boundingSphere.clone().applyMatrix4(mesh.matrixWorld)
+  groups.push({geo,bounds,mainCount,far:false})
+ })
+ return ()=>{
+  // Оцениваем толщину побегов в экранных пикселях у ближнего края группы.
+  const distance=.045*ren.domElement.height*.5*cam.projectionMatrix.elements[5]
+  for(const group of groups){
+   const {geo,bounds,mainCount,far}=group
+   const next=bounds.distanceToPoint(cam.position)>distance*(far ? .9 : 1.1)
+   if(next===far)continue
+   group.far=next
+   geo.setDrawRange(0,next?mainCount:Infinity)
+  }
+ }
+}
+
 // Клёны на газоне. Размеры в метрах, Y вверх.
 function plantMaples(){
  const V=T.Vector3, up=new V(0,1,0)
@@ -34,7 +65,8 @@ function plantMaples(){
   return new T.CanvasTexture(canvas)
  }
  const map=spray()
- function branch(a,b,r,s){
+ const tips=[]
+ function branch(a,b,r,s,indices=twig.i){
   const d=b.clone().sub(a).normalize()
   const u=d.clone().cross(new V(1,0,.37)).normalize(),v=d.clone().cross(u)
   const n=r>.07?9:5,base=twig.p.length/3
@@ -44,7 +76,7 @@ function plantMaples(){
    const light=.65+.6*rnd()
    for(let k=0;k<2;k++)twig.c.push(.153*light,.096*light,.06*light)
    const x=base+j*2,y=base+(j+1)%n*2
-   twig.i.push(x,y,x+1,y,y+1,x+1)
+   indices.push(x,y,x+1,y,y+1,x+1)
   }
  }
  function tuft(p,scale,shade){
@@ -82,7 +114,7 @@ function plantMaples(){
      branch(elbow,fork,len*.016,.017*scale)
      for(let t=-1;t<=1;t++){
       const tip=fork.clone().addScaledVector(direction(angle+t*1.3,rnd()*2-.22),scale*(.42+rnd()*.51))
-      branch(fork,tip,.017*scale,.003*scale)
+      branch(fork,tip,.017*scale,.003*scale,tips)
       tuft(tip,scale*.83,tint*(.58+i*.052))
      }
     }
@@ -90,7 +122,10 @@ function plantMaples(){
   }
  }
  ;[[-31.25,10.6,8.6],[-30,-1,6.2],[-24.8,-13.55,9.1],[-13,-14,7.8],[3,-14,6.5],[21,-14,8.5],[29.8,-8,7.3],[31.25,8.25,8.4],[.3,12.53,5.6]].forEach(args=>maple(...args))
+ // Тонкие веточки в конце буфера можно пропускать целиком.
  const mapleWood=twig,mapleLeaves=leaves
+ mapleWood.mainCount=twig.i.length
+ mapleWood.i=twig.i.concat(tips)
  twig={p:[],c:[],i:[],uv:[],seams:[]};leaves={p:[],c:[],i:[],uv:[]}
  // Две ивы наклонены к воде. Ветви расходятся веером и свисают с дуг.
  const bulbs=[]
@@ -271,6 +306,7 @@ function plantMaples(){
   g.setAttribute('color',new T.Float32BufferAttribute(data.c,3))
   if(data.uv)g.setAttribute('uv',new T.Float32BufferAttribute(data.uv,2))
   g.setIndex(data.i);g.computeVertexNormals()
+  if(data.mainCount)g.userData.mainCount=data.mainCount
   // Соединяем нормали на шве цилиндрической развёртки.
   if(data.seams){
    const n=g.attributes.normal,v=new V(),other=new V()
@@ -348,17 +384,23 @@ function plantMaples(){
   lights.name='Willow lights';scene.add(lights)
  }
  const button=$('.js-wind')
- let last=0,id=0
+ let last=0,lastDraw=0,id=0
  function breeze(now){
   id=requestAnimationFrame(breeze)
   if(now-last<60)return
   wind.value+=Math.min(120,now-last)/1000;last=now
-  if(!frame)draw()
+  // При смене суток сцену уже рисует таймер освещения.
+  if(frame)return
+  // С высоты движение листьев почти незаметно. Фаза ветра идёт как обычно.
+  if(cam.position.y>65 && now-lastDraw<120)return
+  lastDraw=now
+  draw({windTime:now})
  }
  function enable(on){
   button.setAttribute('aria-pressed',on)
   cancelAnimationFrame(id)
   if(on)id=requestAnimationFrame(breeze)
+  else if(id){id=0;draw()}
  }
  button.onclick=()=>enable(button.getAttribute('aria-pressed')!=='true')
  enable(!matchMedia('(prefers-reduced-motion: reduce)').matches)

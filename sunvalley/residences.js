@@ -220,7 +220,9 @@ function quarter(){
  }
  for(const name of ['Maple branches','Maple foliage']){
   const src=scene.getObjectByName(name),g=src.geometry,index=g.index.array,ids=[],pos=g.attributes.position
+  let mainCount=0
   for(let i=0;i<index.length;i+=3){
+   if(i===g.userData.mainCount)mainCount=ids.length
    const a=index[i]
    if(Math.abs(pos.getX(a))<5&&pos.getZ(a)>8)ids.push(a,index[i+1],index[i+2])
   }
@@ -233,6 +235,7 @@ function quarter(){
    const geo=new T.BufferGeometry()
    for(const [key,attr] of Object.entries(g.attributes))geo.setAttribute(key,attr)
    geo.setIndex(sharedIndex)
+   if(mainCount)geo.userData.mainCount=mainCount
    const mesh=new T.InstancedMesh(geo,src.material,plot.length),bounds=new T.Box3()
    plot.forEach((m,i)=>{
     mesh.setMatrixAt(i,m)

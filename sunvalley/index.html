@@ -80,11 +80,12 @@ scene.add(hemi,sun);sun.position.set(37,53,32);sun.castShadow=true
 Object.assign(sun.shadow.camera,{left:-155,right:155,top:155,bottom:-145,near:1,far:320});sun.shadow.camera.updateProjectionMatrix()
 sun.shadow.mapSize.set(2048,2048);sun.shadow.normalBias=.022;sun.shadow.bias=-.00012
 
-function draw(){
+let updateMapleDetail
+function draw({windTime}={}){
  // На высоте повышаем точность буфера глубины для дорожек и газона.
  const near=Math.max(.15,(cam.position.y-24)*.075)
  if(cam.near!==near){cam.near=near;cam.updateProjectionMatrix()}
- sun.position.setLength(150);window.reflectPond?.();ren.render(scene,cam)
+ sun.position.setLength(150);updateMapleDetail?.();window.reflectPond?.(windTime);ren.render(scene,cam)
 }
 function angle(i=0){
  $('.js-houses').hidden=i!==5
@@ -231,6 +232,7 @@ new T.GLTFLoader().parse(Uint8Array.from(atob(houseData),c=>c.charCodeAt(0)).buf
  const local=scene.children.slice(start),landscape=valley(),district=quarter()
  // Разворачиваем Ясень после создания остальных корпусов.
  const ash=new T.Group();ash.add(...local);ash.rotation.y=Math.PI;scene.add(ash);plantShore()
+ updateMapleDetail=prepareMapleDetail()
  window.updateEntry=()=>{porch();landscape();district()};paint()
  $('#hint').textContent='Вращайте дом и приближайте детали. У корпуса «Ясень» можно выделить этаж.'
 },()=>$('#hint').textContent='Модель не загрузилась')

@@ -158,11 +158,28 @@ function makePond(shape){
  }))
  water.position.set(-15,-.022,-111);water.rotation.x=-Math.PI/2;scene.add(water)
  const dir=new T.Vector3(),lawn=scene.getObjectByName("Park lawn")
- window.reflectPond=()=>{
+ const view=new T.Frustum(),projection=new T.Matrix4(),bank=new T.Box3().setFromObject(water)
+ // Углы прямоугольника могут попасть в кадр, когда сама вода ещё за краем.
+ const positions=water.geometry.attributes.position
+ const shore=Array.from({length:positions.count},(_,i)=>
+  new T.Vector3().fromBufferAttribute(positions,i).applyMatrix4(water.matrixWorld))
+ function outside(plane){
+  for(const p of shore)if(plane.distanceToPoint(p)>=0)return false
+  return true
+ }
+ let lastWind
+ window.reflectPond=windTime=>{
   const dist=cam.position.distanceTo(water.position)
   strength.value=1-T.MathUtils.smoothstep(dist,55,92)
   if(!strength.value)return
-  cam.getWorldDirection(dir);dir.y*=-1
+  cam.getWorldDirection(dir)
+  view.setFromProjectionMatrix(projection.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse))
+  if(!view.intersectsBox(bank)||view.planes.some(outside))return
+  // При движении камеры или смене света отражение обновляем сразу.
+  // Только ветер может ненадолго оставить предыдущий кадр.
+  if(windTime!==undefined && lastWind!==undefined && windTime-lastWind<110)return
+  lastWind=windTime
+  dir.y*=-1
   mirror.projectionMatrix.copy(cam.projectionMatrix)
   mirror.position.copy(cam.position);mirror.position.y=2*water.position.y-cam.position.y
   mirror.up.set(0,-1,0);mirror.lookAt(dir.add(mirror.position));mirror.updateMatrixWorld()
@@ -286,13 +303,13 @@ function shoreline(){
    diffuseColor.rgb*=grain*mix(.39,1.,wet);
   `)
  }
- function batch(geo,mat,items){
+ function batch(geo,mat,items,castShadow=true){
   const m=new T.InstancedMesh(geo,mat,items.length)
   items.forEach(([x,y,z,w,h,d,ry,rx,rz,c],i)=>{
    m.setMatrixAt(i,new T.Matrix4().compose(new V(x,y,z),new T.Quaternion().setFromEuler(new T.Euler(rx,ry,rz,'YXZ')),new V(w,h,d)))
    m.setColorAt(i,tint(c))
   })
-  m.castShadow=m.receiveShadow=true;scene.add(m)
+  m.castShadow=castShadow;m.receiveShadow=true;scene.add(m)
  }
  const stones=[[],[],[],[]],tones=[0x92887a,0xaf9e88,0x746e61,0xaba28e,0x857e73,0x6f695f]
  function stone(a,d,r){
@@ -306,13 +323,13 @@ function shoreline(){
   stone(a,.04,.59+rand()*.58)
   for(let j=0;j<15;j++)stone(a+(rand()-.5)*.31,rand()*1.29-.61,.14+rand()**2*.48)
  }
- const savedSeed=seed
+ const savedSeed=seed,gravel=[]
  for(let j=0;j<160;j++){
   const center=rand()*tau,span=rand()
   for(let k=0;k<13;k++){
    const a=center+(rand()-.5)*.065,f=span+(rand()-.5)*.48
    const [x,z]=pos(a,inlet(a)+f*width(a)),r=.012+.05*rand()**2
-   if(!clear(x,z))stones[3].push([x,.028-.06*Math.max(0,.68-f),z,r,r*.56,r*.78,a+rand(),0,0,tones[k%6]])
+   if(!clear(x,z))gravel.push([x,.028-.06*Math.max(0,.68-f),z,r,r*.56,r*.78,a+rand(),0,0,tones[k%6]])
   }
  }
  seed=savedSeed
@@ -325,6 +342,8 @@ function shoreline(){
    p.setXYZ(j,bend(x)*r+y*.13,Math.min(.84+.13*x-.1*z,bend(y)*r),bend(z)*r-x*.12)
   }
   g.computeVertexNormals();batch(g,rockMat,items)
+  // Мелкая россыпь меньше одного пикселя карты теней. Тени от берега сохраняем.
+  if(k===3)batch(g,rockMat,gravel,false)
  })
  const blades=[],tri=[],rgb=[],stems=[],heads=[]
  for(const a of [.34,.8,1.09,2.08,2.55,2.71,3.44,3.91,4.95,5.57,6.09]){

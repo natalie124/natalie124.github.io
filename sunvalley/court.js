@@ -10,13 +10,13 @@ function furnishCourt(){
   if(m==='Metal'||m==='Light')o.visible=false
  })
  const V=T.Vector3
- function batch(name,geo,mat,items){
+ function batch(name,geo,mat,items,castShadow=true){
   const mesh=new T.InstancedMesh(geo,mat,items.length)
   items.forEach(([position,q,size,color],i)=>{
    mesh.setMatrixAt(i,new T.Matrix4().compose(position,q,size))
    if(color)mesh.setColorAt(i,color)
   })
-  mesh.name=name;mesh.castShadow=mesh.receiveShadow=true;scene.add(mesh)
+  mesh.name=name;mesh.castShadow=castShadow;mesh.receiveShadow=true;scene.add(mesh)
  }
  const boards=[],steel=[],fixings=[],paving=[]
  const turn=a=>new T.Quaternion().setFromAxisAngle(new V(1,0,0),a)
@@ -77,7 +77,7 @@ function furnishCourt(){
  }
  batch('Oak',plank,wood,boards)
  batch('Supports',new T.BoxGeometry(),new T.MeshStandardMaterial({color:0x17191b,metalness:.48,roughness:.49}),steel)
- batch('Fasteners',new T.SphereGeometry(1,8,5),new T.MeshStandardMaterial({color:0x363639,metalness:.61}),fixings)
+ batch('Fasteners',new T.SphereGeometry(1,8,5),new T.MeshStandardMaterial({color:0x363639,metalness:.61}),fixings,false)
  batch('Apron',new T.BoxGeometry(),new T.MeshLambertMaterial(),paving)
 
  // Два вида посадок: лиственные кусты и низкие цветущие многолетники.
