@@ -9,19 +9,17 @@ function buildFlat({room,curtain,leaf,cover,shade,glow,box,cylinder,lamp,rail,pa
   [1.57,1.45,1.91,.31,1.12,1.18,84],
   [3.99,1.47,6.24,3.94,1.22,2.23,76]
  ]
- // Вид из окна сохраняется в одной текстуре на время просмотра.
- const width=innerWidth<720?768:1280
- const target=new T.WebGLRenderTarget(width,width/2)
- const outside=new T.PerspectiveCamera(86,2,.15,460)
+ // Снимаем двор во всех направлениях: у самого стекла видны и небо, и боковые корпуса.
+ const target=new T.WebGLCubeRenderTarget(innerWidth<720?512:896)
+ const outside=new T.CubeCamera(.15,5000,target) // Небесная сфера квартала имеет радиус 4200 м.
  outside.position.set(-4.7,5.72,-10.5)
- const yard=new T.Mesh(new T.PlaneGeometry(88,44),new T.MeshBasicMaterial({map:target.texture}))
- yard.rotation.y=pi;yard.position.set(3.85,1.46,30);room.add(yard)
+ // Ось окна в квартире +Z, во внешней сцене двор расположен по -Z.
+ outside.rotation.y=pi
+ room.background=target.texture
  let lastHour
  function outlook(){
   if(lastHour===hour.value)return
-  const prev=ren.getRenderTarget()
-  try{ren.setRenderTarget(target);ren.render(scene,outside)}
-  finally{ren.setRenderTarget(prev)}
+  outside.update(ren,scene)
   lastHour=hour.value
  }
  // Отражение через прямоугольник экрана. Ближняя плоскость срезает стену.
