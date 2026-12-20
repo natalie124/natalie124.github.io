@@ -36,7 +36,7 @@ function createLobby(){
   changeFloor.textContent=floor===flat?'← На этаж':floor===upper?'↓ 1 этаж':'↑ 2 этаж'
   if(floor===flat){
    for(const light of floor.daylights)light.intensity=.98-.91*lamps.value
-   floor.outlook()
+   floor.outlook();floor.refresh()
   }
   else floor.window.color.setRGB(1-.85*lamps.value,1-.78*lamps.value,1-.66*lamps.value)
   if(floor.bayGlass)floor.bayGlass.color.copy(floor.window.color).multiplyScalar(1.36)
@@ -222,22 +222,12 @@ function createLobby(){
   }
   let floor
   if(inside){
-   // Скруглённая мебель собирается в общий пакет из одной сетки.
-   const rounded=new T.BoxGeometry(2,2,2,4,4,4)
-   const p=rounded.attributes.position,n=rounded.attributes.normal
-   const v=new V(),core=new V()
-   for(let i=0;i<p.count;i++){
-    v.fromBufferAttribute(p,i)
-    core.copy(v).clampScalar(-.5,.5)
-    v.sub(core).normalize()
-    n.setXYZ(i,v.x,v.y,v.z)
-    v.multiplyScalar(.5).add(core)
-    p.setXYZ(i,v.x,v.y,v.z)
-   }
-   function soft(c,x,y,z,w,h,d,tilt=0){
-    part(rounded)(c,x,y,z,w/2,h/2,d/2,tilt)
-   }
-   floor=buildFlat({room,soft,shade:part(new T.CylinderGeometry(.39,1,1,32)),glow:part(globe),box,cylinder,lamp,rail,panel,text,iron,brass,cream,oak,pine,coal,rock})
+   const decor=flatDecor(room)
+   floor=buildFlat({room,...decor,shade:part(new T.CylinderGeometry(.39,1,1,32)),glow:part(globe),box,cylinder,lamp,rail,panel,text,iron,brass,cream,oak,pine,coal,rock})
+   const setup=flatFinish(room,batches,cube,decor.occluders)
+   floor.refresh=setup.refresh
+   floor.surface=setup.material('hard')
+   decor.finish(setup.material)
   }else if(upstairs){
    floor=buildLanding({door:apartmentDoors(41,0),lift,box,cylinder,lamp,rail,panel,text,iron,brass,cream,oak,pine,coal,rock})
   }else{
@@ -486,7 +476,7 @@ function createLobby(){
   }
   const finish=new T.MeshLambertMaterial()
   // Мягкое затемнение у пола и по углам без карты теней.
-  finish.customProgramCacheKey=()=>inside?'flat':upstairs?'landing':'lobby'
+  finish.customProgramCacheKey=()=>upstairs?'landing':'lobby'
   finish.onBeforeCompile=s=>{
    s.vertexShader='varying vec3 hallPos;\n'+s.vertexShader.replace('#include <begin_vertex>',`
     #include <begin_vertex>
@@ -495,17 +485,9 @@ function createLobby(){
    s.fragmentShader='varying vec3 hallPos;\n'+s.fragmentShader.replace('#include <color_fragment>',`
     #include <color_fragment>
     vec3 p=hallPos;
-    float wall=${inside?'min(p.z,6.8-p.z)':upstairs?'1.28-abs(p.z)':'min(3.37-abs(p.x),p.z+3.05)'};
+    float wall=${upstairs?'1.28-abs(p.z)':'min(3.37-abs(p.x),p.z+3.05)'};
     float edge=mix(abs(p.y),wall,1.-smoothstep(.01,.03,p.y));
     diffuseColor.rgb*=.67+.33*smoothstep(0.,.44,abs(edge));
-    ${inside?`
-    if(p.y<.05){
-     vec2 delta=abs(p.xz-vec2(3.74,4.31));
-     diffuseColor.rgb*=.57+.43*smoothstep(.13,.48,length(delta));
-     diffuseColor.rgb*=.68+.32*smoothstep(.05,.32,abs(p.x-4.18)+max(0.,abs(p.z-4.28)-1.25));
-     diffuseColor.rgb*=.67+.33*smoothstep(.09,.55,distance(p.xz,vec2(5.89,5.18)));
-    }
-    `:''}
     vec3 cell=floor(p*160.);
     float grain=fract(sin(dot(cell,vec3(12.13,76.47,45.78)))*438.12);
     diffuseColor.rgb+=diffuseColor.rgb*.07*(grain-.5)*(1.-smoothstep(.002,.009,length(fwidth(p))));
@@ -513,7 +495,8 @@ function createLobby(){
    `)
   }
   for(const [g,items] of batches){
-   const mesh=new T.InstancedMesh(g,g===lit||g===globe?new T.MeshBasicMaterial():finish,items.length)
+   const mesh=new T.InstancedMesh(g,g===lit||g===globe?new T.MeshBasicMaterial():floor.surface||finish,items.length)
+   if(inside&&g!==lit&&g!==globe)mesh.castShadow=mesh.receiveShadow=true
    items.forEach(([m,c],i)=>{mesh.setMatrixAt(i,m);mesh.setColorAt(i,c)})
    room.add(mesh)
   }
@@ -535,6 +518,6 @@ function createLobby(){
   enter(){
    controls.enabled=true;eye.aspect=cam.aspect;show(ground)},
   leave(){controls.enabled=false},
-  draw(){ren.render(current.room,eye)},resize
+  draw(){current.reflect?.(eye.position);ren.render(current.room,eye)},resize
  }
 }

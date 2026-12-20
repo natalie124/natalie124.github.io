@@ -1,5 +1,5 @@
 // Ясень, 41. Эскиз по мотивам двушки 48 м², координаты в метрах от входной стены.
-function buildFlat({room,shade,glow,box,cylinder,lamp,rail,panel,text,iron,brass,cream,oak,pine,coal,rock,soft}){
+function buildFlat({room,curtain,leaf,cover,shade,glow,box,cylinder,lamp,rail,panel,text,iron,brass,cream,oak,pine,coal,rock,soft}){
  const pi=Math.PI,milk=0xfff6e4,sage=0x779184,linen=0xdbcbb5,clay=0xbb6543,walnut=0x875739
  const views=[
   [4.43,1.48,.33,3.84,1.28,4,78],
@@ -24,6 +24,33 @@ function buildFlat({room,shade,glow,box,cylinder,lamp,rail,panel,text,iron,brass
   finally{ren.setRenderTarget(prev)}
   lastHour=hour.value
  }
+ // Отражение через прямоугольник экрана. Ближняя плоскость срезает стену.
+ function lookingGlass(x,y,z,w,h,tint,size){
+  const tex=new T.WebGLRenderTarget(size,Math.round(size*h/w))
+  const plane=new T.Mesh(new T.PlaneGeometry(w,h),new T.MeshBasicMaterial({map:tex.texture,color:tint}))
+  plane.geometry.scale(-1,1,1)
+  plane.material.side=T.BackSide
+  plane.rotation.y=pi/2;plane.position.set(x,y,z);room.add(plane)
+  const mirror=new T.PerspectiveCamera()
+  mirror.rotation.y=-pi/2
+  const last=new T.Vector3(Infinity,0,0)
+  let reflectedHour
+  return pos=>{
+   plane.visible=pos.x>x&&pos.x<x+2.62&&Math.abs(pos.z-z)<4.2
+   if(!plane.visible||(reflectedHour===lastHour&&last.distanceTo(pos)<.025))return
+   const delta=pos.x-x
+   mirror.position.set(x-delta,pos.y,pos.z)
+   mirror.projectionMatrix.makePerspective(z-pos.z-w/2,z-pos.z+w/2,y-pos.y+h/2,y-pos.y-h/2,delta,48)
+   mirror.projectionMatrixInverse.copy(mirror.projectionMatrix).invert()
+   const prev=ren.getRenderTarget()
+   plane.visible=false
+   try{ren.setRenderTarget(tex);ren.render(room,mirror)}
+   finally{plane.visible=true;ren.setRenderTarget(prev)}
+   last.copy(pos);reflectedHour=lastHour
+  }
+ }
+ const tv=lookingGlass(2.773,1.37,4.32,1.783,.967,0x191e23,512)
+ const mirror=lookingGlass(.068,1.64,1.57,.808,1.116,0xcddad6,384)
  const plank=[0xb9875d,0xbf9269,0xb88960,0xc39770,0xc19165]
  box(walnut,3.85,-.056,3.42,7.8,.08,6.94)
  for(let i=0;i<40;i++){
@@ -79,8 +106,7 @@ function buildFlat({room,shade,glow,box,cylinder,lamp,rail,panel,text,iron,brass
   for(const y of [h,2.12,2.59])box(iron,x,y,6.79,w,.06,.09)
   for(const d of [-1,-.34,.34,1])box(iron,x+d*(w/2-.035),(h+2.6)/2,6.79,.074,2.6-h,.09)
   rail(iron,[x-w*.48,2.79,6.47],[x+w*.48,2.79,6.47],.022)
-  for(const d of [-1,1])for(let i=0;i<7;i++)
-   cylinder(i%2?linen:0xcbbcaa,x+d*(w*.465-i*.047),1.41,6.49+.04*Math.sin(i*2),.052,2.73,.052)
+  for(const d of [-1,1])curtain(x+d*.99,6.49,d)
  }
  // Выступ спальни с косым боковым окном.
  for(const [a,b,c,d] of [[0,6.8,0,7.62],[0,7.62,1.78,7.62],[1.78,7.62,2.6,6.8]]){
@@ -93,8 +119,7 @@ function buildFlat({room,shade,glow,box,cylinder,lamp,rail,panel,text,iron,brass
  box(iron,2.57,1.56,6.8,.085,2.06,.085)
  box(cream,1.29,3.047,7.23,2.62,.096,.87)
  box(oak,1.27,.556,7.04,2.51,.083,1.07)
- for(const d of [-1,1])for(let i=0;i<7;i++)
-  cylinder(i%2?linen:0xcbbcaa,1.28+d*(1.18-i*.047),1.41,6.43+.04*Math.sin(i*2),.052,2.8,.052)
+ for(const d of [-1,1])curtain(1.28+d*.99,6.43,d)
  rail(iron,[.03,2.84,6.44],[2.56,2.84,6.44],.023)
  box(rock,5.15,-.045,7.53,5.12,.12,1.43)
  for(let i=0;i<43;i++)box(iron,2.62+i*.12,.55,8.2,.022,1.1,.024)
@@ -109,7 +134,7 @@ function buildFlat({room,shade,glow,box,cylinder,lamp,rail,panel,text,iron,brass
   for(let i=0;i<13;i++){
    const a=i*2.4,h=r*(1.6+.72*Math.sin(i*7)),u=Math.cos(a)*r,v=Math.sin(a)*r
    rail(pine,[x,y+r,z],[x+u*.75,y+r+h,z+v*.75],r*.025)
-   cylinder([pine,0x456d45,0x729552][i%3],x+u*.84,y+r+h,z+v*.84,r*.04,h*.72,r*.28,0,a,-.8)
+   leaf(x+u*.75,y+r+h,z+v*.75,r,a,i)
   }
  }
  function art(x,y,z,angle,w,h){
@@ -153,8 +178,21 @@ function buildFlat({room,shade,glow,box,cylinder,lamp,rail,panel,text,iron,brass
  art(5.098,1.87,4.28,-pi/2,1.36,1.13)
  cylinder(walnut,3.74,.232,4.31,.17,.406,.17)
  cylinder(oak,3.74,.465,4.31,.327,.062,.327)
- box(cream,3.72,.521,4.23,.224,.047,.288,0,.26)
+ box(0xb69876,3.72,.503,4.23,.231,.013,.295,0,.26)
+ box(cream,3.72,.523,4.23,.222,.029,.286,0,.26)
+ box(pine,3.72,.54,4.23,.231,.006,.296,0,.26)
+ box(brass,3.72,.544,4.23,.114,.003,.012,0,.26)
+ // Рифлёное подстолье, небольшая стопка книг, керамика.
+ for(let i=0;i<32;i++){
+  const a=i*pi/16
+  cylinder(i%2?walnut:0x986740,3.74+.167*Math.cos(a),.236,4.31+.167*Math.sin(a),.012,.389,.012)
+ }
+ for(let i=0;i<4;i++)box([pine,linen,clay,walnut][i],2.86,.568+i*.048,3.56,.231,.046,.319,0,.06-i*.07)
+ cylinder(cream,2.86,.77,3.56,.063,.139,.063)
+ cylinder(0xb38352,2.86,.841,3.56,.054,.006,.054)
+
  pot(3.74,.497,4.52,.077)
+ box(iron,2.85,.082,4.32,.271,.157,1.96)
  box(walnut,2.85,.332,4.32,.392,.415,2.14)
  for(let j=-1;j<=1;j++)box(oak,3.051,.332,4.32+j*.701,.026,.38,.69)
  box(coal,2.714,1.37,4.32,.09,1.024,1.848)
@@ -165,22 +203,34 @@ function buildFlat({room,shade,glow,box,cylinder,lamp,rail,panel,text,iron,brass
  for(let j=0;j<5;j++){
   const z=2.45+j*.59
   box(pine,7.36,.475,z,.65,.85,.579)
-  box(brass,7.018,.799,z,.042,.022,.265)
+  if(j!==1)box(brass,7.018,.799,z,.042,.022,.265)
   box(oak,7.49,2.14,z,.422,1.21,.583)
+  box(walnut,7.253,1.565,z,.053,.021,.53)
   lamp(0xffe7a2,7.321,1.526,z,.076,.014,.57)
  }
+ for(let i=0;i<22;i++)for(let j=0;j<3;j++)
+  box([0xd0c6b1,0xded4c1,0xd5c8b9][(i+j*2)%3],7.684,1.062+j*.187,2.22+i*.134,.038,.183,.13)
+ box(iron,7.39,.032,3.63,.45,.064,2.94)
  box(rock,7.35,.935,3.63,.692,.078,2.978)
  box(iron,7.36,.98,4.72,.44,.024,.55)
+ cylinder(rock,7.36,.996,4.72,.048,.006,.048)
+ cylinder(coal,7.36,1.001,4.72,.036,.005,.036)
  for(const d of [-1,1]){
   box(rock,7.36+d*.22,.998,4.72,.024,.04,.58)
   box(rock,7.36,.998,4.72+d*.28,.44,.04,.024)
  }
  rail(iron,[7.57,.98,4.73],[7.57,1.29,4.73],.021)
  rail(iron,[7.57,1.29,4.73],[7.34,1.29,4.73],.02)
+ cylinder(iron,7.34,1.26,4.73,.021,.087,.021)
  box(coal,7.32,.98,3,.53,.023,.66)
  for(const x of [7.19,7.44])for(const z of [2.86,3.14])cylinder(iron,x,.994,z,.1,.008,.1)
  box(coal,7.024,.51,3,.049,.58,.55)
  box(brass,6.98,.715,3,.06,.032,.46)
+ for(let i=0;i<3;i++){
+  const z=3.44+i*.158,h=.194+.038*i
+  cylinder([linen,0xbb825c,sage][i],7.531,.977+h*.5,z,.063,h,.063)
+  cylinder(walnut,7.531,.985+h,z,.066,.025,.066)
+ }
  pot(7.36,.983,3.99,.113)
  cylinder(walnut,5.89,.38,5.18,.093,.73,.19)
  cylinder(oak,5.89,.772,5.18,.496,.069,.496)
@@ -190,6 +240,9 @@ function buildFlat({room,shade,glow,box,cylinder,lamp,rail,panel,text,iron,brass
   soft(sage,5.89,.47,z,.462,.1,.454)
   soft(sage,5.89,.72,z+d*.21,.451,.547,.097)
   cylinder(milk,5.89,.82,5.18+d*.31,.139,.018,.139)
+  cylinder(cream,5.89,.833,5.18+d*.31,.111,.009,.111)
+  cylinder(sage,6.115,.863,5.18+d*.195,.051,.117,.051)
+  cylinder(0x492614,6.115,.922,5.18+d*.195,.044,.004,.044)
  }
  pot(5.89,.807,5.18,.087);pendant(5.89,5.18,1.93,.265)
  art(5.221,1.62,5.18,pi/2,.73,.99)
@@ -198,18 +251,29 @@ function buildFlat({room,shade,glow,box,cylinder,lamp,rail,panel,text,iron,brass
  soft(pine,.164,.711,4.86,.24,1.37,1.989)
  soft(walnut,1.25,.268,4.86,2.09,.39,1.728)
  soft(milk,1.25,.535,4.86,2.08,.239,1.7)
- soft(linen,1.53,.671,4.86,1.568,.21,1.794)
- soft(clay,1.93,.753,4.86,.572,.102,1.816)
+ soft(linen,1.53,.643,4.86,1.55,.13,1.68)
+ cover(0xe8dac1,.76,.956,.772,.22)
+ cover(0xe8dac1,2.21,.12,.772,.22)
+ cover(clay,1.66,.587,.787,.29)
  for(const d of [-1,1]){
-  soft(milk,.554,.783,4.86+d*.422,.529,.246,.766,-.23)
-  box(oak,.34,.274,4.86+d*1.17,.56,.54,.459)
+  soft(milk,.554,.775,4.86+d*.422,.543,.256,.77,-.19)
+  soft(d<0?sage:linen,.51,.994,4.86+d*.395,.287,.436,.72,-.33)
+  box(walnut,.34,.274,4.86+d*1.17,.56,.54,.459)
+  for(const y of [.185,.413])box(oak,.633,y,4.86+d*1.17,.03,.207,.432)
+  box(brass,.655,.402,4.86+d*1.17,.023,.021,.156)
+  if(d<0){
+   box(pine,.34,.559,3.7,.254,.037,.181,0,-.085)
+   box(linen,.34,.584,3.7,.237,.022,.17,0,-.085)
+   box(clay,.35,.611,3.7,.21,.032,.145,0,.11)
+  }
   pendant(.35,4.86+d*1.17,1.33,.156)
  }
  art(.019,1.997,4.86,pi/2,1.28,.87);pot(1.17,.6,6.57,.12)
  // Санузел с душем.
  for(let i=0;i<4;i++)for(let j=0;j<6;j++)
   box((i+j)%2?rock:0xb3a899,.205+i*.41,.009,.213+j*.43,.406,.017,.426)
- for(let i=0;i<13;i++)box(sage,.065+i*.124,1.49,.042,.121,2.98,.065)
+ for(let i=0;i<13;i++)for(let j=0;j<6;j++)box([sage,0x799488,0x728d82][(i*7+j)%3],.065+i*.124,.25+j*.5,.042,.122,.497,.065)
+ for(let j=0;j<5;j++)for(let i=0;i<4;i++)box((i+j)%2?0xdacfbf:0xe1d7c6,.01,.3+j*.6,.32+i*.64,.019,.597,.636)
  box(milk,.816,.067,.522,1.6,.102,.89)
  rail(brass,[.76,.53,.13],[.76,2.3,.13],.024)
  rail(brass,[.76,2.3,.13],[.76,2.3,.52],.023)
@@ -226,10 +290,16 @@ function buildFlat({room,shade,glow,box,cylinder,lamp,rail,panel,text,iron,brass
  }
  box(linen,.302,.924,1.57,.36,.043,.62)
  cylinder(iron,.302,.948,1.57,.027,.009,.027)
- box(0x92aaa5,.032,1.64,1.57,.059,1.12,.813)
+ box(brass,.032,1.64,1.57,.059,1.16,.842)
  lamp(0xffe8ba,.069,2.23,1.57,.054,.024,.796)
  rail(iron,[.112,.96,1.57],[.112,1.17,1.57],.019)
  rail(iron,[.112,1.17,1.57],[.26,1.17,1.57],.019)
+ box(iron,1.185,1.12,2.468,.627,.025,.021)
+ box(sage,1.19,.862,2.439,.473,.561,.047)
+ for(const y of [.622,.64,.68])box(linen,1.19,y,2.412,.472,.01,.009)
+ cylinder(pine,.237,1.104,1.865,.038,.163,.038)
+ cylinder(brass,.237,1.2,1.865,.018,.036,.018)
+ box(brass,.237,1.227,1.84,.022,.018,.068)
  box(milk,.117,.44,2.288,.216,.85,.401)
  soft(milk,.401,.269,2.279,.59,.381,.401)
  soft(milk,.426,.473,2.279,.564,.05,.41)
@@ -237,6 +307,214 @@ function buildFlat({room,shade,glow,box,cylinder,lamp,rail,panel,text,iron,brass
   cylinder(iron,x,2.968,z,.078,.062,.078)
   lamp(0xfff5d5,x,2.934,z,.109,.014,.109)
  }
- return {views,labels:['Прихожая','Гостиная','Кухня','Спальня','Санузел','У окна'],outlook,
+ return {views,reflect(pos){tv(pos);mirror(pos)},labels:['Прихожая','Гостиная','Кухня','Спальня','Санузел','У окна'],outlook,
   lights:[[2.6,1.26],[5.65,1.11],[.8,1.35],[1.43,4.23],[3.8,4],[6.57,3.5],[1.25,6.25],[3.92,6.36],[6.2,6.16]]}
+}
+
+// Материалы и освещение только для квартиры. Воксели хранят плотность
+// ближайших поверхностей на двух масштабах, в том числе за пределами кадра.
+function flatFinish(room,batches,cube,occluders){
+ const N=128,H=48,layer=N*N
+ const volume=new Float32Array(layer*H),temp=new Float32Array(volume.length)
+ const bounds=new T.Box3(),base=new T.Box3()
+ for(const [g,items] of [...batches,[cube,occluders]]){
+  g.computeBoundingBox()
+  base.copy(g.boundingBox)
+  for(const [matrix] of items){
+   bounds.copy(base).applyMatrix4(matrix)
+   const a=bounds.min,b=bounds.max
+   if(b.y-a.y<.025||Math.min(b.z-a.z,b.x-a.x)<.03||b.z>8.5)continue
+   const x0=Math.max(0,Math.floor(a.x*16)),x1=Math.min(N,Math.ceil(b.x*16))
+   if(x1<=x0)continue
+   for(let y=Math.max(0,Math.floor(a.y*16));y<Math.min(H,b.y*16);y++)
+    for(let z=Math.max(0,Math.floor(a.z*16));z<Math.min(N,b.z*16);z++){
+     const i=y*layer+z*N
+     volume.fill(1,i+x0,i+x1)
+    }
+  }
+ }
+ // Размытие скользящим средним. Границы комнаты считаем непрозрачными.
+ function blur(src,dst,step,count,r){
+  for(let block=0;block<src.length;block+=step*count)for(let j=block;j<block+step;j++){
+   let sum=r
+   for(let i=0;i<=r;i++)sum+=src[j+i*step]
+   for(let i=0;i<count;i++){
+    dst[j+i*step]=sum/(2*r+1)
+    sum+=(i+r+1<count?src[j+(i+r+1)*step]:1)-(i>=r?src[j+(i-r)*step]:1)
+   }
+  }
+ }
+ const pixels=new Uint8Array(volume.length*4)
+ for(const [channel,r] of [[0,1],[1,4]]){
+  for(let k=0;k<2;k++){
+   blur(volume,temp,1,N,r);blur(temp,volume,N,N,r)
+   blur(volume,temp,layer,H,r);volume.set(temp)
+  }
+  for(let i=0;i<volume.length;i++){
+   const y=Math.floor(i/layer),z=Math.floor(i/N)%N,x=i%N
+   pixels[4*((Math.floor(y/8)*N+z)*8*N+(y%8)*N+x)+channel]=Math.round(255*volume[i])
+  }
+ }
+ const density=new T.DataTexture(pixels,8*N,6*N)
+ density.minFilter=density.magFilter=T.LinearFilter;density.needsUpdate=true
+ // Бесшовная текстура древесины, переплетения нитей и минеральной крошки.
+ const res=512,grain=new Uint8Array(res*res*4),tau=Math.PI*2
+ let seed=5317
+ function rand(){seed=seed*16807%2147483647;return seed/2147483647}
+ for(let j=0;j<res;j++)for(let i=0;i<res;i++){
+  const u=i/res*tau,v=j/res*tau,k=4*(j*res+i)
+  const wave=u+.024*Math.sin(v*2+3*Math.sin(u))+.014*Math.cos(7*u+v)
+  const rings=wave*42+3*Math.sin(wave*9+Math.cos(v))+.4*Math.cos(wave*31+v)
+  const n=rand()-.5
+  grain[k]=128+25*Math.sin(wave*7)+29*Math.cos(rings)+25*Math.sin(rings*3)+18*Math.cos(rings*5)+53*n
+  grain[k+1]=128+52*Math.sin(u*86)*Math.cos(v*94)+32*Math.cos(43*u+47*v)+118*n
+  grain[k+2]=rand()*255;grain[k+3]=255
+ }
+ const detail=new T.DataTexture(grain,res,res)
+ detail.wrapS=detail.wrapT=T.RepeatWrapping;detail.magFilter=T.LinearFilter
+ detail.generateMipmaps=true;detail.minFilter=T.LinearMipMapLinearFilter;detail.anisotropy=4;detail.needsUpdate=true
+ const daylight={value:1}
+ const sunbeam=new T.DirectionalLight(0xffe6ba,1.5)
+ sunbeam.position.set(5.5,5.65,11.4);sunbeam.target.position.set(3.85,0,3.8)
+ sunbeam.castShadow=true
+ Object.assign(sunbeam.shadow.camera,{left:-5,right:5,bottom:-4,top:4,near:.1,far:19})
+ sunbeam.shadow.camera.updateProjectionMatrix()
+ sunbeam.shadow.mapSize.set(2048,2048);sunbeam.shadow.normalBias=.012;sunbeam.shadow.bias=-.00016
+ room.add(sunbeam,sunbeam.target)
+ function refresh(){
+  daylight.value=1-lamps.value
+  sunbeam.intensity=1.66*daylight.value
+  if(!sunbeam.shadow.map)ren.shadowMap.needsUpdate=true
+ }
+ function material(type){
+  const mat=new T.MeshPhongMaterial({specular:type==='cloth'?0x060504:0x10100e,shininess:28,vertexColors:type==='cloth'||type==='leaf',side:type==='hard'?T.FrontSide:T.DoubleSide})
+  mat.customProgramCacheKey=()=> 'flat-'+type
+  mat.onBeforeCompile=s=>{
+   Object.assign(s.uniforms,{density:{value:density},detail:{value:detail},daylight})
+   s.vertexShader='varying vec3 wp,wn;\n'+s.vertexShader.replace('#include <begin_vertex>',`
+    #include <begin_vertex>
+    wn=inverseTransformDirection(transformedNormal,viewMatrix);
+    #ifdef USE_INSTANCING
+     wp=(instanceMatrix*vec4(position,1.)).xyz;
+    #else
+     wp=position;
+    #endif
+   `)
+   s.fragmentShader=`
+    varying vec3 wp,wn;
+    uniform sampler2D density,detail;
+    uniform float daylight;
+    vec2 sliceAt(vec2 xz,float n){
+     return texture2D(density,(xz+vec2(mod(n,8.),floor(n/8.)))/vec2(8.,6.)).rg;
+    }
+    vec2 occupancy(vec3 p){
+     vec2 xz=clamp(p.xz*.125,vec2(.004),vec2(.996));
+     float y=clamp(p.y*16.-.5,0.,46.99);
+     return mix(sliceAt(xz,floor(y)),sliceAt(xz,floor(y)+1.),fract(y));
+    }
+   `+s.fragmentShader.replace('#include <color_fragment>',`
+    #include <color_fragment>
+    vec3 n=normalize(wn);
+    float nearAO=occupancy(wp+n*.119).r;
+    float farAO=occupancy(wp+n*.29).g;
+    float ao=clamp(1.-.6*nearAO-.8*farAO,.24,1.);
+    vec2 q=abs(n.y)>.6?wp.xz:(abs(n.x)>.6?wp.zy:wp.xy);
+    vec3 grain=texture2D(detail,q*vec2(1.24,.53)).rgb-.5;
+    vec3 c=diffuseColor.rgb;
+    ${type==='cloth'?`
+     vec2 weave=texture2D(detail,(q+wp.yx*.11)*2.13).gb-.5;
+     c*=1.+weave.x*.85+weave.y*.23+grain.g*.29;
+    `:`
+     if(c.r>c.g*1.46 && c.g>c.b*1.45){
+      c*=1.+grain.r*.83+grain.b*.19;
+     }else if(wp.y<.032&&wp.y>.005){
+      c*=1.+grain.g*.78+grain.b*.36;
+     }else c*=1.+grain.b*.099;
+    `}
+    float windowLight=daylight*smoothstep(2.,6.8,wp.z);
+    diffuseColor.rgb=c*ao*(.77+.29*windowLight);
+   `)
+  }
+  return mat
+ }
+ return {material,refresh}
+}
+
+// Сшитые подушки, пледы и складки штор. По одной сетке для ткани и листьев.
+function flatDecor(room){
+ const cloth=[],leaves=[],occluders=[],pi=Math.PI
+ function grid(list,color,m,n,point){
+  const geo=new T.PlaneGeometry(1,1,m,n),p=geo.attributes.position
+  const c=new T.Color(color).convertSRGBToLinear(),rgb=[]
+  for(let k=0;k<p.count;k++){
+   const [x,y,z,f=1]=point(k%(m+1)/m,Math.floor(k/(m+1))/n)
+   p.setXYZ(k,x,y,z);rgb.push(f*c.r,f*c.g,f*c.b)
+  }
+  geo.setAttribute('color',new T.Float32BufferAttribute(rgb,3))
+  geo.computeVertexNormals();list.push(geo)
+ }
+ function soft(color,x,y,z,w,h,d,tilt=0){
+  const m=new T.Matrix4().makeRotationZ(tilt).setPosition(x,y,z)
+  const shape=new T.Vector3(w,h,d)
+  occluders.push([m.clone().scale(shape)])
+  const pillow=h>.21&&w<.56&&d<.81&&d>.28
+  const pow=(v,a)=>Math.sign(v)*Math.pow(Math.abs(v),a)
+  const e=pillow ? .54 : .205
+  grid(cloth,color,48,32,(u,v)=>{
+   const a=-2*pi*u,b=(.5-v)*pi,t=pow(Math.cos(b),e)
+   let X=pow(Math.cos(a),e)*t,Y=pow(Math.sin(b),e),Z=pow(Math.sin(a),e)*t
+   const seam=Math.exp(-Math.abs(Y)*14)
+   if(pillow)X*=1+.043*Math.cos(8*Z+Y)*Math.abs(Y)**3-.07*Math.cos(Y*3)*Z*Z
+   const pos=new T.Vector3(X*w*.5,Y*h*.5,Z*d*.5).applyMatrix4(m)
+   return [pos.x,pos.y,pos.z,(1-.22*seam)*(.82+.18*Y)]
+  })
+ }
+ function curtain(x,z,side){
+  grid(cloth,0xede1c9,88,24,(u,v)=>{
+   const a=u*10*pi+.37*Math.sin(v*4+u*3)
+   const fold=Math.sin(a)
+   return [x+side*(u-.5)*(.36+.13*v),2.775-v*(2.72+.018*fold),z+.056*fold+.012*Math.cos(a*2)+.025*v*v,.73-.27*fold]
+  })
+ }
+ function cover(color,start,width,height,drop){
+  grid(cloth,color,Math.ceil(width*48),100,(u,v)=>{
+   const t=v*2-1,side=Math.sign(t),k=Math.abs(t)
+   const absolute=start+u*width
+   const fold=Math.sin(absolute*17+t*3)+.43*Math.cos(absolute*34-t*5)+.23*Math.sin(absolute*59+t)
+   const edge=Math.max(0,(k-.71)/.29)
+   const r=Math.min(edge*2,1)*pi/2
+   return [start+u*width+.014*Math.sin(t*6+absolute*5),height+.014*fold+.008*Math.cos(13*t+8*absolute)-.092*(1-Math.cos(r))-drop*Math.max(0,edge*2-1),
+    4.86+side*(Math.min(k/.71,1)*.805+(.093+(color===0xbb6543 ? .038 : 0))*Math.sin(r)+edge*fold*.021),.93+.066*fold-.22*edge]
+  })
+ }
+ function leaf(x,y,z,r,a,i){
+  const len=r*(1.25+.58*Math.sin(i*7)),lift=Math.sin(i*8)*.72
+  grid(leaves,[0x315636,0x56814d,0x749445,0x426b39][i%4],6,10,(u,v)=>{
+   const t=u*2-1,w=Math.sin(pi*v)**.72*r*.29,span=v*len
+   return [x+span*Math.cos(a)-t*w*Math.sin(a),y+r*(.54*Math.sin(v*pi)+lift*v)+Math.abs(t)*w*.42,z+span*Math.sin(a)+t*w*Math.cos(a),t===0?1.42:.72+.35*v]
+  })
+ }
+ function finish(material){
+  for(const [list,type] of [[cloth,'cloth'],[leaves,'leaf']]){
+   const geo=new T.BufferGeometry(),indices=[]
+   for(const name of ['position','normal','color']){
+    const all=new Float32Array(list.reduce((sum,g)=>sum+g.attributes[name].array.length,0))
+    let i=0
+    for(const g of list){
+     all.set(g.attributes[name].array,i);i+=g.attributes[name].array.length
+    }
+    geo.setAttribute(name,new T.BufferAttribute(all,3))
+   }
+   let base=0
+   for(const g of list){
+    for(const i of g.index.array)indices.push(i+base)
+    base+=g.attributes.position.count
+   }
+   geo.setIndex(indices)
+   const mesh=new T.Mesh(geo,material(type))
+   mesh.castShadow=mesh.receiveShadow=true;room.add(mesh)
+   list.length=0
+  }
+ }
+ return {soft,curtain,leaf,cover,finish,occluders}
 }
