@@ -66,7 +66,7 @@ function quarter(){
    }else if(m.name.startsWith('Glass')){
     o.geometry=o.geometry.clone()
     const attr=o.geometry.attributes.roomId
-    for(let i=0;i<attr.count;i++)attr.setX(i,attr.getX(i)+(!side?760:side<0?240:500))
+    for(let i=0;i<attr.count;i++)if(attr.getX(i)>=0)attr.setX(i,attr.getX(i)+(!side?760:side<0?240:500))
    }else if(part(o))o.material=m.clone()
   })
   if(side)wing.getObjectByName('Court_Paving').position.y-=.009

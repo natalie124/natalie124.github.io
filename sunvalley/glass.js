@@ -9,7 +9,9 @@ function preparePanes(o){
   for(let i=start;i<start+24;i++)bounds.expandByPoint(v.fromBufferAttribute(p,i))
   const {x,z}=bounds.getCenter(v),a=Math.abs(x)
   const cuts=z>0?[2.56,4.25,8,10.46,13.7,16,19.5,22]:[2,5,7.78,10.5,13.3,16.2,19,21.8]
-  const id=1+cuts.filter(c=>a>c).length+(x<0?10:0)+(z<0?20:0)+part(o)*40
+  // Оба эркера холла освещаются вместе, без квартирных штор.
+  const lobbyBay=part(o)===1 && z>7.78 && ((a>10.63 && a<13.38)||(a>16.54 && a<19.27))
+  const id=lobbyBay?-1:1+cuts.filter(c=>a>c).length+(x<0?10:0)+(z<0?20:0)+part(o)*40
   for(let i=start;i<start+24;i++){
    bounds.getParameter(v.fromBufferAttribute(p,i),v)
    uv.push(a>25?v.z:v.x,v.y)
@@ -26,7 +28,7 @@ function glassShader(shader){
   #include <begin_vertex>
   pane=paneUV;
   fabric=vec3(randRoom(roomId+42.),randRoom(roomId+56.),randRoom(roomId+83.));
-  if(abs(position.x)>13.9 && abs(position.x)<16. && position.z>7.)fabric.x=0.;
+  if(roomId<0. || (abs(position.x)>13.9 && abs(position.x)<16. && position.z>7.))fabric.x=0.;
  `)
  shader.fragmentShader=vary+`
  uniform vec3 skyTop,skyLow;

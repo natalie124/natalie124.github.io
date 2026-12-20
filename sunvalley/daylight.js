@@ -39,7 +39,7 @@ function setupLights(){
     float evening=smoothstep(onAt,onAt+.38,t)*(1.-smoothstep(offAt,offAt+.45,t));
     float morning=smoothstep(wake,wake+.32,hour)*(1.-smoothstep(wake+.55,wake+1.6,hour));
     float power=max(evening,morning*.72)*step(.23,randRoom(roomId+67.));
-    if(abs(position.x)>13.9 && abs(position.x)<16. && position.z>7.)power=lamps*.65;
+    if(roomId<0. || (abs(position.x)>13.9 && abs(position.x)<16. && position.z>7.))power=lamps*.65;
     vec3 tint=mix(vec3(1.,.34,.085),vec3(1.,.79,.48),randRoom(roomId+8.));
     warm=tint*power*(.45+.8*randRoom(roomId+120.))*(.72+.32*fract((position.y-1.08)/3.12));
     `)
