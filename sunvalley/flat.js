@@ -5,10 +5,11 @@ function buildFlat({room,curtain,leaf,cover,shade,glow,box,cylinder,lamp,rail,pa
   [4.43,1.48,.88,3.84,1.28,4,78],
   [4.17,1.43,2.21,3.77,1.19,5.23,75],
   [5.6,1.44,2.38,6.58,1.2,5.41,76],
-  [2.09,1.46,2.87,1.15,1.06,5.31,78],
+  [1.86,1.44,6.21,1.03,1.11,3.62,72],
   [1.57,1.45,1.91,.31,1.12,1.18,84],
   [3.99,1.47,6.24,3.94,1.22,2.23,76],
-  [4.04,1.35,2.09,4.42,1.08,.14,78]
+  [4.04,1.35,2.09,4.42,1.08,.14,78],
+  [.98,1.19,3.57,1.33,1.23,6.72,72]
  ]
  // Снимаем двор во всех направлениях: у самого стекла видны и небо, и боковые корпуса.
  const target=new T.WebGLCubeRenderTarget(innerWidth<720?512:896)
@@ -274,29 +275,38 @@ function buildFlat({room,curtain,leaf,cover,shade,glow,box,cylinder,lamp,rail,pa
  }
  pot(5.89,.807,5.18,.087);pendant(5.89,5.18,1.93,.265)
  art(5.221,1.62,5.18,pi/2,.73,.99)
- // Спальня.
- rug(1.3,4.84,2.37,2.65)
- soft(pine,.164,.711,4.86,.24,1.37,1.989)
- soft(walnut,1.25,.268,4.86,2.09,.39,1.728)
- soft(milk,1.25,.535,4.86,2.08,.239,1.7)
- soft(linen,1.53,.643,4.86,1.55,.13,1.68)
- cover(0xe8dac1,.76,.956,.772,.22)
- cover(0xe8dac1,2.21,.12,.772,.22)
- cover(clay,1.66,.587,.787,.29)
+ // Спальня. От стены до наличника 1,622 м. Справа сохраняем проход от двери.
+ const bedX=.81,head=2.82
+ const bed=(color,z,y,dx,length,h,w,tilt=0)=>
+  soft(color,bedX+dx,y,head+z,length,h,w,tilt,-pi/2)
+ rug(1.17,4.33,2.22,2.54)
+ bed(pine,.125,.705,0,.236,1.364,1.575)
+ bed(walnut,1.252,.268,0,2.09,.39,1.548)
+ bed(milk,1.25,.535,0,2.08,.239,1.5)
+ bed(linen,1.53,.643,0,1.55,.13,1.466)
+ cover(bedX,head,0xe8dac1,.76,.956,.772,.22)
+ cover(bedX,head,0xe8dac1,2.21,.12,.772,.22)
+ cover(bedX,head,clay,1.66,.587,.787,.29)
  for(const d of [-1,1]){
-  soft(milk,.554,.775,4.86+d*.422,.543,.256,.77,-.19)
-  soft(d<0?sage:linen,.51,.994,4.86+d*.395,.287,.436,.72,-.33)
-  box(walnut,.34,.274,4.86+d*1.17,.56,.54,.459)
-  for(const y of [.185,.413])box(oak,.633,y,4.86+d*1.17,.03,.207,.432)
-  box(brass,.655,.402,4.86+d*1.17,.023,.021,.156)
-  if(d<0){
-   box(pine,.34,.559,3.7,.254,.037,.181,0,-.085)
-   box(linen,.34,.584,3.7,.237,.022,.17,0,-.085)
-   box(clay,.35,.611,3.7,.21,.032,.145,0,.11)
-  }
-  pendant(.35,4.86+d*1.17,1.33,.156)
+  bed(milk,.554,.775,d*.373,.543,.256,.709,-.19)
+  bed(d<0?sage:linen,.51,.994,d*.36,.287,.436,.664,-.33)
+  pendant(bedX+d*.579,3.04,1.74,.108)
  }
- art(.019,1.997,4.86,pi/2,1.28,.87);pot(1.17,.6,6.57,.12)
+ // Общая полка за изголовьем.
+ box(walnut,bedX,.675,2.738,1.56,1.35,.162)
+ box(oak,bedX,1.395,2.811,1.575,.044,.302)
+ for(let i=0;i<3;i++)box([pine,linen,clay][i],.37,1.435+i*.036,2.808,.211,.035,.144,0,.06-i*.071)
+ art(bedX,2.07,2.661,0,.866,.96)
+ pot(1.2,1.417,2.8,.061)
+ pot(1.17,.6,6.76,.12)
+ // Двухстворчатый шкаф между изножьем и шторой.
+ box(walnut,.291,1.477,5.742,.578,2.954,1.024)
+ box(iron,.582,.046,5.742,.021,.092,1.016)
+ for(const d of [-1,1]){
+  box(sage,.596,1.52,5.742+d*.255,.039,2.848,.506)
+  box(brass,.638,1.262,5.742+d*.053,.023,.524,.022)
+  for(const y of [1.028,1.496])box(brass,.625,y,5.742+d*.053,.038,.019,.018)
+ }
  // Санузел с душем.
  for(let i=0;i<4;i++)for(let j=0;j<6;j++)
   box((i+j)%2?rock:0xb3a899,.205+i*.41,.009,.213+j*.43,.406,.017,.426)
@@ -335,7 +345,7 @@ function buildFlat({room,curtain,leaf,cover,shade,glow,box,cylinder,lamp,rail,pa
   cylinder(iron,x,2.968,z,.078,.062,.078)
   lamp(0xfff5d5,x,2.934,z,.109,.014,.109)
  }
- return {views,reflect(pos){tv(pos);mirror(pos)},labels:['Прихожая','Гостиная','Кухня','Спальня','Санузел','У окна','Вход'],outlook,
+ return {views,reflect(pos){tv(pos);mirror(pos)},labels:['Прихожая','Гостиная','Кухня','Спальня','Санузел','У окна','Вход','Эркер'],outlook,
   lights:[[2.6,1.26],[5.65,1.11],[.8,1.35],[1.43,4.23],[3.8,4],[6.57,3.5],[1.25,6.25],[3.92,6.36],[6.2,6.16]]}
 }
 
@@ -481,8 +491,8 @@ function flatDecor(room){
   geo.setAttribute('color',new T.Float32BufferAttribute(rgb,3))
   geo.computeVertexNormals();list.push(geo)
  }
- function soft(color,x,y,z,w,h,d,tilt=0){
-  const m=new T.Matrix4().makeRotationZ(tilt).setPosition(x,y,z)
+ function soft(color,x,y,z,w,h,d,tilt=0,yaw=0){
+  const m=new T.Matrix4().makeRotationFromEuler(new T.Euler(0,yaw,tilt)).setPosition(x,y,z)
   const shape=new T.Vector3(w,h,d)
   occluders.push([m.clone().scale(shape)])
   const pillow=h>.21&&w<.56&&d<.81&&d>.28
@@ -504,15 +514,16 @@ function flatDecor(room){
    return [x+side*(u-.5)*(.36+.13*v),2.775-v*(2.72+.018*fold),z+.056*fold+.012*Math.cos(a*2)+.025*v*v,.73-.27*fold]
   })
  }
- function cover(color,start,width,height,drop){
+ function cover(bedX,head,color,start,width,height,drop){
   grid(cloth,color,Math.ceil(width*48),100,(u,v)=>{
    const t=v*2-1,side=Math.sign(t),k=Math.abs(t)
    const absolute=start+u*width
    const fold=Math.sin(absolute*17+t*3)+.43*Math.cos(absolute*34-t*5)+.23*Math.sin(absolute*59+t)
    const edge=Math.max(0,(k-.71)/.29)
    const r=Math.min(edge*2,1)*pi/2
-   return [start+u*width+.014*Math.sin(t*6+absolute*5),height+.014*fold+.008*Math.cos(13*t+8*absolute)-.092*(1-Math.cos(r))-drop*Math.max(0,edge*2-1),
-    4.86+side*(Math.min(k/.71,1)*.805+(.093+(color===0xbb6543 ? .038 : 0))*Math.sin(r)+edge*fold*.021),.93+.066*fold-.22*edge]
+   const span=Math.min(k/.71,1)*.698+(.083+(color===0xbb6543 ? .022 : 0))*Math.sin(r)+edge*fold*.012
+   return [bedX+side*span,height+.014*fold+.008*Math.cos(13*t+8*absolute)-.092*(1-Math.cos(r))-drop*Math.max(0,edge*2-1),
+    head+absolute+.014*Math.sin(t*6+absolute*5),.93+.066*fold-.22*edge]
   })
  }
  function leaf(x,y,z,r,a,i){
