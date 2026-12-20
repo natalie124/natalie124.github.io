@@ -38,6 +38,15 @@ function buildStreet({block,stone}){
    const y=t=>.01+.044*bay(t-center)/3.25
    const p=(t,d)=>[t,y(t),edge(t,s)+s*d]
    quad(walk,p(x,.15),p(x,width(x)),p(X,width(X)),p(X,.15))
+   // Площадка офиса продолжает изгиб тротуара до порога.
+   if(s===1&&x>=3.5&&X<=14){
+    const back=t=>[t,.12,32.95]
+    quad(walk,p(x,width(x)),back(x),back(X),p(X,width(X)))
+    if(x===3.5||X===14){
+     const t=x===3.5?x:X,a=p(t,width(t))
+     quad(curb,a,[t,-.06,a[2]],[t,-.06,32.95],back(t))
+    }
+   }
    quad(curb,p(x,0),p(x,.15),p(X,.15),p(X,0))
    quad(curb,[x,-.03,edge(x,s)],p(x,0),p(X,0),[X,-.03,edge(X,s)])
   }

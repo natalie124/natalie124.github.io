@@ -86,7 +86,7 @@ header>div:first-child{text-shadow:0 0 5px var(--panel),0 0 14px var(--panel)}
  <div class="intro-status" role="status"><span class="js-status">Загружаем квартал…</span><a href="" hidden>Повторить</a></div>
 </div>
 <main inert>
-<header><div><small>Солнечная долина &nbsp; / &nbsp; Эскиз 15</small><h1>02 · Ясень</h1><button class="gate-control js-gate" hidden>Открыть калитку</button><div class="dog-controls js-dog-controls" hidden><button class="gate-control js-outer">Открыть внешнюю</button> <button class="gate-control js-inner">Открыть внутреннюю</button></div><div class="js-parking" hidden><button class="gate-control js-side">Западная</button> <button class="gate-control js-barrier">Поднять шлагбаум</button></div><div class="js-shops" hidden><button class="gate-control js-shop-prev" aria-label="Предыдущий ракурс">←</button> <button class="gate-control js-shop-next">Кофейня →</button></div><button class="gate-control js-stop" hidden>К магазинам</button><div class="js-houses" hidden>01 Клён　02 Ясень　03 Липа　04 Дуб</div></div><div class="panel cycle">
+<header><div><small>Солнечная долина &nbsp; / &nbsp; Эскиз 15</small><h1>02 · Ясень</h1><button class="gate-control js-gate" hidden>Открыть калитку</button><div class="dog-controls js-dog-controls" hidden><button class="gate-control js-outer">Открыть внешнюю</button> <button class="gate-control js-inner">Открыть внутреннюю</button></div><div class="js-parking" hidden><button class="gate-control js-side">Западная</button> <button class="gate-control js-barrier">Поднять шлагбаум</button></div><div class="js-shops" hidden><button class="gate-control js-shop-prev" aria-label="Предыдущий ракурс">←</button> <button class="gate-control js-shop-next">Кофейня →</button></div><button class="gate-control js-stop" hidden>К магазинам</button><div class="js-houses" hidden>01 Клён　02 Ясень　03 Липа　04 Дуб</div><button class="gate-control js-office" hidden>Офис продаж →</button></div><div class="panel cycle">
 <button class="js-play" aria-label="Запустить смену суток">▶</button>
 <label><span><b class="js-phase"></b><time class="js-time"></time></span>
 <input class="js-clock" aria-label="Время суток" type="range" min="0" max="1439" value="840"></label><button class="js-wind" aria-label="Ветер" title="Ветер"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" style="vertical-align:middle"><path d="M3 8h9a3 3 0 1 0-3-3M2 12h17a3 3 0 1 0-3-3M5 16h9a3 3 0 1 1-3 3"/></svg></button>
@@ -168,8 +168,9 @@ function draw({windTime}={}){
  if(cam.near!==near){cam.near=near;cam.updateProjectionMatrix()}
  sun.position.setLength(150);updateMapleDetail?.();window.reflectPond?.(windTime);ren.render(scene,cam)
 }
-function angle(i=0){
+function angle(i=0,view=0){
  $('.js-houses').hidden=i!==5
+ $('.js-office').hidden=i!==5
  $('.js-stop').hidden=i!==16
  $('.js-shops').hidden=i!==15
  $('#finishes').style.display=i>=14?'none':''
@@ -182,7 +183,7 @@ function angle(i=0){
  $('small').textContent='Солнечная долина  /  Эскиз 15'
  cam.fov=(i<3||i>=5)?Math.min(63,33/Math.min(1,cam.aspect)):33
  if(i===16){showStop(-1);return}
- if(i===15){showShops(0);return}
+ if(i===15){showShops(view);return}
  if(i===14){showParking();return}
  if(i===13){
   const narrow=cam.aspect<1
@@ -316,6 +317,7 @@ for(let i=4;i>=0;i--){let el=document.createElement('button');el.textContent=i||
 <script src="park.js"></script>
 <script src="playground.js"></script>
 <script src="garden.js"></script>
+<script src="office.js"></script>
 <script src="gallery.js"></script>
 <script src="residences.js"></script>
 <script src="roof.js"></script>

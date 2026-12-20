@@ -6,8 +6,10 @@ const shopViews=[
  ['Пекарня',-20,1.93,32,-21.2,1.65,25.5,54],
  ['Цветы',-28,1.96,32,-30.1,1.9,25,53],
  ['Маркет',-37.7,1.92,32,-34,2.2,24,52],
- ['Фитнес-клуб',-22,5.81,34,-16,6.5,25.4,48]
+ ['Фитнес-клуб',-22,5.81,34,-16,6.5,25.4,48],
+ ...officeViews
 ]
+$('.js-office').onclick=()=>angle(15,shopViews.length-officeViews.length)
 let shopView=0
 function showShops(i){
  shopView=(i+shopViews.length)%shopViews.length
@@ -16,7 +18,10 @@ function showShops(i){
  $('.js-shop-next').textContent=shopViews[(shopView+1)%shopViews.length][0]+' →'
  orbit.target.set(x,y,z)
  cam.position.set(a,b,c)
- if(cam.aspect<1){
+ const officeIndex=shopView-(shopViews.length-officeViews.length)
+ if(cam.aspect<1&&officeIndex>=0){
+  cam.position.fromArray(officePortrait[officeIndex])
+ }else if(cam.aspect<1){
   if(!shopView){cam.position.set(15,20,12);orbit.target.set(-17,3,33)}
   else if(shopView===6){cam.position.set(-20,6.5,20);orbit.target.set(-26,6.1,32)}
   else cam.position.sub(orbit.target).multiplyScalar(1.23).add(orbit.target)
@@ -269,6 +274,7 @@ function buildGallery({item,block,tube,disk,pole,spot,strips,trail}){
    }
   }
  }
+ buildOffice({item,block,unit,board,light,windows,tube,disk,bulb,spot})
  plank.finish()
  return {windows,shop,inside,ambient,bulb}
 }
