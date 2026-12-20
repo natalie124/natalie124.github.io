@@ -80,8 +80,32 @@ scene.add(hemi,sun);sun.position.set(37,53,32);sun.castShadow=true
 Object.assign(sun.shadow.camera,{left:-155,right:155,top:155,bottom:-145,near:1,far:320});sun.shadow.camera.updateProjectionMatrix()
 sun.shadow.mapSize.set(2048,2048);sun.shadow.normalBias=.022;sun.shadow.bias=-.00012
 
-let updateMapleDetail
+const mobileView=matchMedia('(pointer: coarse) and (max-width: 1024px)')
+let updateMapleDetail,dragging=false,motionFrame=0,restoreTimer=0
+function pixelRatio(moving=false){
+ const limit=mobileView.matches ? (moving ? .85 : 1.2) : 1.7
+ return Math.min(devicePixelRatio,limit)
+}
+function restoreQuality(){
+ restoreTimer=0
+ if(ren.getPixelRatio()===pixelRatio())return
+ ren.setPixelRatio(pixelRatio())
+ draw()
+}
+function cameraChanged(){
+ if(!dragging||!mobileView.matches){draw();return}
+ // Несколько движений пальца между кадрами требуют только одной отрисовки.
+ clearTimeout(restoreTimer)
+ if(!motionFrame)motionFrame=requestAnimationFrame(()=>draw())
+}
 function draw({windTime}={}){
+ if(motionFrame){
+  // Кадр ветра или освещения тоже может первым отрисовать новое положение камеры.
+  cancelAnimationFrame(motionFrame);motionFrame=0
+  windTime=undefined
+  if(ren.getPixelRatio()!==pixelRatio(true))ren.setPixelRatio(pixelRatio(true))
+  restoreTimer=setTimeout(restoreQuality,200)
+ }
  // На высоте повышаем точность буфера глубины для дорожек и газона.
  const near=Math.max(.15,(cam.position.y-24)*.075)
  if(cam.near!==near){cam.near=near;cam.updateProjectionMatrix()}
@@ -177,11 +201,18 @@ function angle(i=0){
  orbit.update();draw()
 }
 function size(){
+ cancelAnimationFrame(motionFrame);motionFrame=0
+ clearTimeout(restoreTimer);dragging=false
  cam.aspect=main.clientWidth/main.clientHeight;cam.updateProjectionMatrix()
- ren.setPixelRatio(Math.min(devicePixelRatio,1.7));ren.setSize(main.clientWidth,main.clientHeight)
+ ren.setPixelRatio(pixelRatio());ren.setSize(main.clientWidth,main.clientHeight)
  angle(5)
 }
-orbit.addEventListener('change',draw);window.addEventListener('resize',size);size()
+orbit.addEventListener('start',()=>{dragging=true})
+function endGesture(){dragging=false}
+orbit.addEventListener('end',endGesture)
+ren.domElement.addEventListener('touchcancel',endGesture)
+orbit.addEventListener('change',cameraChanged)
+window.addEventListener('resize',size);size()
 $('#reset').onclick=()=>angle(5)
 ;[...$('#angles').children].forEach(b=>b.onclick=()=>angle(Number(b.dataset.angle)))
 // Отделка, свет, выделение этажа
