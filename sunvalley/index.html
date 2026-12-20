@@ -75,6 +75,10 @@ header>div:first-child{text-shadow:0 0 5px var(--panel),0 0 14px var(--panel)}
 .intro a{color:inherit}
 .intro.is-ready{opacity:0;pointer-events:none}
 @media(prefers-reduced-motion:reduce){.intro,.intro img{transition:none}.intro-status:before{animation:none}}
+.in-hall :is(header,footer,.floors,#hint){display:none!important}
+.hall-exit{position:absolute;top:4%;left:4%}
+.hall-nav .panel{position:absolute;bottom:4%;left:50%;transform:translateX(-50%)}
+@media(max-width:560px){.hall-nav button{font-size:12px;padding:10px 6px}.hall-nav .panel{max-width:98%;flex-wrap:wrap;justify-content:center;width:max-content}}
 </style></head>
 <body>
 <div class="intro js-intro">
@@ -86,7 +90,14 @@ header>div:first-child{text-shadow:0 0 5px var(--panel),0 0 14px var(--panel)}
  <div class="intro-status" role="status"><span class="js-status">Загружаем квартал…</span><a href="" hidden>Повторить</a></div>
 </div>
 <main inert>
-<header><div><small>Солнечная долина &nbsp; / &nbsp; Эскиз 15</small><h1>02 · Ясень</h1><button class="gate-control js-gate" hidden>Открыть калитку</button><div class="dog-controls js-dog-controls" hidden><button class="gate-control js-outer">Открыть внешнюю</button> <button class="gate-control js-inner">Открыть внутреннюю</button></div><div class="js-parking" hidden><button class="gate-control js-side">Западная</button> <button class="gate-control js-barrier">Поднять шлагбаум</button></div><div class="js-shops" hidden><button class="gate-control js-shop-prev" aria-label="Предыдущий ракурс">←</button> <button class="gate-control js-shop-next">Кофейня →</button></div><button class="gate-control js-stop" hidden>К магазинам</button><div class="js-houses" hidden>01 Клён　02 Ясень　03 Липа　04 Дуб</div><button class="gate-control js-office" hidden>Офис продаж →</button></div><div class="panel cycle">
+<div class="hall-nav" hidden>
+ <button class="gate-control hall-exit">← Во двор</button>
+ <div class="panel" aria-label="Ракурсы подъезда">
+  <button data-hall="0">Холл</button><button data-hall="1">Почта</button>
+  <button data-hall="2">Лестница</button><button data-hall="3">Тамбур</button><button data-hall="4">Скамья</button>
+ </div>
+</div>
+<header><div><small>Солнечная долина &nbsp; / &nbsp; Эскиз 15</small><h1>02 · Ясень</h1><button class="gate-control js-lobby" hidden>Войти →</button><button class="gate-control js-gate" hidden>Открыть калитку</button><div class="dog-controls js-dog-controls" hidden><button class="gate-control js-outer">Открыть внешнюю</button> <button class="gate-control js-inner">Открыть внутреннюю</button></div><div class="js-parking" hidden><button class="gate-control js-side">Западная</button> <button class="gate-control js-barrier">Поднять шлагбаум</button></div><div class="js-shops" hidden><button class="gate-control js-shop-prev" aria-label="Предыдущий ракурс">←</button> <button class="gate-control js-shop-next">Кофейня →</button></div><button class="gate-control js-stop" hidden>К магазинам</button><div class="js-houses" hidden>01 Клён　02 Ясень　03 Липа　04 Дуб</div><button class="gate-control js-office" hidden>Офис продаж →</button></div><div class="panel cycle">
 <button class="js-play" aria-label="Запустить смену суток">▶</button>
 <label><span><b class="js-phase"></b><time class="js-time"></time></span>
 <input class="js-clock" aria-label="Время суток" type="range" min="0" max="1439" value="840"></label><button class="js-wind" aria-label="Ветер" title="Ветер"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" style="vertical-align:middle"><path d="M3 8h9a3 3 0 1 0-3-3M2 12h17a3 3 0 1 0-3-3M5 16h9a3 3 0 1 1-3 3"/></svg></button>
@@ -154,8 +165,50 @@ function cameraChanged(){
  clearTimeout(restoreTimer)
  if(!motionFrame)motionFrame=requestAnimationFrame(()=>draw())
 }
+// Интерьер загружается только по кнопке. У него своя камера и тот же WebGL-контекст.
+let lobby=null,inLobby=false,resumeClock=false,resumeWind=false
+const enterHall=$('.js-lobby'),hallNav=$('.hall-nav')
+enterHall.onclick=async()=>{
+ enterHall.disabled=true
+ enterHall.textContent='Загружаем…'
+ try{
+  if(!window.createLobby)await new Promise((resolve,reject)=>{
+   const script=document.createElement('script')
+   script.src='lobby.js';script.onload=resolve;script.onerror=reject
+   document.head.append(script)
+  })
+  if(enterHall.hidden)return
+  lobby??=createLobby()
+  resumeClock=!!frame
+  resumeWind=$('.js-wind').getAttribute('aria-pressed')==='true'
+  playback(false)
+  if(resumeWind)$('.js-wind').click()
+  orbit.enabled=false
+  inLobby=true
+  main.classList.add('in-hall');hallNav.hidden=false
+  lobby.enter();$('.hall-exit').focus()
+ }catch(error){
+  console.error(error)
+  enterHall.textContent='Повторить вход'
+ }finally{
+  enterHall.disabled=false
+  if(enterHall.textContent==='Загружаем…')enterHall.textContent='Войти →'
+ }
+}
+function exitHall(){
+ if(!inLobby)return
+ lobby.leave();inLobby=false
+ main.classList.remove('in-hall');hallNav.hidden=true
+ orbit.enabled=true;angle(4)
+ if(resumeWind)$('.js-wind').click()
+ if(resumeClock)playback(true)
+ enterHall.focus()
+}
+$('.hall-exit').onclick=exitHall
+window.addEventListener('keydown',e=>{if(e.key==='Escape')exitHall()})
 function draw({windTime}={}){
  if(!window.updateEntry)return
+ if(inLobby){lobby.draw();return}
  if(motionFrame){
   // Кадр ветра или освещения тоже может первым отрисовать новое положение камеры.
   cancelAnimationFrame(motionFrame);motionFrame=0
@@ -169,6 +222,7 @@ function draw({windTime}={}){
  sun.position.setLength(150);updateMapleDetail?.();window.reflectPond?.(windTime);ren.render(scene,cam)
 }
 function angle(i=0,view=0){
+ enterHall.hidden=i!==4
  $('.js-houses').hidden=i!==5
  $('.js-office').hidden=i!==5
  $('.js-stop').hidden=i!==16
@@ -275,7 +329,8 @@ function size(){
  clearTimeout(restoreTimer);dragging=false
  cam.aspect=main.clientWidth/main.clientHeight;cam.updateProjectionMatrix()
  ren.setPixelRatio(pixelRatio());ren.setSize(main.clientWidth,main.clientHeight)
- angle(5)
+ if(inLobby)lobby.resize()
+ else angle(5)
 }
 orbit.addEventListener('start',()=>{dragging=true})
 function endGesture(){dragging=false}
