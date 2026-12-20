@@ -80,7 +80,7 @@ header>div:first-child{text-shadow:0 0 5px var(--panel),0 0 14px var(--panel)}
 .flat-enter{position:absolute;top:4%;left:50%;transform:translateX(-50%)}
 .hall-nav button{white-space:nowrap}
 .hall-nav .panel{width:max-content;max-width:98%;flex-wrap:wrap;justify-content:center;position:absolute;bottom:4%;left:50%;transform:translateX(-50%)}
-@media(max-width:560px){.hall-nav button{font-size:12px;padding:10px 6px}.hall-nav .panel{max-width:98%;flex-wrap:wrap;justify-content:center;width:max-content}}
+@media(max-width:560px){.hall-nav .panel:has([data-hall="6"]:not([hidden]) + [hidden]){max-width:min(98%,306px)}.hall-nav button{font-size:12px;padding:10px 6px}.hall-nav .panel{max-width:98%;flex-wrap:wrap;justify-content:center;width:max-content}}
 </style></head>
 <body>
 <div class="intro js-intro">

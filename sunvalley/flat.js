@@ -2,12 +2,13 @@
 function buildFlat({room,curtain,leaf,cover,shade,glow,box,cylinder,lamp,rail,panel,text,iron,brass,cream,oak,pine,coal,rock,soft}){
  const pi=Math.PI,milk=0xfff6e4,sage=0x779184,linen=0xdbcbb5,clay=0xbb6543,walnut=0x875739
  const views=[
-  [4.43,1.48,.33,3.84,1.28,4,78],
+  [4.43,1.48,.88,3.84,1.28,4,78],
   [4.17,1.43,2.21,3.77,1.19,5.23,75],
   [5.6,1.44,2.38,6.58,1.2,5.41,76],
   [2.09,1.46,2.87,1.15,1.06,5.31,78],
   [1.57,1.45,1.91,.31,1.12,1.18,84],
-  [3.99,1.47,6.24,3.94,1.22,2.23,76]
+  [3.99,1.47,6.24,3.94,1.22,2.23,76],
+  [4.04,1.35,2.09,4.42,1.08,.14,78]
  ]
  // Снимаем двор во всех направлениях: у самого стекла видны и небо, и боковые корпуса.
  const target=new T.WebGLCubeRenderTarget(innerWidth<720?512:896)
@@ -84,10 +85,39 @@ function buildFlat({room,curtain,leaf,cover,shade,glow,box,cylinder,lamp,rail,pa
  partition(0,2.65,2.11,2.6)
  partition(2.65,5.16,4.03,2.03)
  partition(5.16,7.7,5.91,2.03)
- // Вход, встроенные шкафы и банкетка.
- box(iron,4.43,1.15,.047,1.19,2.3,.105)
- box(walnut,4.43,1.11,.112,1.035,2.16,.055)
- box(brass,4.82,1.06,.19,.158,.028,.098)
+ // Из квартиры смотрим на оборот двери № 41. Замок слева, петли со стороны площадки.
+ const entry=4.43,lock=entry-.425
+ box(iron,entry,1.146,.049,1.25,2.292,.106)
+ box(0x101617,entry,1.117,.105,1.125,2.234,.025)
+ box(walnut,entry,1.108,.138,1.04,2.145,.064)
+ for(const d of [-1,1])box(iron,entry+d*.574,1.123,.135,.073,2.246,.077)
+ box(iron,entry,2.24,.135,1.22,.079,.077)
+ box(iron,entry,.017,.12,1.109,.034,.208)
+ box(0x938572,entry,.035,.193,1.065,.007,.055)
+ box(0x382518,entry+.372,1.108,.172,.245,2.14,.008)
+ for(let i=0;i<10;i++)box(i%2?0x815337:0x77492e,entry+.264+i*.024,1.108,.18,.018,2.14,.014)
+ box(brass,entry+.246,1.108,.176,.009,2.14,.016)
+ // Глазок с откинутой крышкой.
+ const disk=(color,x,y,z,r,d)=>rail(color,[x,y,z],[x,y,z+d],r)
+ disk(coal,entry,1.56,.169,.023,.009)
+ disk(brass,entry,1.56,.177,.02,.008)
+ disk(0x131f24,entry,1.56,.184,.013,.004)
+ disk(0x95bbbf,entry-.003,1.565,.188,.003,.001)
+ disk(brass,entry+.021,1.576,.17,.005,.018)
+ disk(iron,entry+.043,1.57,.181,.02,.006)
+ // Рычаг с деревянной вставкой и поворотная вертушка цилиндра.
+ for(const y of [.928,1.062]){
+  disk(coal,lock,y,.169,.038,.013)
+  disk(brass,lock,y,.181,.031,.006)
+  disk(iron,lock,y,.187,.022,.004)
+ }
+ disk(brass,lock,.928,.19,.014,.02)
+ box(brass,lock,.928,.218,.018,.054,.021,-.32)
+ disk(brass,lock,1.062,.19,.016,.06)
+ box(brass,lock+.067,1.062,.251,.16,.027,.026)
+ box(0x483328,lock+.072,1.062,.265,.113,.015,.005)
+ box(brass,lock+.14,1.062,.237,.018,.026,.032)
+ // Встроенные шкафы и банкетка.
  for(let j=0;j<4;j++){
   const x=5.58+j*.6
   box(sage,x,1.46,.31,.594,2.92,.62)
@@ -305,7 +335,7 @@ function buildFlat({room,curtain,leaf,cover,shade,glow,box,cylinder,lamp,rail,pa
   cylinder(iron,x,2.968,z,.078,.062,.078)
   lamp(0xfff5d5,x,2.934,z,.109,.014,.109)
  }
- return {views,reflect(pos){tv(pos);mirror(pos)},labels:['Прихожая','Гостиная','Кухня','Спальня','Санузел','У окна'],outlook,
+ return {views,reflect(pos){tv(pos);mirror(pos)},labels:['Прихожая','Гостиная','Кухня','Спальня','Санузел','У окна','Вход'],outlook,
   lights:[[2.6,1.26],[5.65,1.11],[.8,1.35],[1.43,4.23],[3.8,4],[6.57,3.5],[1.25,6.25],[3.92,6.36],[6.2,6.16]]}
 }
 
