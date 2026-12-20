@@ -77,7 +77,9 @@ header>div:first-child{text-shadow:0 0 5px var(--panel),0 0 14px var(--panel)}
 @media(prefers-reduced-motion:reduce){.intro,.intro img{transition:none}.intro-status:before{animation:none}}
 .in-hall :is(header,footer,.floors,#hint){display:none!important}
 .hall-exit,.hall-level{position:absolute;top:4%}.hall-exit{left:4%}.hall-level{right:4%}
-.hall-nav .panel{position:absolute;bottom:4%;left:50%;transform:translateX(-50%)}
+.flat-enter{position:absolute;top:4%;left:50%;transform:translateX(-50%)}
+.hall-nav button{white-space:nowrap}
+.hall-nav .panel{width:max-content;max-width:98%;flex-wrap:wrap;justify-content:center;position:absolute;bottom:4%;left:50%;transform:translateX(-50%)}
 @media(max-width:560px){.hall-nav button{font-size:12px;padding:10px 6px}.hall-nav .panel{max-width:98%;flex-wrap:wrap;justify-content:center;width:max-content}}
 </style></head>
 <body>
@@ -92,10 +94,12 @@ header>div:first-child{text-shadow:0 0 5px var(--panel),0 0 14px var(--panel)}
 <main inert>
 <div class="hall-nav" hidden>
  <button class="gate-control hall-exit">← Во двор</button>
+ <button class="gate-control flat-enter" hidden>Войти в № 41 →</button>
  <button class="gate-control hall-level">↑ 2 этаж</button>
  <div class="panel" aria-label="Ракурсы подъезда">
   <button data-hall="0">Холл</button><button data-hall="1">Почта</button>
   <button data-hall="2">Лестница</button><button data-hall="3">Тамбур</button><button data-hall="4">Скамья</button><button data-hall="5">Эркер</button>
+  <button data-hall="6">33–37</button><button data-hall="7">38–40</button>
  </div>
 </div>
 <header><div><small>Солнечная долина &nbsp; / &nbsp; Эскиз 15</small><h1>02 · Ясень</h1><button class="gate-control js-lobby" hidden>Войти →</button><button class="gate-control js-gate" hidden>Открыть калитку</button><div class="dog-controls js-dog-controls" hidden><button class="gate-control js-outer">Открыть внешнюю</button> <button class="gate-control js-inner">Открыть внутреннюю</button></div><div class="js-parking" hidden><button class="gate-control js-side">Западная</button> <button class="gate-control js-barrier">Поднять шлагбаум</button></div><div class="js-shops" hidden><button class="gate-control js-shop-prev" aria-label="Предыдущий ракурс">←</button> <button class="gate-control js-shop-next">Кофейня →</button></div><button class="gate-control js-stop" hidden>К магазинам</button><div class="js-houses" hidden>01 Клён　02 Ясень　03 Липа　04 Дуб</div><button class="gate-control js-office" hidden>Офис продаж →</button></div><div class="panel cycle">

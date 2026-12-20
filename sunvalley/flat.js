@@ -1,0 +1,242 @@
+// Ясень, 41. Эскиз по мотивам двушки 48 м², координаты в метрах от входной стены.
+function buildFlat({room,shade,glow,box,cylinder,lamp,rail,panel,text,iron,brass,cream,oak,pine,coal,rock,soft}){
+ const pi=Math.PI,milk=0xfff6e4,sage=0x779184,linen=0xdbcbb5,clay=0xbb6543,walnut=0x875739
+ const views=[
+  [4.43,1.48,.33,3.84,1.28,4,78],
+  [4.17,1.43,2.21,3.77,1.19,5.23,75],
+  [5.6,1.44,2.38,6.58,1.2,5.41,76],
+  [2.09,1.46,2.87,1.15,1.06,5.31,78],
+  [1.57,1.45,1.91,.31,1.12,1.18,84],
+  [3.99,1.47,6.24,3.94,1.22,2.23,76]
+ ]
+ // Вид из окна сохраняется в одной текстуре на время просмотра.
+ const width=innerWidth<720?768:1280
+ const target=new T.WebGLRenderTarget(width,width/2)
+ const outside=new T.PerspectiveCamera(86,2,.15,460)
+ outside.position.set(-4.7,5.72,-10.5)
+ const yard=new T.Mesh(new T.PlaneGeometry(88,44),new T.MeshBasicMaterial({map:target.texture}))
+ yard.rotation.y=pi;yard.position.set(3.85,1.46,30);room.add(yard)
+ let lastHour
+ function outlook(){
+  if(lastHour===hour.value)return
+  const prev=ren.getRenderTarget()
+  try{ren.setRenderTarget(target);ren.render(scene,outside)}
+  finally{ren.setRenderTarget(prev)}
+  lastHour=hour.value
+ }
+ const plank=[0xb9875d,0xbf9269,0xb88960,0xc39770,0xc19165]
+ box(walnut,3.85,-.056,3.42,7.8,.08,6.94)
+ for(let i=0;i<40;i++){
+  const start=1.12+(i*7%9)*.107
+  for(let j=0;j<4;j++){
+   const a=j?start+(j-1)*1.98:0,b=j===3?6.84:start+j*1.98
+   box(plank[(i*13+j*7+i*j)%5],(i+.5)*.193,-.009,(a+b)/2,.191,.018,b-a-.003)
+  }
+ }
+ box(cream,3.85,3.04,3.42,7.85,.08,6.98)
+ for(const x of [-.06,7.76])box(cream,x,1.5,3.42,.12,3,6.96)
+ box(cream,3.85,1.5,-.06,7.72,3,.12)
+ for(const [x,z,len] of [[1.68,.533,1.066],[1.68,2.312,.576],[2.6,4.73,4.22],[5.16,4.42,4.84]]){
+  box(x===2.6?sage:cream,x,1.5,z,.1,3,len)
+  for(const d of [-1,1])box(milk,x+d*.057,.055,z,.024,.11,len)
+ }
+ function partition(a,b,mid,z){
+  for(const [u,v] of [[a,mid-.46],[mid+.46,b]]){
+   box(cream,(u+v)/2,1.5,z,v-u,3,.105)
+   box(milk,(u+v)/2,.055,z-.056,v-u,.11,.027)
+  }
+  box(cream,mid,2.64,z,.92,.72,.105)
+  for(const d of [-1,1])box(walnut,mid+d*.46,1.15,z,.056,2.3,.156)
+  box(walnut,mid,2.28,z,.976,.054,.156)
+ }
+ box(cream,1.68,2.64,1.545,.1,.72,.96)
+ for(const z of [1.076,2.014])box(walnut,1.68,1.14,z,.146,2.28,.05)
+ box(walnut,1.68,2.28,1.545,.148,.06,1)
+ // Раздвижная дверь санузла сдвинута к входной стене.
+ box(iron,1.77,2.34,1.055,.094,.057,2.04)
+ box(oak,1.782,1.151,.593,.049,2.287,.977)
+ box(iron,1.814,1.038,.991,.018,.215,.047)
+ partition(0,2.65,2.11,2.6)
+ partition(2.65,5.16,4.03,2.03)
+ partition(5.16,7.7,5.91,2.03)
+ // Вход, встроенные шкафы и банкетка.
+ box(iron,4.43,1.15,.047,1.19,2.3,.105)
+ box(walnut,4.43,1.11,.112,1.035,2.16,.055)
+ box(brass,4.82,1.06,.19,.158,.028,.098)
+ for(let j=0;j<4;j++){
+  const x=5.58+j*.6
+  box(sage,x,1.46,.31,.594,2.92,.62)
+  box(brass,x+(j%2?-.23:.23),1.24,.643,.018,.65,.035)
+ }
+ for(let i=0;i<21;i++)box(oak,2.01+i*.078,1.5,.084,.057,3,.12)
+ soft(pine,2.76,.31,.358,1.48,.58,.54)
+ soft(linen,2.76,.618,.358,1.5,.12,.57)
+ for(let j=0;j<3;j++)box(brass,2.3+.45*j,1.74,.194,.042,.1,.12)
+ // Окна, балкон и текстиль.
+ for(const [x,w,h] of [[3.88,2.52,.045],[6.44,2.52,.045]]){
+  box(cream,x,h/2,6.84,w,h,.16)
+  box(cream,x,2.8,6.84,w,.4,.16)
+  for(const y of [h,2.12,2.59])box(iron,x,y,6.79,w,.06,.09)
+  for(const d of [-1,-.34,.34,1])box(iron,x+d*(w/2-.035),(h+2.6)/2,6.79,.074,2.6-h,.09)
+  rail(iron,[x-w*.48,2.79,6.47],[x+w*.48,2.79,6.47],.022)
+  for(const d of [-1,1])for(let i=0;i<7;i++)
+   cylinder(i%2?linen:0xcbbcaa,x+d*(w*.465-i*.047),1.41,6.49+.04*Math.sin(i*2),.052,2.73,.052)
+ }
+ // Выступ спальни с косым боковым окном.
+ for(const [a,b,c,d] of [[0,6.8,0,7.62],[0,7.62,1.78,7.62],[1.78,7.62,2.6,6.8]]){
+  const w=Math.hypot(c-a,d-b),rot=-Math.atan2(d-b,c-a)
+  for(const [y,h,col] of [[.275,.55,cream],[.56,.065,iron],[2.11,.055,iron],[2.58,.072,iron],[2.81,.38,cream]])
+   box(col,(a+c)/2,y,(b+d)/2,w+.045,h,.12,0,rot)
+  box(iron,a,1.56,b,.072,2.06,.072)
+ }
+ box(iron,.89,1.56,7.62,.068,2.06,.065)
+ box(iron,2.57,1.56,6.8,.085,2.06,.085)
+ box(cream,1.29,3.047,7.23,2.62,.096,.87)
+ box(oak,1.27,.556,7.04,2.51,.083,1.07)
+ for(const d of [-1,1])for(let i=0;i<7;i++)
+  cylinder(i%2?linen:0xcbbcaa,1.28+d*(1.18-i*.047),1.41,6.43+.04*Math.sin(i*2),.052,2.8,.052)
+ rail(iron,[.03,2.84,6.44],[2.56,2.84,6.44],.023)
+ box(rock,5.15,-.045,7.53,5.12,.12,1.43)
+ for(let i=0;i<43;i++)box(iron,2.62+i*.12,.55,8.2,.022,1.1,.024)
+ for(const y of [.11,1.1])box(iron,5.14,y,8.2,5.13,.049,.056)
+ for(const x of [2.63,7.66]){
+  box(iron,x,1.1,7.5,.055,.05,1.44)
+  for(let i=0;i<11;i++)box(iron,x,.55,6.91+i*.117,.022,1.1,.024)
+ }
+ function pot(x,y,z,r){
+  cylinder(clay,x,y+r*.55,z,r,r*1.1,r*.75)
+  cylinder(0x493227,x,y+r*1.11,z,r*.94,.012,r*.94)
+  for(let i=0;i<13;i++){
+   const a=i*2.4,h=r*(1.6+.72*Math.sin(i*7)),u=Math.cos(a)*r,v=Math.sin(a)*r
+   rail(pine,[x,y+r,z],[x+u*.75,y+r+h,z+v*.75],r*.025)
+   cylinder([pine,0x456d45,0x729552][i%3],x+u*.84,y+r+h,z+v*.84,r*.04,h*.72,r*.28,0,a,-.8)
+  }
+ }
+ function art(x,y,z,angle,w,h){
+  panel(x,y,z,w,h,angle,c=>{
+   c.scale(w,h);c.fillStyle='#6c4934';c.fillRect(0,0,1,1)
+   c.fillStyle='#fff1d5';c.fillRect(.025,.02,.95,.96)
+   c.fillStyle='#ce7850';c.beginPath();c.arc(.62,.33,.204,0,2*pi);c.fill()
+   for(let i=0;i<3;i++){
+    c.fillStyle=['#b4aa7e','#709084','#21483e'][i]
+    c.beginPath();c.moveTo(.08,.92)
+    for(let j=0;j<=100;j++)c.lineTo(.08+.0084*j,.5+i*.147+Math.sin(j*.046+i*2)*.104)
+    c.lineTo(.92,.92);c.fill()
+   }
+  })
+ }
+ function pendant(x,z,y,r){
+  rail(iron,[x,3,z],[x,y,z],.009)
+  cylinder(brass,x,y+.11,z,.035,.16,.035)
+  shade(pine,x,y,z,r,r*.78,r)
+  glow(0xffe3a3,x,y-r*.39,z,r*.94,.012,r*.94)
+ }
+ function rug(x,z,w,d){
+  box(0x997c60,x,.009,z,w,.016,d)
+  box(0xdbc6a4,x,.019,z,w-.053,.009,d-.053)
+  for(const a of [-1,1])for(let j=0;j<3;j++)
+   box(j===1?clay:walnut,x,.026,z+a*(d/2-.11-j*.043),w-.08,.005,.017)
+ }
+ // Гостиная.
+ rug(3.91,4.35,1.96,3)
+ box(walnut,4.63,.174,4.28,.86,.24,2.43)
+ soft(sage,4.64,.365,4.28,.92,.31,2.45)
+ soft(pine,4.97,.674,4.28,.238,.764,2.39)
+ for(let j=-1;j<=1;j++){
+  soft(0x79968a,4.53,.523,4.28+j*.708,.738,.17,.695)
+  soft(sage,4.8,.824,4.28+j*.708,.255,.61,.695,-.16)
+ }
+ for(const d of [-1,1]){
+  soft(sage,4.62,.572,4.28+d*1.16,.93,.49,.173)
+  soft(d>0?clay:linen,4.53,.812,4.28+d*.83,.274,.46,.447,-.27)
+ }
+ art(5.098,1.87,4.28,-pi/2,1.36,1.13)
+ cylinder(walnut,3.74,.232,4.31,.17,.406,.17)
+ cylinder(oak,3.74,.465,4.31,.327,.062,.327)
+ box(cream,3.72,.521,4.23,.224,.047,.288,0,.26)
+ pot(3.74,.497,4.52,.077)
+ box(walnut,2.85,.332,4.32,.392,.415,2.14)
+ for(let j=-1;j<=1;j++)box(oak,3.051,.332,4.32+j*.701,.026,.38,.69)
+ box(coal,2.714,1.37,4.32,.09,1.024,1.848)
+ box(0x253235,2.764,1.37,4.32,.014,.97,1.795)
+ pot(2.89,.55,5.13,.118);pot(4.69,0,5.98,.246)
+ pendant(3.77,4.34,2.37,.34)
+ // Кухня с обеденным столом у балкона.
+ for(let j=0;j<5;j++){
+  const z=2.45+j*.59
+  box(pine,7.36,.475,z,.65,.85,.579)
+  box(brass,7.018,.799,z,.042,.022,.265)
+  box(oak,7.49,2.14,z,.422,1.21,.583)
+  lamp(0xffe7a2,7.321,1.526,z,.076,.014,.57)
+ }
+ box(rock,7.35,.935,3.63,.692,.078,2.978)
+ box(iron,7.36,.98,4.72,.44,.024,.55)
+ for(const d of [-1,1]){
+  box(rock,7.36+d*.22,.998,4.72,.024,.04,.58)
+  box(rock,7.36,.998,4.72+d*.28,.44,.04,.024)
+ }
+ rail(iron,[7.57,.98,4.73],[7.57,1.29,4.73],.021)
+ rail(iron,[7.57,1.29,4.73],[7.34,1.29,4.73],.02)
+ box(coal,7.32,.98,3,.53,.023,.66)
+ for(const x of [7.19,7.44])for(const z of [2.86,3.14])cylinder(iron,x,.994,z,.1,.008,.1)
+ box(coal,7.024,.51,3,.049,.58,.55)
+ box(brass,6.98,.715,3,.06,.032,.46)
+ pot(7.36,.983,3.99,.113)
+ cylinder(walnut,5.89,.38,5.18,.093,.73,.19)
+ cylinder(oak,5.89,.772,5.18,.496,.069,.496)
+ for(const d of [-1,1]){
+  const z=5.18+d*.666
+  for(const a of [-1,1])for(const b of [-1,1])box(walnut,5.89+a*.17,.23,z+b*.16,.038,.46,.038)
+  soft(sage,5.89,.47,z,.462,.1,.454)
+  soft(sage,5.89,.72,z+d*.21,.451,.547,.097)
+  cylinder(milk,5.89,.82,5.18+d*.31,.139,.018,.139)
+ }
+ pot(5.89,.807,5.18,.087);pendant(5.89,5.18,1.93,.265)
+ art(5.221,1.62,5.18,pi/2,.73,.99)
+ // Спальня.
+ rug(1.3,4.84,2.37,2.65)
+ soft(pine,.164,.711,4.86,.24,1.37,1.989)
+ soft(walnut,1.25,.268,4.86,2.09,.39,1.728)
+ soft(milk,1.25,.535,4.86,2.08,.239,1.7)
+ soft(linen,1.53,.671,4.86,1.568,.21,1.794)
+ soft(clay,1.93,.753,4.86,.572,.102,1.816)
+ for(const d of [-1,1]){
+  soft(milk,.554,.783,4.86+d*.422,.529,.246,.766,-.23)
+  box(oak,.34,.274,4.86+d*1.17,.56,.54,.459)
+  pendant(.35,4.86+d*1.17,1.33,.156)
+ }
+ art(.019,1.997,4.86,pi/2,1.28,.87);pot(1.17,.6,6.57,.12)
+ // Санузел с душем.
+ for(let i=0;i<4;i++)for(let j=0;j<6;j++)
+  box((i+j)%2?rock:0xb3a899,.205+i*.41,.009,.213+j*.43,.406,.017,.426)
+ for(let i=0;i<13;i++)box(sage,.065+i*.124,1.49,.042,.121,2.98,.065)
+ box(milk,.816,.067,.522,1.6,.102,.89)
+ rail(brass,[.76,.53,.13],[.76,2.3,.13],.024)
+ rail(brass,[.76,2.3,.13],[.76,2.3,.52],.023)
+ cylinder(iron,.76,2.28,.52,.16,.046,.16)
+ for(const x of [.03,.865])box(iron,x,1.15,1,.025,2.29,.023)
+ box(iron,.446,2.29,1,.867,.025,.025)
+ const glass=new T.Mesh(new T.PlaneGeometry(.83,2.19),new T.MeshBasicMaterial({color:0x9acccc,transparent:true,opacity:.25,side:T.DoubleSide}))
+ glass.position.set(.45,1.19,1);room.add(glass)
+ box(oak,.273,.61,1.57,.511,.529,.846)
+ box(rock,.29,.881,1.57,.535,.044,.799)
+ for(const d of [-1,1]){
+  box(milk,.302+d*.201,.96,1.57,.044,.137,.697)
+  box(milk,.302,.96,1.57+d*.329,.389,.137,.039)
+ }
+ box(linen,.302,.924,1.57,.36,.043,.62)
+ cylinder(iron,.302,.948,1.57,.027,.009,.027)
+ box(0x92aaa5,.032,1.64,1.57,.059,1.12,.813)
+ lamp(0xffe8ba,.069,2.23,1.57,.054,.024,.796)
+ rail(iron,[.112,.96,1.57],[.112,1.17,1.57],.019)
+ rail(iron,[.112,1.17,1.57],[.26,1.17,1.57],.019)
+ box(milk,.117,.44,2.288,.216,.85,.401)
+ soft(milk,.401,.269,2.279,.59,.381,.401)
+ soft(milk,.426,.473,2.279,.564,.05,.41)
+ for(const [x,z] of [[2.6,1.3],[4.4,1.3],[6.6,1.3],[.81,1.2],[1.39,4.47],[6.45,3.2]]){
+  cylinder(iron,x,2.968,z,.078,.062,.078)
+  lamp(0xfff5d5,x,2.934,z,.109,.014,.109)
+ }
+ return {views,labels:['Прихожая','Гостиная','Кухня','Спальня','Санузел','У окна'],outlook,
+  lights:[[2.6,1.26],[5.65,1.11],[.8,1.35],[1.43,4.23],[3.8,4],[6.57,3.5],[1.25,6.25],[3.92,6.36],[6.2,6.16]]}
+}

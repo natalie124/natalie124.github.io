@@ -1,5 +1,5 @@
 // Второй этаж, подъезд № 2. Ось X вдоль коридора, окно со стороны двора.
-function buildLanding({room,lift,box,cylinder,lamp,rail,panel,text,iron,brass,cream,oak,pine,coal,rock}){
+function buildLanding({door,lift,box,cylinder,lamp,rail,panel,text,iron,brass,cream,oak,pine,coal,rock}){
  const pi=Math.PI,wall=1.28
  const views=[
   [0,1.58,1.98,-.18,1.43,-2.6,73],
@@ -40,92 +40,6 @@ function buildLanding({room,lift,box,cylinder,lamp,rail,panel,text,iron,brass,cr
     c.lineTo(1.14,1.66);c.fill()
    }
   })
- }
- // Один лист орехового шпона для всех полотен. Рисунок волокон изгибается вокруг сучков.
- const veneer=document.createElement('canvas')
- veneer.width=512;veneer.height=1024
- const ctx=veneer.getContext('2d')
- let seed=41
- function random(){
-  seed=seed*16807%2147483647
-  return seed/2147483647
- }
- ctx.fillStyle='#986745';ctx.fillRect(0,0,512,1024)
- const knots=[[93,372,21],[297,727,32],[441,143,15],[212,88,11]]
- for(let i=0;i<2500;i++){
-  const x=random()*530-9
-  ctx.strokeStyle=random()<.48?'#452514':'#e6ad72'
-  ctx.globalAlpha=.035+random()*.13
-  ctx.lineWidth=i<120?5+random()*14:.32+random()*.95
-  ctx.beginPath()
-  for(let y=0;y<=1024;y+=8){
-   let u=x+2*Math.sin(y*.012+x*.04)+Math.sin(y*.033+x*.11)+random()*.65
-   for(const [cx,cy,r] of knots){
-    const dx=(x-cx)/r,dy=(y-cy)/(r*4)
-    u+=r*dx/(.18+dx*dx+dy*dy)
-   }
-   ctx.lineTo(u,y)
-  }
-  ctx.stroke()
- }
- ctx.globalAlpha=1
- const shade=ctx.createLinearGradient(0,0,0,1024)
- shade.addColorStop(0,'#28180fb0');shade.addColorStop(.026,'#ffcf7d33')
- shade.addColorStop(.27,'#00000000');shade.addColorStop(.86,'#0000000a');shade.addColorStop(1,'#170e0880')
- ctx.fillStyle=shade;ctx.fillRect(0,0,512,1024)
- const map=new T.CanvasTexture(veneer)
- map.encoding=T.sRGBEncoding;map.anisotropy=4
- const leaves=new T.InstancedMesh(new T.BoxGeometry(1.04,2.145,.064),new T.MeshPhongMaterial({map,shininess:24,specular:0x16110c}),8)
- room.add(leaves)
- function door(number,x,s){
-  const signX=x-s*.79,lock=x-s*.425
-  const face=(color,X,y,z,r,d)=>rail(color,[X,y,s*z],[X,y,s*(z-d)],r)
-  box(iron,x,1.146,s*1.206,1.25,2.292,.152)
-  box(0x111516,x,1.117,s*1.123,1.125,2.234,.031)
-  leaves.setMatrixAt(number-41,new T.Matrix4().makeTranslation(x,1.108,s*1.083))
-  leaves.setColorAt(number-41,new T.Color(number%2?0xfff8ed:0xe3dddb).convertSRGBToLinear())
-  box(iron,x,.017,s*1.076,1.115,.034,.162)
-  box(0x968677,x,.035,s*1.025,1.076,.008,.055)
-  for(let i=0;i<5;i++)box(i%2?oak:0x946449,signX+(i-2)*.062,1.14,s*1.184,.045,2.28,.14)
-  // Узкая рифлёная вставка со стороны петель, латунный кант.
-  box(0x382518,x+s*.372,1.108,s*1.049,.245,2.14,.009)
-  for(let i=0;i<10;i++)box(i%2?0x815337:0x77492e,x+s*(.264+i*.024),1.108,s*1.041,.018,2.14,.014)
-  box(brass,x+s*.246,1.108,s*1.044,.009,2.14,.018)
-  for(const y of [.26,1.61,1.93]){
-   cylinder(iron,x+s*.53,y,s*1.056,.016,.126,.016)
-   cylinder(brass,x+s*.53,y,s*1.056,.017,.009,.017)
-  }
-  // Глазок, броненакладка цилиндра, розетка и рычаг с возвратом к полотну.
-  face(brass,x,1.56,1.053,.018,.01)
-  face(coal,x,1.56,1.044,.012,.006)
-  face(0x89a5ac,x,1.56,1.039,.006,.003)
-  for(const y of [.928,1.062]){
-   face(coal,lock,y,1.054,.036,.014)
-   face(brass,lock,y,1.041,.029,.007)
-  }
-  face(iron,lock,.928,1.035,.018,.004)
-  face(0xb09b75,lock,.928,1.032,.011,.004)
-  box(coal,lock,.928,s*1.026,.004,.014,.004)
-  face(brass,lock,1.062,1.036,.016,.061)
-  box(brass,lock+s*.067,1.062,s*.976,.16,.025,.026)
-  box(0x483328,lock+s*.072,1.062,s*.962,.113,.014,.006)
-  box(brass,lock+s*.14,1.062,s*.99,.018,.025,.032)
-  box(pine,signX,1.58,s*1.087,.324,.306,.084)
-  panel(signX,1.58,s*1.038,.32,.29,s>0?pi:0,c=>{
-   c.strokeStyle='#c49a62';c.lineWidth=.004;c.strokeRect(.012,.01,.296,.27)
-   text(c,String(number),.16,.153,.166)
-  })
-  box(coal,signX,1.25,s*1.082,.078,.124,.074)
-  face(brass,signX,1.237,1.047,.023,.009)
-  face(iron,signX,1.237,1.039,.017,.005)
-  lamp(0xffe5ad,signX,1.279,s*1.041,.022,.005,.011)
-  box(iron,x,2.343,s*1.178,.97,.07,.16)
-  lamp(0xffe5af,x,2.303,s*1.167,.9,.014,.068)
-  if(number%3!==0){
-   box(0x443e35,x,.008,s*.727,.883,.016,.547)
-   box(number%2?0x967552:0x526352,x,.018,s*.727,.833,.008,.502)
-   for(let j=-1;j<=1;j++)box(0x403e33,x,.023,s*.727+j*.062,.67,.004,.015)
-  }
  }
  for(const args of [[41,-10.26,1],[42,-6.52,1],[43,-10.54,-1],[44,-7.41,-1],[45,-4.52,-1],[46,5.98,-1],[47,6.6,1],[48,3.19,1]])door(...args)
  // Ниша лифта, лестница вверх и спуск к первому этажу.

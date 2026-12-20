@@ -7,11 +7,12 @@ function createLobby(){
  controls.addEventListener('change',()=>{if(inLobby)cameraChanged()})
  let views=[
   [0,1.55,1.56,-.06,1.42,-2.8,69],
-  [-.63,1.59,1.4,-3.2,1.46,-.28,61],
+  [-.44,1.59,.73,-3.2,1.46,-.94,66],
   [1.98,1.52,.78,1.45,1.41,-3.18,66],
   [.08,1.52,-1.28,0,1.46,4.49,76],
-  [.14,1.47,-1.24,3.1,1.31,.13,59],
-  [2.61,1.47,1.23,2.81,1.38,4.7,68]
+  [.14,1.47,-1.24,3.1,1.31,-.43,59],
+  [2.61,1.47,1.23,2.81,1.38,4.7,68],
+  [-3.04,1.49,1.53,-9,1.34,1,76],[3.04,1.49,1.53,7,1.34,1,76]
  ]
  const keys=[...hallNav.querySelectorAll('[data-hall]')]
  function select(i){
@@ -25,17 +26,24 @@ function createLobby(){
  keys.forEach((k,i)=>k.onclick=()=>select(i))
 
  const labels=keys.map(k=>k.textContent),changeFloor=$('.hall-level')
- let upper=null,current=null
- function show(floor){
+ const enterFlat=$('.flat-enter')
+ let upper=null,current=null,flat=null
+ function show(floor,i=0){
   current=floor
   views=floor.views
-  keys.forEach((key,i)=>key.textContent=floor.labels[i])
-  changeFloor.textContent=floor===upper?'↓ 1 этаж':'↑ 2 этаж'
-  floor.window.color.setRGB(1-.85*lamps.value,1-.78*lamps.value,1-.66*lamps.value)
+  keys.forEach((key,j)=>{key.hidden=!floor.labels[j];key.textContent=floor.labels[j]||''})
+  enterFlat.hidden=floor!==upper
+  changeFloor.textContent=floor===flat?'← На этаж':floor===upper?'↓ 1 этаж':'↑ 2 этаж'
+  if(floor===flat){
+   for(const light of floor.daylights)light.intensity=.98-.91*lamps.value
+   floor.outlook()
+  }
+  else floor.window.color.setRGB(1-.85*lamps.value,1-.78*lamps.value,1-.66*lamps.value)
   if(floor.bayGlass)floor.bayGlass.color.copy(floor.window.color).multiplyScalar(1.36)
-  select(0)
+  select(i)
  }
  changeFloor.onclick=async()=>{
+  if(current===flat){show(upper,3);return}
   if(current===upper){show(ground);return}
   changeFloor.disabled=true
   changeFloor.textContent='Загрузка…'
@@ -52,14 +60,29 @@ function createLobby(){
    console.error(e);changeFloor.textContent='Повторить ↑'
   }finally{changeFloor.disabled=false}
  }
+ enterFlat.onclick=async()=>{
+  enterFlat.disabled=changeFloor.disabled=true
+  enterFlat.textContent='Открываем…'
+  try{
+   if(!window.buildFlat)await new Promise((resolve,reject)=>{
+    const script=document.createElement('script')
+    script.src='flat.js';script.onload=resolve;script.onerror=reject
+    document.head.append(script)
+   })
+   if(!inLobby||current!==upper)return
+   flat??=buildRoom(true,true)
+   show(flat)
+  }catch(e){console.error(e);show(upper,3)}
+  finally{enterFlat.disabled=changeFloor.disabled=false;enterFlat.textContent='Войти в № 41 →'}
+ }
  const ground=buildRoom(false)
- function buildRoom(upstairs){
+ function buildRoom(upstairs,inside=false){
   const room=new T.Scene()
   room.background=new T.Color(0xdcd4c4).convertSRGBToLinear()
   const V=T.Vector3,pi=Math.PI,iron=0x313738,brass=0xc99656,cream=0xede4d2
   const oak=0xb77e50,pine=0x285149,coal=0x20282a,rock=0xa89d8c
   const batches=new Map(),cube=new T.BoxGeometry(),tube=new T.CylinderGeometry(1,1,1,16)
-  const lit=new T.BoxGeometry()
+  const lit=new T.BoxGeometry(),globe=inside?new T.CylinderGeometry(1,1,1,24):null
   function add(g,c,p,size,q){
    if(!batches.has(g))batches.set(g,[])
    batches.get(g).push([new T.Matrix4().compose(p,q,size),new T.Color(c).convertSRGBToLinear()])
@@ -102,9 +125,121 @@ function createLobby(){
   box(brass,-.474,1.21,-2.859,.089,.089,.024)
   lamp(0xffdd94,-.474,1.21,-2.844,.041,.041,.012)
   }
+  function apartmentDoors(first,offset){
+   const shift=fn=>(c,x,y,z,...rest)=>fn(c,x,y,z+offset,...rest)
+   const shiftedPanel=(x,y,z,...rest)=>panel(x,y,z+offset,...rest)
+   const shiftedRail=(c,a,b,r)=>rail(c,[a[0],a[1],a[2]+offset],[b[0],b[1],b[2]+offset],r)
+   return makeDoors(shift(box),shift(cylinder),shift(lamp),shiftedPanel,shiftedRail)
+   function makeDoors(box,cylinder,lamp,panel,rail){
+    // Один лист орехового шпона для всех полотен. Рисунок волокон изгибается вокруг сучков.
+    const veneer=document.createElement('canvas')
+    veneer.width=512;veneer.height=1024
+    const ctx=veneer.getContext('2d')
+    let seed=41
+    function random(){
+     seed=seed*16807%2147483647
+     return seed/2147483647
+    }
+    ctx.fillStyle='#986745';ctx.fillRect(0,0,512,1024)
+    const knots=[[93,372,21],[297,727,32],[441,143,15],[212,88,11]]
+    for(let i=0;i<2500;i++){
+     const x=random()*530-9
+     ctx.strokeStyle=random()<.48?'#452514':'#e6ad72'
+     ctx.globalAlpha=.035+random()*.13
+     ctx.lineWidth=i<120?5+random()*14:.32+random()*.95
+     ctx.beginPath()
+     for(let y=0;y<=1024;y+=8){
+      let u=x+2*Math.sin(y*.012+x*.04)+Math.sin(y*.033+x*.11)+random()*.65
+      for(const [cx,cy,r] of knots){
+       const dx=(x-cx)/r,dy=(y-cy)/(r*4)
+       u+=r*dx/(.18+dx*dx+dy*dy)
+      }
+      ctx.lineTo(u,y)
+     }
+     ctx.stroke()
+    }
+    ctx.globalAlpha=1
+    const shade=ctx.createLinearGradient(0,0,0,1024)
+    shade.addColorStop(0,'#28180fb0');shade.addColorStop(.026,'#ffcf7d33')
+    shade.addColorStop(.27,'#00000000');shade.addColorStop(.86,'#0000000a');shade.addColorStop(1,'#170e0880')
+    ctx.fillStyle=shade;ctx.fillRect(0,0,512,1024)
+    const map=new T.CanvasTexture(veneer)
+    map.encoding=T.sRGBEncoding;map.anisotropy=4
+    const leaves=new T.InstancedMesh(new T.BoxGeometry(1.04,2.145,.064),new T.MeshPhongMaterial({map,shininess:24,specular:0x16110c}),8)
+    room.add(leaves)
+    function door(number,x,s){
+     const signX=x-s*.79,lock=x-s*.425
+     const face=(color,X,y,z,r,d)=>rail(color,[X,y,s*z],[X,y,s*(z-d)],r)
+     box(iron,x,1.146,s*1.206,1.25,2.292,.152)
+     box(0x111516,x,1.117,s*1.123,1.125,2.234,.031)
+     leaves.setMatrixAt(number-first,new T.Matrix4().makeTranslation(x,1.108,offset+s*1.083))
+     leaves.setColorAt(number-first,new T.Color(number%2?0xfff8ed:0xe3dddb).convertSRGBToLinear())
+     box(iron,x,.017,s*1.076,1.115,.034,.162)
+     box(0x968677,x,.035,s*1.025,1.076,.008,.055)
+     for(let i=0;i<5;i++)box(i%2?oak:0x946449,signX+(i-2)*.062,1.14,s*1.184,.045,2.28,.14)
+     // Узкая рифлёная вставка со стороны петель, латунный кант.
+     box(0x382518,x+s*.372,1.108,s*1.049,.245,2.14,.009)
+     for(let i=0;i<10;i++)box(i%2?0x815337:0x77492e,x+s*(.264+i*.024),1.108,s*1.041,.018,2.14,.014)
+     box(brass,x+s*.246,1.108,s*1.044,.009,2.14,.018)
+     for(const y of [.26,1.61,1.93]){
+      cylinder(iron,x+s*.53,y,s*1.056,.016,.126,.016)
+      cylinder(brass,x+s*.53,y,s*1.056,.017,.009,.017)
+     }
+     // Глазок, броненакладка цилиндра, розетка и рычаг с возвратом к полотну.
+     face(brass,x,1.56,1.053,.018,.01)
+     face(coal,x,1.56,1.044,.012,.006)
+     face(0x89a5ac,x,1.56,1.039,.006,.003)
+     for(const y of [.928,1.062]){
+      face(coal,lock,y,1.054,.036,.014)
+      face(brass,lock,y,1.041,.029,.007)
+     }
+     face(iron,lock,.928,1.035,.018,.004)
+     face(0xb09b75,lock,.928,1.032,.011,.004)
+     box(coal,lock,.928,s*1.026,.004,.014,.004)
+     face(brass,lock,1.062,1.036,.016,.061)
+     box(brass,lock+s*.067,1.062,s*.976,.16,.025,.026)
+     box(0x483328,lock+s*.072,1.062,s*.962,.113,.014,.006)
+     box(brass,lock+s*.14,1.062,s*.99,.018,.025,.032)
+     box(pine,signX,1.58,s*1.087,.324,.306,.084)
+     panel(signX,1.58,s*1.038,.32,.29,s>0?pi:0,c=>{
+      c.strokeStyle='#c49a62';c.lineWidth=.004;c.strokeRect(.012,.01,.296,.27)
+      text(c,String(number),.16,.153,.166)
+     })
+     box(coal,signX,1.25,s*1.082,.078,.124,.074)
+     face(brass,signX,1.237,1.047,.023,.009)
+     face(iron,signX,1.237,1.039,.017,.005)
+     lamp(0xffe5ad,signX,1.279,s*1.041,.022,.005,.011)
+     box(iron,x,2.343,s*1.178,.97,.07,.16)
+     lamp(0xffe5af,x,2.303,s*1.167,.9,.014,.068)
+     if(number%3!==0){
+      box(0x443e35,x,.008,s*.727,.883,.016,.547)
+      box(number%2?0x967552:0x526352,x,.018,s*.727,.833,.008,.502)
+      for(let j=-1;j<=1;j++)box(0x403e33,x,.023,s*.727+j*.062,.67,.004,.015)
+     }
+    }
+    return door
+   }
+  }
   let floor
-  if(upstairs){
-   floor=buildLanding({room,lift,box,cylinder,lamp,rail,panel,text,iron,brass,cream,oak,pine,coal,rock})
+  if(inside){
+   // Скруглённая мебель собирается в общий пакет из одной сетки.
+   const rounded=new T.BoxGeometry(2,2,2,4,4,4)
+   const p=rounded.attributes.position,n=rounded.attributes.normal
+   const v=new V(),core=new V()
+   for(let i=0;i<p.count;i++){
+    v.fromBufferAttribute(p,i)
+    core.copy(v).clampScalar(-.5,.5)
+    v.sub(core).normalize()
+    n.setXYZ(i,v.x,v.y,v.z)
+    v.multiplyScalar(.5).add(core)
+    p.setXYZ(i,v.x,v.y,v.z)
+   }
+   function soft(c,x,y,z,w,h,d,tilt=0){
+    part(rounded)(c,x,y,z,w/2,h/2,d/2,tilt)
+   }
+   floor=buildFlat({room,soft,shade:part(new T.CylinderGeometry(.39,1,1,32)),glow:part(globe),box,cylinder,lamp,rail,panel,text,iron,brass,cream,oak,pine,coal,rock})
+  }else if(upstairs){
+   floor=buildLanding({door:apartmentDoors(41,0),lift,box,cylinder,lamp,rail,panel,text,iron,brass,cream,oak,pine,coal,rock})
   }else{
   // Каменные плиты и утопленный плинтус.
   box(0x645d55,0,-.062,-.64,6.8,.08,5.5)
@@ -114,8 +249,9 @@ function createLobby(){
   box(cream,0,3.09,1.43,6.9,.18,6.36)
   box(cream,-1.61,3.09,-2.58,3.66,.18,1.66)
   for(const s of [-1,1]){
-   box(cream,s*3.44,1.5,-.58,.14,3,5.75)
-   box(iron,s*3.356,.066,-.58,.045,.132,5.75)
+   box(cream,s*3.44,1.5,-1.32,.14,3,4.27)
+   box(cream,s*3.44,2.76,1.55,.14,.48,1.48)
+   box(iron,s*3.356,.066,-1.32,.045,.132,4.27)
    box(iron,s*3.307,2.94,-.58,.148,.12,5.75)
    lamp(0xffe1a4,s*3.33,2.865,-.58,.044,.023,5.71)
    // Эркеры по сторонам входа повторяют профиль bay() из model.py.
@@ -140,6 +276,26 @@ function createLobby(){
     cylinder(0xffe4b9,x,2.977,z,.075,.013,.075)
    }
   }
+  // Боковые крылья первого этажа, проходы за почтой и скамьёй.
+  const door=apartmentDoors(33,1)
+  for(const side of [-1,1]){
+   const end=side<0?12:7.8,w=end-3.37,x=side*(3.37+w/2)
+   box(cream,x,3.065,1,w,.13,2.62)
+   box(rock,x,-.04,1,w,.074,2.62)
+   for(let i=0;i<Math.ceil(w/.8);i++){
+    const step=w/Math.ceil(w/.8)
+    box(0xc6bcae,side*(3.37+(i+.5)*step),-.017,1,step-.005,.034,2.56)
+   }
+   for(const z of [-.35,2.35]){
+    box(cream,x,1.5,z,w,3,.14)
+    box(iron,x,.06,z+(z<0?.09:-.09),w,.12,.05)
+   }
+   box(pine,side*end,1.5,1,.1,3,2.62)
+   for(let j=-6;j<=6;j++)box(oak,side*(end-.07),1.5,1+j*.16,.06,3,.056)
+   lamp(0xffebc3,x,2.98,1,w-.45,.035,.077)
+   panel(side*3.35,2.73,1.54,1.25,.35,-side*pi/2,c=>text(c,side<0?'33 – 37':'38 – 40',.625,.175,.174,'#264639'))
+  }
+  for(const args of [[33,-10.44,1],[34,-6.6,1],[35,-10.56,-1],[36,-7.45,-1],[37,-4.85,-1],[38,5.84,-1],[39,6.74,1],[40,4.58,1]])door(...args)
   lift(1)
   // Два марша по половине этажа. Возврат проходит над правой частью холла.
   box(cream,1.83,2.94,-5.99,3.43,6,.15)
@@ -168,29 +324,29 @@ function createLobby(){
   })
 
   // Почтовые ящики с прорезями и латунными замками.
-  box(pine,-3.294,1.51,-.26,.17,2.26,3.14)
+  box(pine,-3.294,1.51,-.96,.17,2.26,3.14)
   for(let j=0;j<8;j++)for(let i=0;i<4;i++){
-   const z=-1.5725+j*.375,y=1.91-i*.33
+   const z=-2.2725+j*.375,y=1.91-i*.33
    box((i+j)%2?0x375850:0x3d5d56,-3.184,y,z,.075,.319,.363)
    box(coal,-3.139,y+.076,z,.016,.034,.257)
    box(brass,-3.133,y+.095,z,.021,.012,.278)
    box(brass,-3.137,y-.067,z-.12,.023,.044,.044)
   }
-  panel(-3.12,1.51,-.26,3,2.12,pi/2,c=>{
+  panel(-3.12,1.51,-.96,3,2.12,pi/2,c=>{
    text(c,'Ясень',1.5,.297,.303)
    for(let j=0;j<8;j++)for(let i=0;i<4;i++)
     text(c,String(33+i*8+j),j*.375+.124,.725+i*.33,.079,'#f9edd6','Arial')
   })
-  box(oak,-3.133,.601,-.26,.433,.066,3.17)
-  lamp(0xffda91,-3.03,2.584,-.26,.063,.021,3.12)
+  box(oak,-3.133,.601,-.96,.433,.066,3.17)
+  lamp(0xffda91,-3.03,2.584,-.96,.063,.021,3.12)
   // Мягкая скамья и панно с листьями ясеня.
-  box(0x775038,3.32,1.54,.21,.116,2.92,2.94)
-  for(let j=0;j<34;j++)box(oak,3.227,1.54,-1.21+j*.086,.083,2.92,.065)
-  box(iron,2.974,.24,.21,.56,.36,2.48)
-  box(oak,2.974,.438,.21,.638,.078,2.56)
-  for(let j=-1;j<=1;j++)box(0x557369,2.94,.518,.21+j*.8,.527,.112,.785)
-  box(brass,3.162,1.75,.21,.055,1.63,1.3)
-  panel(3.129,1.75,.21,1.24,1.57,-pi/2,c=>{
+  box(0x775038,3.32,1.54,-.43,.116,2.92,2.36)
+  for(let j=0;j<27;j++)box(oak,3.227,1.54,-1.55+j*.086,.083,2.92,.065)
+  box(iron,2.974,.24,-.43,.56,.36,2.16)
+  box(oak,2.974,.438,-.43,.638,.078,2.22)
+  for(let j=-1;j<=1;j++)box(0x557369,2.94,.518,-.43+j*.716,.527,.112,.7)
+  box(brass,3.162,1.75,-.43,.055,1.63,1.3)
+  panel(3.129,1.75,-.43,1.24,1.57,-pi/2,c=>{
    c.fillStyle='#e7d8bc';c.fillRect(0,0,1.24,1.57)
    c.fillStyle='#d79b59';c.beginPath();c.arc(.45,.51,.335,0,2*pi);c.fill()
    c.translate(.36,1.6);c.rotate(.36);c.fillStyle='#244b43';c.fillRect(-.009,-1.24,.018,1.27)
@@ -307,7 +463,7 @@ function createLobby(){
     }
    }
   }
-  plant(-2.65,-2.32,1.12,.4)
+  plant(-2.65,-2.39,.74,.4)
   plant(3.73,4.19,.91,2.7)
   plant(-3.7,4.14,1,4.2)
   const foliage=new T.BufferGeometry()
@@ -326,11 +482,11 @@ function createLobby(){
     lamp(0xffedc5,s*(z>3?.68:1.37),2.969,z,.104,.005,.104)
    }
   }
-  floor={views,labels,bayGlass,window:frosted.material,lights:[[-1.5,-1.66],[1.97,.17],[0,3.08],[1,-4.52],[-2.8,4],[2.8,4]]}
+  floor={views,labels,bayGlass,window:frosted.material,lights:[[-10,1],[-6,1],[5.6,1],[-1.5,-1.66],[1.97,.17],[0,3.08],[1,-4.52],[-2.8,4],[2.8,4]]}
   }
   const finish=new T.MeshLambertMaterial()
   // Мягкое затемнение у пола и по углам без карты теней.
-  finish.customProgramCacheKey=()=>upstairs?'landing':'lobby'
+  finish.customProgramCacheKey=()=>inside?'flat':upstairs?'landing':'lobby'
   finish.onBeforeCompile=s=>{
    s.vertexShader='varying vec3 hallPos;\n'+s.vertexShader.replace('#include <begin_vertex>',`
     #include <begin_vertex>
@@ -339,9 +495,17 @@ function createLobby(){
    s.fragmentShader='varying vec3 hallPos;\n'+s.fragmentShader.replace('#include <color_fragment>',`
     #include <color_fragment>
     vec3 p=hallPos;
-    float wall=${upstairs?'1.28-abs(p.z)':'min(3.37-abs(p.x),p.z+3.05)'};
+    float wall=${inside?'min(p.z,6.8-p.z)':upstairs?'1.28-abs(p.z)':'min(3.37-abs(p.x),p.z+3.05)'};
     float edge=mix(abs(p.y),wall,1.-smoothstep(.01,.03,p.y));
     diffuseColor.rgb*=.67+.33*smoothstep(0.,.44,abs(edge));
+    ${inside?`
+    if(p.y<.05){
+     vec2 delta=abs(p.xz-vec2(3.74,4.31));
+     diffuseColor.rgb*=.57+.43*smoothstep(.13,.48,length(delta));
+     diffuseColor.rgb*=.68+.32*smoothstep(.05,.32,abs(p.x-4.18)+max(0.,abs(p.z-4.28)-1.25));
+     diffuseColor.rgb*=.67+.33*smoothstep(.09,.55,distance(p.xz,vec2(5.89,5.18)));
+    }
+    `:''}
     vec3 cell=floor(p*160.);
     float grain=fract(sin(dot(cell,vec3(12.13,76.47,45.78)))*438.12);
     diffuseColor.rgb+=diffuseColor.rgb*.07*(grain-.5)*(1.-smoothstep(.002,.009,length(fwidth(p))));
@@ -349,13 +513,15 @@ function createLobby(){
    `)
   }
   for(const [g,items] of batches){
-   const mesh=new T.InstancedMesh(g,g===lit?new T.MeshBasicMaterial():finish,items.length)
+   const mesh=new T.InstancedMesh(g,g===lit||g===globe?new T.MeshBasicMaterial():finish,items.length)
    items.forEach(([m,c],i)=>{mesh.setMatrixAt(i,m);mesh.setColorAt(i,c)})
    room.add(mesh)
   }
-  room.add(new T.HemisphereLight(0xfff8e8,0xffddc1,.56))
+  room.add(new T.HemisphereLight(0xfff8e8,0xffddc1,inside ? .43 : .56))
+  floor.daylights=[]
   for(const [x,z] of floor.lights){
-   const light=new T.PointLight(z>3?0xe0f3ff:0xffe5c5,1.42,5.4,1.55)
+   const light=new T.PointLight(z>3?0xe0f3ff:0xffe5c5,inside ? .75 : 1.42,5.4,1.55)
+   if(inside&&z>6)floor.daylights.push(light)
    light.position.set(x,2.67,z);room.add(light)
   }
   return {...floor,room}
