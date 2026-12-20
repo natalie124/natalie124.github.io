@@ -223,7 +223,7 @@ function createLobby(){
   let floor
   if(inside){
    const decor=flatDecor(room)
-   floor=buildFlat({room,...decor,shade:part(new T.CylinderGeometry(.39,1,1,32)),glow:part(globe),box,cylinder,lamp,rail,panel,text,iron,brass,cream,oak,pine,coal,rock})
+   floor=buildFlat({room,part,...decor,shade:part(new T.CylinderGeometry(.39,1,1,32)),glow:part(globe),box,cylinder,lamp,rail,panel,text,iron,brass,cream,oak,pine,coal,rock})
    const setup=flatFinish(room,batches,cube,decor.occluders)
    floor.refresh=setup.refresh
    floor.surface=setup.material('hard')

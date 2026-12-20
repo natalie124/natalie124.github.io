@@ -1,5 +1,5 @@
 // Ясень, 41. Эскиз по мотивам двушки 48 м², координаты в метрах от входной стены.
-function buildFlat({room,curtain,leaf,cover,shade,glow,box,cylinder,lamp,rail,panel,text,iron,brass,cream,oak,pine,coal,rock,soft}){
+function buildFlat({room,part,curtain,leaf,cover,shade,glow,box,cylinder,lamp,rail,panel,text,iron,brass,cream,oak,pine,coal,rock,soft}){
  const pi=Math.PI,milk=0xfff6e4,sage=0x779184,linen=0xdbcbb5,clay=0xbb6543,walnut=0x875739
  const views=[
   [4.43,1.48,.88,3.84,1.28,4,78],
@@ -137,17 +137,23 @@ function buildFlat({room,curtain,leaf,cover,shade,glow,box,cylinder,lamp,rail,pa
   rail(iron,[x-w*.48,2.79,6.47],[x+w*.48,2.79,6.47],.022)
   for(const d of [-1,1])curtain(x+d*.99,6.49,d)
  }
- // Выступ спальни с косым боковым окном.
- for(const [a,b,c,d] of [[0,6.8,0,7.62],[0,7.62,1.78,7.62],[1.78,7.62,2.6,6.8]]){
+ // Эркер. У основания, подоконника и потолка общий скошенный угол.
+ const bay=[[0,6.8],[0,7.62],[1.78,7.62],[2.6,6.8]]
+ const outline=new T.Shape(bay.map(([x,z])=>new T.Vector2(x,-z)))
+ const slab=part(new T.ExtrudeGeometry(outline,{depth:1,bevelEnabled:false}).rotateX(-pi/2))
+ slab(cream,0,0,0,1,.52,1)
+ slab(oak,0,.52,0,1,.08,1)
+ slab(cream,0,2.615,0,1,.385,1)
+ box(oak,1.275,.56,6.648,2.55,.08,.304)
+ box(cream,1.275,.26,6.735,2.55,.52,.13)
+ for(let i=1;i<bay.length;i++){
+  const [a,b]=bay[i-1],[c,d]=bay[i]
   const w=Math.hypot(c-a,d-b),rot=-Math.atan2(d-b,c-a)
-  for(const [y,h,col] of [[.275,.55,cream],[.56,.065,iron],[2.11,.055,iron],[2.58,.072,iron],[2.81,.38,cream]])
-   box(col,(a+c)/2,y,(b+d)/2,w+.045,h,.12,0,rot)
-  box(iron,a,1.56,b,.072,2.06,.072)
+  for(const y of [.63,2.11,2.586])
+   box(iron,(a+c)/2,y,(b+d)/2,w,.062,.092,0,rot)
+  if(w>1)box(iron,(a+c)/2,1.608,(b+d)/2,.057,2.016,.081,0,rot)
  }
- box(iron,.89,1.56,7.62,.068,2.06,.065)
- box(iron,2.57,1.56,6.8,.085,2.06,.085)
- box(cream,1.29,3.047,7.23,2.62,.096,.87)
- box(oak,1.27,.556,7.04,2.51,.083,1.07)
+ for(const [x,z] of bay)box(iron,x,1.608,z,.101,2.016,.101)
  for(const d of [-1,1])curtain(1.28+d*.99,6.43,d)
  rail(iron,[.03,2.84,6.44],[2.56,2.84,6.44],.023)
  box(rock,5.15,-.045,7.53,5.12,.12,1.43)
@@ -155,6 +161,7 @@ function buildFlat({room,curtain,leaf,cover,shade,glow,box,cylinder,lamp,rail,pa
  for(const y of [.11,1.1])box(iron,5.14,y,8.2,5.13,.049,.056)
  for(const x of [2.63,7.66]){
   box(iron,x,1.1,7.5,.055,.05,1.44)
+  box(iron,x,.55,8.2,.059,1.1,.059)
   for(let i=0;i<11;i++)box(iron,x,.55,6.91+i*.117,.022,1.1,.024)
  }
  function pot(x,y,z,r){
