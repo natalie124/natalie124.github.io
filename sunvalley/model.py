@@ -70,7 +70,7 @@ def bay(a,b,z,left,right):
   pane(x,y-.13,X,Y-.13,z+.73,2.08,max(1,round((X-x)/.86)))
   edge('Metal',x,y-.13,X,Y-.13,z+.66,.18,.075)
   edge('Frame',x,y-.13,X,Y-.13,z+2.81,.16,.10)
- box('Brick',(a+b)/2,-.35,z,b-a-left-right,.67,3.12)
+ box('Brick',(l+r)/2,-.35,z,r-l,.67,3.12)
 def balcony(a,b,z,split=False):
  w=b-a;x=(a+b)/2
  box('Metal',x,-.49,z-.11,w,1.08,.18)
