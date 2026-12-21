@@ -202,6 +202,29 @@ function buildFlat(tools,plan){
   rail(iron,[a,2.85,6.46],[b,2.85,6.46],.021)
   for(const d of [-1,1])curtain(x+d*(w/2-.25),6.48,d)
  }
+ // Один скос со стороны балкона, глухая стенка на стыке соседних эркеров.
+ function bayWindow(left,right,reverse=false){
+  const bay=reverse?[[left,6.8],[left+.82,7.62],[right,7.62],[right,6.8]]:
+   [[left,6.8],[left,7.62],[right-.82,7.62],[right,6.8]]
+  const mid=(left+right)/2,wBay=right-left
+  const outline=new T.Shape(bay.map(([x,z])=>new T.Vector2(x,-z)))
+  const slab=part(new T.ExtrudeGeometry(outline,{depth:1,bevelEnabled:false}).rotateX(-pi/2))
+  slab(cream,0,0,0,1,.52,1)
+  slab(oak,0,.52,0,1,.08,1)
+  slab(cream,0,2.615,0,1,.385,1)
+  box(oak,mid,.56,6.735,wBay-.05,.08,.13)
+  box(cream,mid,.26,6.735,wBay-.05,.52,.13)
+  for(let i=1;i<bay.length;i++){
+   const [a,b]=bay[i-1],[c,d]=bay[i]
+   const w=Math.hypot(c-a,d-b),rot=-Math.atan2(d-b,c-a)
+   for(const y of [.63,2.11,2.586])
+    box(iron,(a+c)/2,y,(b+d)/2,w,.062,.092,0,rot)
+   if(w>1)box(iron,(a+c)/2,1.608,(b+d)/2,.057,2.016,.081,0,rot)
+  }
+  for(const [x,z] of bay)box(iron,x,1.608,z,.101,2.016,.101)
+  for(const d of [-1,1])curtain(mid+d*(wBay/2-.31),6.43,d)
+  rail(iron,[left+.03,2.84,6.44],[right-.04,2.84,6.44],.023)
+ }
  // Балконный блок с узкой дверью справа от подоконника.
  function balcony(a,b,left,right,sill){
   const w=b-a,x=(a+b)/2,jamb=b-1.24,door=jamb+.94
@@ -302,7 +325,7 @@ function buildFlat(tools,plan){
   }
   pot(x+w*.31,y+.021,z,.081)
  }
- const interior=plan.furnish({...tools,balcony,windowWall,wardrobe,doubleBed,kitchen,chair,shelf,pi,milk,sage,linen,clay,walnut,partition,art,rug,pot,pendant,cup,lookingGlass})
+ const interior=plan.furnish({...tools,bayWindow,balcony,windowWall,wardrobe,doubleBed,kitchen,chair,shelf,pi,milk,sage,linen,clay,walnut,partition,art,rug,pot,pendant,cup,lookingGlass})
  tea.count=cups
  return {...interior,outlook,targets,reflect(pos){mirror(pos);interior.reflect?.(pos)}}
 }

@@ -1,5 +1,5 @@
 // Ясень, 41. Эскиз по мотивам двушки 48 м², координаты в метрах от входной стены.
-function furnish41({room,part,catBed,curtain,leaf,cover,shade,glow,box,cylinder,lamp,rail,panel,text,iron,brass,cream,oak,pine,coal,rock,soft,pillow,pi,milk,sage,linen,clay,walnut,partition,art,rug,pot,pendant,cup,lookingGlass}){
+function furnish41({room,part,catBed,curtain,leaf,cover,shade,glow,box,cylinder,lamp,rail,panel,text,iron,brass,cream,oak,pine,coal,rock,soft,pillow,pi,milk,sage,linen,clay,walnut,partition,bayWindow,art,rug,pot,pendant,cup,lookingGlass}){
  const views=[
   [4.43,1.48,.88,3.84,1.28,4,78],
   [4.17,1.43,2.21,3.77,1.19,5.23,75],
@@ -49,24 +49,7 @@ function furnish41({room,part,catBed,curtain,leaf,cover,shade,glow,box,cylinder,
   for(const d of [-1,1])curtain(x+d*.99,6.49,d)
  }
  // Эркер. У основания, подоконника и потолка общий скошенный угол.
- const bay=[[0,6.8],[0,7.62],[1.78,7.62],[2.6,6.8]]
- const outline=new T.Shape(bay.map(([x,z])=>new T.Vector2(x,-z)))
- const slab=part(new T.ExtrudeGeometry(outline,{depth:1,bevelEnabled:false}).rotateX(-pi/2))
- slab(cream,0,0,0,1,.52,1)
- slab(oak,0,.52,0,1,.08,1)
- slab(cream,0,2.615,0,1,.385,1)
- box(oak,1.275,.56,6.735,2.55,.08,.13)
- box(cream,1.275,.26,6.735,2.55,.52,.13)
- for(let i=1;i<bay.length;i++){
-  const [a,b]=bay[i-1],[c,d]=bay[i]
-  const w=Math.hypot(c-a,d-b),rot=-Math.atan2(d-b,c-a)
-  for(const y of [.63,2.11,2.586])
-   box(iron,(a+c)/2,y,(b+d)/2,w,.062,.092,0,rot)
-  if(w>1)box(iron,(a+c)/2,1.608,(b+d)/2,.057,2.016,.081,0,rot)
- }
- for(const [x,z] of bay)box(iron,x,1.608,z,.101,2.016,.101)
- for(const d of [-1,1])curtain(1.28+d*.99,6.43,d)
- rail(iron,[.03,2.84,6.44],[2.56,2.84,6.44],.023)
+ bayWindow(0,2.6)
  box(rock,5.15,-.045,7.53,5.12,.12,1.43)
  for(let i=0;i<43;i++)box(iron,2.62+i*.12,.55,8.2,.022,1.1,.024)
  for(const y of [.11,1.1])box(iron,5.14,y,8.2,5.13,.049,.056)

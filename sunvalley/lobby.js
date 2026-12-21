@@ -35,13 +35,22 @@ function createLobby(){
  const apartments=[
   {number:41,view:5,width:7.7,entry:4.43,x:-4.7},
   {number:42,view:6,width:5.55,entry:2.63,x:-10.1,accent:0xb57254},
-  {number:43,view:7,width:7.88,entry:3.71,x:-4.42,street:true,accent:0x496579}
+  {number:43,view:7,width:7.88,entry:3.71,x:-4.42,street:true,accent:0x496579},
+  {number:44,view:8,width:5.53,entry:2.69,x:-10.26,street:true,accent:0x66704a},
+  {number:45,view:9,width:5.72,entry:2.64,x:-13.315,street:true,accent:0x986578}
  ]
  let chosen=apartments[0]
  let upper=null,current=null,flat=null
  function show(floor,i=0){
   current=floor
   views=floor.views
+  while(keys.length<floor.labels.length){
+   const index=keys.length,key=document.createElement('button')
+   key.dataset.hall=index
+   key.onclick=()=>select(index)
+   keys[0].parentElement.append(key)
+   keys.push(key)
+  }
   keys.forEach((key,j)=>{key.hidden=!floor.labels[j];key.textContent=floor.labels[j]||''})
   enterFlat.hidden=floor!==upper
   changeFloor.textContent=floor===flat?'← На этаж':floor===upper?'↓ 1 этаж':'↑ 2 этаж'
