@@ -22,8 +22,8 @@ function furnish42({panel,box,cylinder,rail,soft,lamp,cream,sage,oak,brass,iron,
  rail(brass,[1.316,0,6.321],[1.316,1.657,6.321],.014)
  cylinder(linen,1.316,1.583,6.321,.188,.308,.188)
  lamp(0xffde9c,1.316,1.426,6.321,.19,.01,.19)
- for(let i=0;i<3;i++)box([sage,milk,oak][i],1.104,.766+i*.04,6.666,.24,.038,.17,0,.15*i)
- pot(.629,.75,6.675,.093)
+ for(let i=0;i<3;i++)box([sage,milk,oak][i],1.104,.766+i*.04,6.621,.24,.038,.17,0,.15*i)
+ pot(.783,.746,6.626,.078)
  // Завтрак у окна.
  kitchen(2.26,5,cream)
  box(oak,5.085,1.114,5.595,.871,2.228,.764)

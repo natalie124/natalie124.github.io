@@ -46,7 +46,7 @@ function furnish44({box,soft,rail,cylinder,lamp,panel,pi,oak,brass,iron,cream,li
   })
  }
  // Тумба у глухой стены, мимо неё свободный проход на балкон.
- const player=5.806
+ const player=5.735
  for(const a of [-1,1])for(const d of [-1,1])box(iron,.236+a*.163,.054,player+d*.512,.031,.108,.031)
  box(walnut,.236,.128,player,.42,.057,1.18)
  box(oak,.236,.601,player,.438,.058,1.2)
@@ -80,7 +80,7 @@ function furnish44({box,soft,rail,cylinder,lamp,panel,pi,oak,brass,iron,cream,li
    cylinder(0x141514,.361,y,v,r*.47,.016,r*.47,pi/2)
   }
  }
- pot(.549,.71,6.702,.098)
+ pot(.761,.706,6.626,.08)
  return {
   labels:['Прихожая','Спальня','Винил','Кухня','Эркер','Санузел','Балкон','Вход'],
   views:[[2.443,1.466,.566,3.079,1.258,3.404,80],[2.304,1.425,6.115,.98,1.11,2.955,69],

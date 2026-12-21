@@ -1,5 +1,5 @@
 // № 45. Мастерская у окна, сливовые фасады, кухня с мягкой скамьёй.
-function furnish45({box,cylinder,rail,lamp,panel,soft,iron,oak,walnut,sage,linen,milk,cream,brass,
+function furnish45({vessel,box,cylinder,rail,lamp,panel,soft,iron,oak,walnut,sage,linen,milk,cream,brass,
  partition,wardrobe,doubleBed,rug,pot,pendant,cup,kitchen,balcony,bayWindow}){
  partition(0,2.75,2.178,2.6)
  partition(2.75,5.72,3.43,1.78)
@@ -57,7 +57,8 @@ function furnish45({box,cylinder,rail,lamp,panel,soft,iron,oak,walnut,sage,linen
  box(walnut,1.112,.906,6.747,.549,.031,.109)
  box(linen,1.112,1.177,6.736,.434,.513,.038)
  landscape(1.112,1.177,6.713,.434,.513,Math.PI,false)
- cylinder(milk,.659,.852,6.591,.068,.161,.068)
+ vessel(milk,.659,.772,6.591,.068,.161,.068)
+ cylinder(0x584333,.659,.892,6.591,.058,.005,.058)
  for(let i=0;i<6;i++){
   const dx=(i-2.5)*.026,y=1.082+.051*Math.sin(8*i)
   rail(walnut,[.659,.849,6.591],[.659+dx,y,6.591+.02*Math.cos(i)],.006)
@@ -86,7 +87,7 @@ function furnish45({box,cylinder,rail,lamp,panel,soft,iron,oak,walnut,sage,linen
  }
  pendant(3.703,4.093,1.843,.239)
  pot(3.761,.778,4.093,.08)
- pot(3.58,.661,6.699,.111)
+ pot(3.58,.66,6.626,.081)
  return {
   labels:['Прихожая','Спальня','Мастерская','Кухня','У стола','Санузел','Балкон','Вход'],
   views:[[2.604,1.466,.629,3.04,1.278,3.325,81],[2.069,1.433,5.984,.976,1.094,3.197,73],

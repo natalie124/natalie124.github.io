@@ -11,10 +11,61 @@ function buildFlat(tools,plan){
  outside.rotation.y=plan.street?0:pi
  room.background=target.texture
  const targets=[target]
+ // Один снимок комнаты на оконный блок при смене освещения.
+ // При повороте камеры меняется только направление отражённого луча.
+ const glazing=new T.Group(),reflections=[]
+ room.add(glazing)
+ function glassBlock(center){
+  const size=innerWidth<720?128:256
+  const reflection=new T.WebGLRenderTarget(size,size)
+  targets.push(reflection)
+  const camera=new T.PerspectiveCamera(130,1,.05,16)
+  camera.position.set(center,1.48,6.73)
+  reflections.push({camera,reflection})
+  const material=new T.ShaderMaterial({
+   transparent:true,depthWrite:false,side:T.DoubleSide,
+   uniforms:{inside:{value:reflection.texture},outside:{value:target.texture},origin:{value:camera.position}},
+   vertexShader:`
+    varying vec3 point,face;
+    void main(){
+     point=(modelMatrix*vec4(position,1.)).xyz;
+     face=mat3(modelMatrix)*normal;
+     gl_Position=projectionMatrix*viewMatrix*vec4(point,1.);
+    }`,
+   fragmentShader:`
+    uniform sampler2D inside;
+    uniform samplerCube outside;
+    uniform vec3 origin;
+    varying vec3 point,face;
+    void main(){
+     vec3 ray=normalize(point-cameraPosition);
+     float cosine=dot(ray,face);
+     vec3 bounce=reflect(ray,face);
+     vec2 uv=.5+((point.xy-origin.xy)/2.8+bounce.xy/max(.48,-bounce.z))*.233;
+     vec3 reflected=cosine>0.?texture2D(inside,clamp(uv,.01,.99)).rgb:textureCube(outside,bounce).rgb;
+     float edge=pow(1.-abs(cosine),3.);
+     gl_FragColor=vec4(mix(reflected,vec3(.45,.65,.72),.16),(cosine>0. ? .095 : .17)+.29*edge);
+     #include <encodings_fragment>
+    }`
+  })
+  return (x,z,w,base,top,angle=0)=>{
+   const pane=new T.Mesh(new T.PlaneGeometry(w,top-base),material)
+   pane.position.set(x,(top+base)/2,z);pane.rotation.y=angle
+   glazing.add(pane)
+  }
+ }
  let lastHour
  function outlook(){
   if(lastHour===hour.value)return
   outside.update(ren,scene)
+  const previous=ren.getRenderTarget()
+  glazing.visible=false
+  try{
+   for(const {camera,reflection} of reflections){
+    ren.setRenderTarget(reflection)
+    ren.render(room,camera)
+   }
+  }finally{glazing.visible=true;ren.setRenderTarget(previous)}
   lastHour=hour.value
  }
  // Отражение через прямоугольник экрана. Ближняя плоскость срезает стену.
@@ -120,10 +171,12 @@ function buildFlat(tools,plan){
  function pot(x,y,z,r){
   vessel(clay,x,y,z,r,r*1.1,r)
   cylinder(0x403730,x,y+r*.987,z,r*.896,.012,r*.896)
+  // На узком подоконнике листья со стороны стекла растут вверх.
+  const onSill=z>6.6&&z<6.65
   for(let i=0;i<13;i++){
    const a=i*2.4,h=r*(1.6+.72*Math.sin(i*7)),u=Math.cos(a)*r,v=Math.sin(a)*r
    rail(pine,[x,y+r,z],[x+u*.75,y+r+h,z+v*.75],r*.025)
-   leaf(x+u*.75,y+r+h,z+v*.75,r,a,i)
+   leaf(x+u*.75,y+r+h,z+v*.75,r,a,i,onSill&&v>0)
   }
  }
  function art(x,y,z,angle,w,h){
@@ -173,40 +226,47 @@ function buildFlat(tools,plan){
  box(brass,1.46,.044,2.211,.08,.016,.059)
  box(rock,.29,.881,1.57,.535,.044,.799)
  for(const d of [-1,1]){
-  box(milk,.302+d*.201,.96,1.57,.044,.137,.697)
-  box(milk,.302,.96,1.57+d*.329,.389,.137,.039)
+  if(d>0)box(milk,.503,.96,1.57,.044,.137,.697)
+  box(milk,.326,.96,1.57+d*.329,.31,.137,.039)
  }
+ box(milk,.121,.96,1.57,.1,.137,.697)
  box(linen,.302,.924,1.57,.36,.043,.62)
  cylinder(iron,.302,.948,1.57,.027,.009,.027)
  box(brass,.032,1.64,1.57,.059,1.16,.842)
  lamp(0xffe8ba,.069,2.23,1.57,.054,.024,.796)
- rail(iron,[.112,.96,1.57],[.112,1.17,1.57],.019)
- rail(iron,[.112,1.17,1.57],[.26,1.17,1.57],.019)
+ cylinder(iron,.119,1.036,1.57,.04,.016,.04)
+ cylinder(iron,.119,1.133,1.57,.023,.191,.023)
+ rail(iron,[.119,1.209,1.57],[.292,1.209,1.57],.019)
+ cylinder(iron,.288,1.189,1.57,.019,.052,.019)
+ cylinder(rock,.288,1.161,1.57,.016,.006,.016)
+ rail(brass,[.119,1.243,1.57],[.119,1.243,1.661],.011)
+ cylinder(iron,.119,1.233,1.57,.014,.026,.014)
  box(iron,1.185,1.12,2.468,.627,.025,.021)
  box(sage,1.19,.862,2.439,.473,.561,.047)
  for(const y of [.622,.64,.68])box(linen,1.19,y,2.412,.472,.01,.009)
- cylinder(pine,.237,1.104,1.865,.038,.163,.038)
- cylinder(brass,.237,1.2,1.865,.018,.036,.018)
- box(brass,.237,1.227,1.84,.022,.018,.068)
+ cylinder(pine,.121,1.11,1.804,.036,.163,.036)
+ cylinder(brass,.121,1.204,1.804,.018,.036,.018)
+ box(brass,.121,1.227,1.781,.022,.018,.068)
  box(milk,.117,.44,2.288,.216,.85,.401)
  soft(milk,.401,.269,2.279,.59,.381,.401)
  soft(milk,.426,.473,2.279,.564,.05,.41)
  // Окна и мебель соседних квартир.
  function windowWall(a,b,sill){
   const x=(a+b)/2,w=b-a
+  glassBlock(x)(x,6.79,w,sill,2.6)
   box(cream,x,sill/2,6.84,w,sill,.15)
   box(cream,x,2.805,6.84,w,.39,.15)
-  box(oak,x,sill,6.72,w,.052,.31)
+  box(oak,x,sill,6.694,w,.052,.35)
   for(const y of [sill,2.13,2.602])box(iron,x,y,6.79,w,.066,.087)
   for(const u of [a+.035,x,b-.035])box(iron,u,(2.6+sill)/2,6.79,.066,2.6-sill,.089)
-  rail(iron,[a,2.85,6.46],[b,2.85,6.46],.021)
-  for(const d of [-1,1])curtain(x+d*(w/2-.25),6.48,d)
+  rail(iron,[a,2.85,6.428],[b,2.85,6.428],.021)
+  for(const d of [-1,1])curtain(x+d*(w/2-.25),6.428,d)
  }
  // Один скос со стороны балкона, глухая стенка на стыке соседних эркеров.
  function bayWindow(left,right,reverse=false){
   const bay=reverse?[[left,6.8],[left+.82,7.62],[right,7.62],[right,6.8]]:
    [[left,6.8],[left,7.62],[right-.82,7.62],[right,6.8]]
-  const mid=(left+right)/2,wBay=right-left
+  const mid=(left+right)/2,wBay=right-left,pane=glassBlock(mid)
   const outline=new T.Shape(bay.map(([x,z])=>new T.Vector2(x,-z)))
   const slab=part(new T.ExtrudeGeometry(outline,{depth:1,bevelEnabled:false}).rotateX(-pi/2))
   slab(cream,0,0,0,1,.52,1)
@@ -217,12 +277,13 @@ function buildFlat(tools,plan){
   for(let i=1;i<bay.length;i++){
    const [a,b]=bay[i-1],[c,d]=bay[i]
    const w=Math.hypot(c-a,d-b),rot=-Math.atan2(d-b,c-a)
+   pane((a+c)/2,(b+d)/2,w,.63,2.586,rot)
    for(const y of [.63,2.11,2.586])
     box(iron,(a+c)/2,y,(b+d)/2,w,.062,.092,0,rot)
    if(w>1)box(iron,(a+c)/2,1.608,(b+d)/2,.057,2.016,.081,0,rot)
   }
   for(const [x,z] of bay)box(iron,x,1.608,z,.101,2.016,.101)
-  for(const d of [-1,1])curtain(mid+d*(wBay/2-.31),6.43,d)
+  for(const d of [-1,1])curtain(mid+d*(wBay/2-.215),6.43,d,.79)
   rail(iron,[left+.03,2.84,6.44],[right-.04,2.84,6.44],.023)
  }
  // Балконный блок с узкой дверью справа от подоконника.
@@ -230,10 +291,13 @@ function buildFlat(tools,plan){
   const w=b-a,x=(a+b)/2,jamb=b-1.24,door=jamb+.94
   const ledge=(l,r,h)=>{
    box(cream,(l+r)/2,h/2,6.84,r-l,h,.15)
-   box(oak,(l+r)/2,h,6.72,r-l,.052,.31)
+   box(oak,(l+r)/2,h,6.694,r-l,.052,.35)
    box(iron,(l+r)/2,h+.035,6.79,r-l,.068,.087)
   }
   ledge(a,jamb,sill)
+  const pane=glassBlock(x)
+  pane((a+jamb)/2,6.79,jamb-a,sill+.035,2.6)
+  pane((jamb+door)/2,6.778,door-jamb,.108,2.6)
   box(cream,(door+b)/2,1.3,6.84,b-door,2.6,.15)
   box(cream,x,2.805,6.84,w,.39,.15)
   for(const y of [2.2,2.602])box(iron,(a+door)/2,y,6.79,door-a,.066,.087)
@@ -241,10 +305,11 @@ function buildFlat(tools,plan){
   box(iron,(door+jamb)/2,.043,6.79,door-jamb,.086,.096)
   for(const u of [jamb+.055,door-.055])box(iron,u,1.12,6.759,.044,2.12,.061)
   for(const y of [.109,2.14])box(iron,(jamb+door)/2,y,6.759,.84,.05,.061)
-  box(brass,jamb+.062,1.1,6.703,.035,.085,.059)
-  box(brass,jamb+.12,1.115,6.668,.151,.023,.024)
-  rail(iron,[a,2.85,6.46],[b,2.85,6.46],.021)
-  for(const d of [-1,1])curtain(x+d*(w/2-.25),6.48,d)
+  box(iron,jamb+.055,1.1,6.722,.042,.134,.018)
+  rail(brass,[jamb+.055,1.12,6.722],[jamb+.055,1.12,6.658],.015)
+  rail(brass,[jamb+.055,1.132,6.658],[jamb+.055,1.004,6.658],.012)
+  rail(iron,[a,2.85,6.428],[b,2.85,6.428],.021)
+  for(const d of [-1,1])curtain(x+d*(w/2-.25),6.428,d)
   const span=right-left,mid=(left+right)/2
   for(const y of [-.07,3.05])box(rock,mid,y,7.38,span,.14,1.08)
   const fence=(x,z,dx,dz)=>{
@@ -325,7 +390,7 @@ function buildFlat(tools,plan){
   }
   pot(x+w*.31,y+.021,z,.081)
  }
- const interior=plan.furnish({...tools,bayWindow,balcony,windowWall,wardrobe,doubleBed,kitchen,chair,shelf,pi,milk,sage,linen,clay,walnut,partition,art,rug,pot,pendant,cup,lookingGlass})
+ const interior=plan.furnish({...tools,vessel,glassBlock,bayWindow,balcony,windowWall,wardrobe,doubleBed,kitchen,chair,shelf,pi,milk,sage,linen,clay,walnut,partition,art,rug,pot,pendant,cup,lookingGlass})
  tea.count=cups
  return {...interior,outlook,targets,reflect(pos){mirror(pos);interior.reflect?.(pos)}}
 }
@@ -527,11 +592,11 @@ function flatDecor(room){
   })
   occluders.push([new T.Matrix4().makeScale(.64,.12,.48).setPosition(x,.06,z)])
  }
- function curtain(x,z,side){
+ function curtain(x,z,side,fullness=1){
   grid(cloth,0xede1c9,88,24,(u,v)=>{
    const a=u*10*pi+.37*Math.sin(v*4+u*3)
    const fold=Math.sin(a)
-   return [x+side*(u-.5)*(.36+.13*v),2.775-v*(2.72+.018*fold),z+.056*fold+.012*Math.cos(a*2)+.025*v*v,.73-.27*fold]
+   return [x+side*(u-.5)*(.36+.13*v)*fullness,2.775-v*(2.72+.018*fold),z+.056*fold+.012*Math.cos(a*2)+.025*v*v,.73-.27*fold]
   })
  }
  function cover(bedX,head,color,start,width,height,drop,overhang=0){
@@ -546,11 +611,11 @@ function flatDecor(room){
     head+absolute+.014*Math.sin(t*6+absolute*5),.93+.066*fold-.22*edge]
   })
  }
- function leaf(x,y,z,r,a,i){
+ function leaf(x,y,z,r,a,i,upright){
   const len=r*(1.25+.58*Math.sin(i*7)),lift=Math.sin(i*8)*.72
   grid(leaves,[0x315636,0x56814d,0x749445,0x426b39][i%4],6,10,(u,v)=>{
-   const t=u*2-1,w=Math.sin(pi*v)**.72*r*.29,span=v*len
-   return [x+span*Math.cos(a)-t*w*Math.sin(a),y+r*(.54*Math.sin(v*pi)+lift*v)+Math.abs(t)*w*.42,z+span*Math.sin(a)+t*w*Math.cos(a),t===0?1.42:.72+.35*v]
+   const t=u*2-1,w=Math.sin(pi*v)**.72*r*.29,span=v*len*(upright ? .48:1)
+   return [x+span*Math.cos(a)-t*w*Math.sin(a),y+r*(.54*Math.sin(v*pi)+(lift+(upright ? .48:0))*v)+Math.abs(t)*w*.42,z+span*Math.sin(a)+t*w*Math.cos(a),t===0?1.42:.72+.35*v]
   })
  }
  function finish(material){

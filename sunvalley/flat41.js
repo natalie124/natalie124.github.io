@@ -1,5 +1,5 @@
 // Ясень, 41. Эскиз по мотивам двушки 48 м², координаты в метрах от входной стены.
-function furnish41({room,part,catBed,curtain,leaf,cover,shade,glow,box,cylinder,lamp,rail,panel,text,iron,brass,cream,oak,pine,coal,rock,soft,pillow,pi,milk,sage,linen,clay,walnut,partition,bayWindow,art,rug,pot,pendant,cup,lookingGlass}){
+function furnish41({room,part,catBed,curtain,leaf,cover,shade,glow,box,cylinder,lamp,rail,panel,text,iron,brass,cream,oak,pine,coal,rock,soft,pillow,pi,milk,sage,linen,clay,walnut,partition,glassBlock,bayWindow,art,rug,pot,pendant,cup,lookingGlass}){
  const views=[
   [4.43,1.48,.88,3.84,1.28,4,78],
   [4.17,1.43,2.21,3.77,1.19,5.23,75],
@@ -41,6 +41,7 @@ function furnish41({room,part,catBed,curtain,leaf,cover,shade,glow,box,cylinder,
  box(sage,tray,.076,.656,.316,.076,.02)
  // Окна, балкон и текстиль.
  for(const [x,w,h] of [[3.88,2.52,.045],[6.44,2.52,.045]]){
+  glassBlock(x)(x,6.79,w,h,2.59)
   box(cream,x,h/2,6.84,w,h,.16)
   box(cream,x,2.8,6.84,w,.4,.16)
   for(const y of [h,2.12,2.59])box(iron,x,y,6.79,w,.06,.09)
