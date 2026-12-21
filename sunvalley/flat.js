@@ -9,7 +9,7 @@ function buildFlat({room,part,curtain,leaf,cover,shade,glow,box,cylinder,lamp,ra
   [1.57,1.45,1.91,.31,1.12,1.18,84],
   [3.99,1.47,6.24,3.94,1.22,2.23,76],
   [4.04,1.35,2.09,4.42,1.08,.14,78],
-  [.98,1.19,3.57,1.33,1.23,6.72,72]
+  [1.72,1.37,4.39,1.35,1.05,6.48,69]
  ]
  // Снимаем двор во всех направлениях: у самого стекла видны и небо, и боковые корпуса.
  const target=new T.WebGLCubeRenderTarget(innerWidth<720?512:896)
@@ -144,7 +144,7 @@ function buildFlat({room,part,curtain,leaf,cover,shade,glow,box,cylinder,lamp,ra
  slab(cream,0,0,0,1,.52,1)
  slab(oak,0,.52,0,1,.08,1)
  slab(cream,0,2.615,0,1,.385,1)
- box(oak,1.275,.56,6.648,2.55,.08,.304)
+ box(oak,1.275,.56,6.735,2.55,.08,.13)
  box(cream,1.275,.26,6.735,2.55,.52,.13)
  for(let i=1;i<bay.length;i++){
   const [a,b]=bay[i-1],[c,d]=bay[i]
@@ -305,7 +305,50 @@ function buildFlat({room,part,curtain,leaf,cover,shade,glow,box,cylinder,lamp,ra
  for(let i=0;i<3;i++)box([pine,linen,clay][i],.37,1.435+i*.036,2.808,.211,.035,.144,0,.06-i*.071)
  art(bedX,2.07,2.661,0,.866,.96)
  pot(1.2,1.417,2.8,.061)
- pot(1.17,.6,6.76,.12)
+ // Стол опирается на подоконник, передний край вынесен для коленей.
+ const desk=1.37
+ box(oak,desk,.728,6.48,1.36,.044,.78)
+ for(const side of [-1,1]){
+  const x=desk+side*.625
+  box(walnut,x,.653,6.828,.068,.106,.056)
+  box(iron,x,.353,6.154,.036,.706,.036)
+  box(iron,x,.688,6.5,.036,.036,.726)
+ }
+ pot(.876,.75,6.66,.095)
+ // Кресло без подлокотников можно задвинуть под стол.
+ const seat=5.965,chair=desk+.06
+ for(const d of [-1,1]){
+  for(const f of [-1,1])rail(walnut,[chair+d*.213,.01,seat+f*.203],[chair+d*.162,.427,seat+f*.155],.021)
+  rail(walnut,[chair+d*.17,.411,seat-.177],[chair+d*.17,.848,seat-.245],.018)
+ }
+ soft(sage,chair,.445,seat,.492,.096,.451)
+ soft(pine,chair,.763,seat-.238,.5,.345,.093)
+ // Ноутбук, утопленная клавиатура и трекпад.
+ const alloy=0xb8baba
+ box(alloy,desk,.759,6.36,.345,.018,.232)
+ box(iron,desk,.769,6.396,.316,.003,.126)
+ for(let j=0;j<6;j++)for(let i=0;i<14;i++)
+  box(coal,desk+(i-6.5)*.022,.772,6.346+j*.02,.019,.004,.017)
+ box(rock,desk,.769,6.291,.117,.002,.066)
+ box(alloy,desk,.872,6.493,.345,.216,.009,0,0,.21)
+ box(coal,desk,.872,6.488,.34,.211,.005,0,0,.21)
+ const screen=panel(desk,.872,6.484,.328,.194,pi,c=>{
+  const sky=c.createLinearGradient(0,0,0,.194)
+  sky.addColorStop(0,'#789eb2');sky.addColorStop(1,'#ffdfae')
+  c.fillStyle=sky;c.fillRect(0,0,.328,.194)
+  c.fillStyle='#fff2c7';c.beginPath();c.arc(.223,.087,.024,0,2*pi);c.fill()
+  for(const [i,color] of ['#78918b','#446966','#203e42'].entries()){
+   c.fillStyle=color;c.beginPath();c.moveTo(0,.194)
+   for(let x=0;x<=.33;x+=.002)c.lineTo(x,.115+i*.029+.019*Math.sin(x*22+i*2)+.007*Math.sin(x*56+i))
+   c.lineTo(.33,.194);c.fill()
+  }
+ })
+ screen.rotation.x=.21
+ // Чай на пробковой подставке.
+ cylinder(walnut,1.721,.754,6.38,.073,.008,.073)
+ cylinder(milk,1.721,.806,6.38,.046,.096,.046)
+ cylinder(0x813d19,1.721,.854,6.38,.04,.002,.04)
+ part(new T.TorusGeometry(.029,.006,6,16))(milk,1.768,.808,6.38,1,1,1)
  // Двухстворчатый шкаф между изножьем и шторой.
  box(walnut,.291,1.477,5.742,.578,2.954,1.024)
  box(iron,.582,.046,5.742,.021,.092,1.016)
@@ -327,7 +370,22 @@ function buildFlat({room,part,curtain,leaf,cover,shade,glow,box,cylinder,lamp,ra
  box(iron,.446,2.29,1,.867,.025,.025)
  const glass=new T.Mesh(new T.PlaneGeometry(.83,2.19),new T.MeshBasicMaterial({color:0x9acccc,transparent:true,opacity:.25,side:T.DoubleSide}))
  glass.position.set(.45,1.19,1);room.add(glass)
- box(oak,.273,.61,1.57,.511,.529,.846)
+ box(oak,.273,.704,1.57,.511,.341,.846)
+ // Под подвесной тумбой оставляем вход в лоток со стороны прохода.
+ box(sage,.285,.039,1.57,.454,.042,.642)
+ box(0xc7b69c,.285,.066,1.57,.42,.021,.608)
+ box(pine,.067,.116,1.57,.018,.152,.64)
+ for(const d of [-1,1]){
+  box(sage,.285,.116,1.57+d*.312,.454,.152,.018)
+  box(sage,.503,.116,1.57+d*.225,.018,.152,.163)
+ }
+ box(sage,.503,.066,1.57,.018,.052,.292)
+ // Ведёрко с педалью в углу под полотенцем.
+ cylinder(iron,1.46,.038,2.34,.112,.04,.112)
+ cylinder(milk,1.46,.182,2.34,.115,.26,.115)
+ cylinder(iron,1.46,.314,2.34,.116,.011,.116)
+ cylinder(sage,1.46,.328,2.34,.12,.021,.12)
+ box(brass,1.46,.044,2.211,.08,.016,.059)
  box(rock,.29,.881,1.57,.535,.044,.799)
  for(const d of [-1,1]){
   box(milk,.302+d*.201,.96,1.57,.044,.137,.697)
