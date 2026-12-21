@@ -1,20 +1,16 @@
 // Ясень, № 42. Светлый дуб и терракота, кухня за отдельной дверью.
-function furnish42({panel,box,cylinder,rail,soft,lamp,cream,sage,oak,brass,iron,linen,milk,walnut,pi,art,pot,pendant,rug,cup,partition,windowWall,wardrobe,doubleBed,kitchen,chair,shelf}){
+function furnish42({panel,box,cylinder,rail,soft,lamp,cream,sage,oak,brass,iron,linen,milk,walnut,pi,art,pot,pendant,rug,cup,partition,balcony,windowWall,wardrobe,doubleBed,kitchen,chair,shelf}){
  partition(0,2.83,2.24,2.6)
  partition(2.83,5.55,3.52,2.15)
  box(cream,2.83,1.5,4.48,.1,3,4.66)
  for(const d of [-1,1])box(oak,2.83+d*.06,.051,4.48,.025,.102,4.66)
  wardrobe(3.29,4,linen)
- windowWall(0,2.83,.72)
+ balcony(0,2.83,.15,2.68,.72)
  windowWall(2.83,5.55,.68)
  // Спальня с мягким изголовьем и панно.
  rug(1.36,4.05,2.48,2.55)
  doubleBed(.94,sage)
  art(.934,1.992,2.665,0,.79,.949)
- pendant(1.923,3.041,1.581,.138)
- cylinder(oak,1.997,.553,3.063,.195,.055,.195)
- cylinder(walnut,1.997,.264,3.063,.086,.528,.086)
- cup(milk,1.997,.581,3.063,.044,.084)
  // У окна кресло с низкими подлокотниками, торшер и стопка книг.
  const x=.765,z=5.93
  soft(0xdbac72,x,.303,z,.816,.54,.733)
@@ -22,14 +18,12 @@ function furnish42({panel,box,cylinder,rail,soft,lamp,cream,sage,oak,brass,iron,
  soft(0xdbac72,x,.785,z+.266,.801,.835,.213)
  for(const d of [-1,1])soft(0xdbac72,x+.348*d,.574,z-.03,.135,.365,.644)
  soft(sage,x,.784,z+.094,.489,.372,.158,.08)
- cylinder(iron,1.379,.021,6.321,.157,.042,.157)
- rail(brass,[1.379,0,6.321],[1.379,1.657,6.321],.014)
- cylinder(linen,1.379,1.583,6.321,.188,.308,.188)
- lamp(0xffde9c,1.379,1.426,6.321,.19,.01,.19)
- cylinder(oak,1.607,.443,5.772,.245,.04,.245)
- cylinder(walnut,1.607,.218,5.772,.082,.436,.082)
- for(let i=0;i<3;i++)box([sage,milk,oak][i],1.607,.483+i*.04,5.772,.17,.038,.24,0,.15*i)
- pot(2.255,.75,6.695,.129)
+ cylinder(iron,1.316,.021,6.321,.157,.042,.157)
+ rail(brass,[1.316,0,6.321],[1.316,1.657,6.321],.014)
+ cylinder(linen,1.316,1.583,6.321,.188,.308,.188)
+ lamp(0xffde9c,1.316,1.426,6.321,.19,.01,.19)
+ for(let i=0;i<3;i++)box([sage,milk,oak][i],1.104,.766+i*.04,6.666,.24,.038,.17,0,.15*i)
+ pot(.629,.75,6.675,.093)
  // Завтрак у окна.
  kitchen(2.26,5,cream)
  box(oak,5.085,1.114,5.595,.871,2.228,.764)
@@ -63,11 +57,12 @@ function furnish42({panel,box,cylinder,rail,soft,lamp,cream,sage,oak,brass,iron,
   }
  })
  return {
-  labels:['Прихожая','Спальня','У кресла','Кухня','Завтрак','Санузел','Вход'],
+  labels:['Прихожая','Спальня','У кресла','Кухня','Завтрак','Санузел','Вход','Балкон'],
   views:[[2.34,1.47,.78,2.97,1.2,3,78],[2.15,1.47,5.94,.99,1.04,3.06,73],
    [2.28,1.35,3.7,.92,.89,5.99,68],[3.36,1.44,2.48,4.47,1.16,4.66,77],
    [4.53,1.36,3.817,3.52,1,5.48,75],[1.57,1.45,1.91,.31,1.12,1.18,84],
-   [3.89,1.44,1.929,2.57,1.16,.14,76]],
+   [3.89,1.44,1.929,2.57,1.16,.14,76],
+   [1.97,1.49,7.127,1.29,.925,9.16,76]],
   lights:[[.81,1.2],[2.41,1.79],[4.6,1.37],[1.6,4.26],[1.18,6.28],[4.34,3.57],[3.84,6.26]]
  }
 }

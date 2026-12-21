@@ -202,6 +202,39 @@ function buildFlat(tools,plan){
   rail(iron,[a,2.85,6.46],[b,2.85,6.46],.021)
   for(const d of [-1,1])curtain(x+d*(w/2-.25),6.48,d)
  }
+ // Балконный блок с узкой дверью справа от подоконника.
+ function balcony(a,b,left,right,sill){
+  const w=b-a,x=(a+b)/2,jamb=b-1.24,door=jamb+.94
+  const ledge=(l,r,h)=>{
+   box(cream,(l+r)/2,h/2,6.84,r-l,h,.15)
+   box(oak,(l+r)/2,h,6.72,r-l,.052,.31)
+   box(iron,(l+r)/2,h+.035,6.79,r-l,.068,.087)
+  }
+  ledge(a,jamb,sill)
+  box(cream,(door+b)/2,1.3,6.84,b-door,2.6,.15)
+  box(cream,x,2.805,6.84,w,.39,.15)
+  for(const y of [2.2,2.602])box(iron,(a+door)/2,y,6.79,door-a,.066,.087)
+  for(const u of [a+.035,jamb,door])box(iron,u,1.32,6.79,.066,2.64,.092)
+  box(iron,(door+jamb)/2,.043,6.79,door-jamb,.086,.096)
+  for(const u of [jamb+.055,door-.055])box(iron,u,1.12,6.759,.044,2.12,.061)
+  for(const y of [.109,2.14])box(iron,(jamb+door)/2,y,6.759,.84,.05,.061)
+  box(brass,jamb+.062,1.1,6.703,.035,.085,.059)
+  box(brass,jamb+.12,1.115,6.668,.151,.023,.024)
+  rail(iron,[a,2.85,6.46],[b,2.85,6.46],.021)
+  for(const d of [-1,1])curtain(x+d*(w/2-.25),6.48,d)
+  const span=right-left,mid=(left+right)/2
+  for(const y of [-.07,3.05])box(rock,mid,y,7.38,span,.14,1.08)
+  const fence=(x,z,dx,dz)=>{
+   const n=Math.ceil(Math.hypot(dx,dz)/.15)
+   for(const y of [.11,1.1])box(iron,x+dx/2,y,z+dz/2,dx||.045,.045,dz||.045)
+   for(let i=0;i<n;i++)box(iron,x+dx*i/n,.55,z+dz*i/n,.023,1.1,.023)
+  }
+  fence(left,7.84,span,0)
+  for(const u of [left,right]){
+   fence(u,6.84,0,1)
+   box(iron,u,.55,7.84,.044,1.1,.044)
+  }
+ }
  function wardrobe(left,count,color){
   for(let i=0;i<count;i++){
    const x=left+.28+i*.56
@@ -269,7 +302,7 @@ function buildFlat(tools,plan){
   }
   pot(x+w*.31,y+.021,z,.081)
  }
- const interior=plan.furnish({...tools,windowWall,wardrobe,doubleBed,kitchen,chair,shelf,pi,milk,sage,linen,clay,walnut,partition,art,rug,pot,pendant,cup,lookingGlass})
+ const interior=plan.furnish({...tools,balcony,windowWall,wardrobe,doubleBed,kitchen,chair,shelf,pi,milk,sage,linen,clay,walnut,partition,art,rug,pot,pendant,cup,lookingGlass})
  tea.count=cups
  return {...interior,outlook,targets,reflect(pos){mirror(pos);interior.reflect?.(pos)}}
 }

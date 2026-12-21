@@ -1,11 +1,11 @@
 // Ясень, № 43. Кухня-гостиная и кабинет у окна на улицу.
-function furnish43({room,box,cylinder,rail,soft,lamp,sage,brass,iron,linen,milk,walnut,coal,pi,panel,pot,pendant,rug,cup,partition,windowWall,wardrobe,doubleBed,kitchen,chair}){
+function furnish43({room,box,cylinder,rail,soft,lamp,sage,brass,iron,linen,milk,walnut,coal,pi,panel,pot,pendant,rug,cup,partition,balcony,windowWall,wardrobe,doubleBed,kitchen,chair}){
  partition(0,2.7,2.12,2.6)
  box(sage,2.7,1.5,4.71,.115,3,4.22)
  for(const d of [-1,1])box(walnut,2.7+d*.065,.062,4.71,.024,.124,4.22)
  wardrobe(4.33,5,sage)
  windowWall(0,2.7,.69)
- windowWall(2.7,5.71,.42)
+ balcony(2.7,5.71,2.62,7.87,.42)
  windowWall(5.71,7.88,.78)
  // Ореховые рейки и подсветка за спинкой кровати.
  for(let j=0;j<26;j++)box(walnut,.053+j*.059,1.502,2.685,.046,2.992,.052)
@@ -14,11 +14,8 @@ function furnish43({room,box,cylinder,rail,soft,lamp,sage,brass,iron,linen,milk,
  doubleBed(.843,sage)
  rug(1.16,4.3,2.28,2.59)
  pendant(1.976,3.03,1.714,.153)
- box(walnut,2.37,1.452,4.76,.523,2.902,1.528)
- for(const d of [-1,1]){
-  box(linen,2.093,1.487,4.76+d*.38,.033,2.784,.751)
-  box(brass,2.064,1.219,4.76+d*.052,.028,.51,.018)
- }
+ // Дополнительные секции хранения слева от входной двери.
+ wardrobe(1.91,2,linen)
  pot(1.825,.718,6.702,.123)
  // Диван, столик и графика на синей стене.
  rug(4.111,4.84,2.284,2.477)
@@ -45,7 +42,7 @@ function furnish43({room,box,cylinder,rail,soft,lamp,sage,brass,iron,linen,milk,
  cylinder(iron,4.311,.207,4.78,.22,.39,.22)
  pot(4.26,.439,4.907,.077)
  cup(milk,4.337,.437,4.61,.044,.092)
- pot(5.114,0,6.008,.219)
+ pot(3.926,0,6.132,.171)
  // Столовая у кухни.
  kitchen(.97,6,sage)
  box(iron,7.53,1.106,.473,.692,2.212,.829)
@@ -65,8 +62,16 @@ function furnish43({room,box,cylinder,rail,soft,lamp,sage,brass,iron,linen,milk,
  for(const [x,z,w,d] of [[5.71,5.68,.033,2.24],[7.264,4.56,1.224,.033]]){
   for(const y of [.048,2.32,2.96])box(iron,x,y,z,w,.064,d)
   for(const f of [-.5,0,.5])box(iron,x+f*w,1.5,z+f*d,.034,3,.034)
-  const pane=new T.Mesh(new T.BoxGeometry(w>.1?w:.008,2.89,d>.1?d:.008),new T.MeshBasicMaterial({color:0xb1d5ed,transparent:true,depthWrite:false,opacity:.09}))
-  pane.position.set(x,1.5,z);room.add(pane)
+  // Матовое заполнение до уровня глаз и светлая верхняя фрамуга.
+  for(const [y,h,opacity] of [[.923,1.722,.88],[2.36,1.15,.13]]){
+   const pane=new T.Mesh(new T.PlaneGeometry(Math.max(w,d),h),new T.MeshPhongMaterial({
+    color:0xc2d3d3,transparent:true,depthWrite:false,opacity,side:T.DoubleSide,shininess:24
+   }))
+   pane.position.set(x,y,z)
+   if(d>w)pane.rotation.y=pi/2
+   room.add(pane)
+  }
+  box(iron,x,1.784,z,w,.026,d)
  }
  box(walnut,6.788,.743,6.06,1.594,.052,.708)
  for(const d of [-1,1])for(const f of [-1,1])box(iron,6.788+d*.72,.359,6.06+f*.276,.037,.718,.037)
@@ -87,11 +92,11 @@ function furnish43({room,box,cylinder,rail,soft,lamp,sage,brass,iron,linen,milk,
  pot(7.38,.77,6.128,.109)
  cup(milk,6.251,.77,5.971,.046,.102)
  return {
-  labels:['Прихожая','Гостиная','Кухня','Спальня','Кабинет','Санузел','У окна','Вход'],
+  labels:['Прихожая','Гостиная','Кухня','Спальня','Кабинет','Санузел','Балкон','Вход'],
   views:[[3.61,1.48,.58,4.71,1.09,3.97,76],[5.319,1.45,3.061,3.49,1.13,4.97,74],
    [3.245,1.437,2.83,6.47,1.17,2.011,73],[1.91,1.45,6.02,.79,1.14,3.04,68],
    [6.19,1.455,4.685,6.817,1.12,6.064,74],[1.57,1.45,1.91,.31,1.12,1.18,84],
-   [4.655,1.488,6.238,4.726,1.213,2.688,75],[3.51,1.474,2.8,3.75,1.09,.18,68]],
+   [4.832,1.52,7.19,7.382,.817,8.728,76],[3.51,1.474,2.8,3.75,1.09,.18,68]],
   lights:[[.82,1.17],[3.19,1.43],[5.65,1.48],[6.82,3.07],[1.04,4.22],[1.18,6.22],[4.19,4.17],[4.04,6.28],[6.82,6.03]]
  }
 }
