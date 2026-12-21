@@ -16,6 +16,11 @@ function createLobby(){
  ]
  const keys=[...hallNav.querySelectorAll('[data-hall]')]
  function select(i){
+  if(current===upper){
+   const door=apartments.find(a=>a.view===i)
+   if(door)chosen=door
+   enterFlat.textContent='Войти в № '+chosen.number+' →'
+  }
   const [x,y,z,X,Y,Z,f]=views[i]
   eye.position.set(x,y,z)
   controls.target.set(X,Y,Z).sub(eye.position).setLength(.009).add(eye.position)
@@ -27,6 +32,12 @@ function createLobby(){
 
  const labels=keys.map(k=>k.textContent),changeFloor=$('.hall-level')
  const enterFlat=$('.flat-enter')
+ const apartments=[
+  {number:41,view:5,width:7.7,entry:4.43,x:-4.7},
+  {number:42,view:6,width:5.55,entry:2.63,x:-10.1,accent:0xb57254},
+  {number:43,view:7,width:7.88,entry:3.71,x:-4.42,street:true,accent:0x496579}
+ ]
+ let chosen=apartments[0]
  let upper=null,current=null,flat=null
  function show(floor,i=0){
   current=floor
@@ -43,7 +54,7 @@ function createLobby(){
   select(i)
  }
  changeFloor.onclick=async()=>{
-  if(current===flat){show(upper,3);return}
+  if(current===flat){show(upper,flat.plan.view);return}
   if(current===upper){show(ground);return}
   changeFloor.disabled=true
   changeFloor.textContent='Загрузка…'
@@ -60,23 +71,53 @@ function createLobby(){
    console.error(e);changeFloor.textContent='Повторить ↑'
   }finally{changeFloor.disabled=false}
  }
+ // Кэшируем код, но держим в видеопамяти только одну квартиру.
+ function loadScript(name,file){
+  if(window[name])return Promise.resolve()
+  return new Promise((resolve,reject)=>{
+   const script=document.createElement('script')
+   script.src=file;script.onload=resolve;script.onerror=reject
+   document.head.append(script)
+  })
+ }
+ function releaseFlat(){
+  if(!flat)return
+  const resources=new Set([...flat.targets,...flat.textures])
+  flat.room.traverse(o=>{
+   if(o.isInstancedMesh)resources.add(o)
+   if(o.geometry)resources.add(o.geometry)
+   if(o.material){
+    resources.add(o.material)
+    if(o.material.map&&!flat.targets.some(t=>t.texture===o.material.map))resources.add(o.material.map)
+   }
+   if(o.shadow?.map)resources.add(o.shadow.map)
+  })
+  for(const r of resources)r.dispose()
+  flat=null
+ }
  enterFlat.onclick=async()=>{
+  const plan=chosen,name='furnish'+plan.number
   enterFlat.disabled=changeFloor.disabled=true
   enterFlat.textContent='Открываем…'
   try{
-   if(!window.buildFlat)await new Promise((resolve,reject)=>{
-    const script=document.createElement('script')
-    script.src='flat.js';script.onload=resolve;script.onerror=reject
-    document.head.append(script)
-   })
-   if(!inLobby||current!==upper)return
-   flat??=buildRoom(true,true)
+   await Promise.all([loadScript('buildFlat','flat.js'),loadScript(name,'flat'+plan.number+'.js')])
+   if(!inLobby||current!==upper||chosen!==plan)return
+   if(flat?.plan!==plan){
+    releaseFlat()
+    flat=buildRoom(true,plan)
+   }
    show(flat)
-  }catch(e){console.error(e);show(upper,3)}
-  finally{enterFlat.disabled=changeFloor.disabled=false;enterFlat.textContent='Войти в № 41 →'}
+  }catch(e){
+   console.error(e)
+   if(inLobby&&current!==ground)show(upper,plan.view)
+  }finally{
+   enterFlat.disabled=changeFloor.disabled=false
+   enterFlat.textContent='Войти в № '+chosen.number+' →'
+  }
  }
  const ground=buildRoom(false)
- function buildRoom(upstairs,inside=false){
+ function buildRoom(upstairs,plan=null){
+  const inside=!!plan
   const room=new T.Scene()
   room.background=new T.Color(0xdcd4c4).convertSRGBToLinear()
   const V=T.Vector3,pi=Math.PI,iron=0x313738,brass=0xc99656,cream=0xede4d2
@@ -223,8 +264,10 @@ function createLobby(){
   let floor
   if(inside){
    const decor=flatDecor(room)
-   floor=buildFlat({room,part,...decor,shade:part(new T.CylinderGeometry(.39,1,1,32)),glow:part(globe),box,cylinder,lamp,rail,panel,text,iron,brass,cream,oak,pine,coal,rock})
+   floor=buildFlat({room,part,...decor,shade:part(new T.CylinderGeometry(.39,1,1,32)),glow:part(globe),box,cylinder,lamp,rail,panel,text,iron,brass,cream,oak,pine,coal,rock},{...plan,furnish:window['furnish'+plan.number]})
+   floor.plan=plan
    const setup=flatFinish(room,batches,cube,decor.occluders)
+   floor.textures=setup.textures
    floor.refresh=setup.refresh
    floor.surface=setup.material('hard')
    decor.finish(setup.material)
