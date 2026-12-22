@@ -1,31 +1,24 @@
 // № 46. Бирюзовая кухня-гостиная и спальня с туалетным столиком.
-function furnish46({compactPlan,box,soft,rail,cylinder,panel,pi,oak,walnut,brass,iron,
- sage,linen,milk,clay,balcony,bayWindow,pendant,pot,cup,art,lookingGlass}){
+function furnish46({compactPlan,box,rail,cylinder,pi,oak,brass,iron,sage,linen,balcony,
+ bayWindow,pendant,pot,cup,art,vanity,plate,diningSofa,paddedStool}){
  compactPlan(2.84,.98,1.52,linen)
  bayWindow(0,2.84)
  balcony(2.84,5.92,2.86,5.9,.74)
  // Диван с двумя сиденьями и пара задвигаемых табуретов.
  const z=5.24
- box(walnut,3.29,.19,z,.76,.34,1.93)
- soft(sage,3.025,.76,z,.25,1.06,1.98)
+ diningSofa(3.29,z)
  for(const d of [-1,1]){
-  soft(sage,3.39,.431,z+d*.47,.66,.195,.93)
-  soft(d>0?linen:clay,3.23,.752,z+d*.63,.254,.46,.469,0,d*.12)
   const v=z+d*.394
   cylinder(iron,3.997,.03,v,.245,.051,.245)
   cylinder(brass,3.997,.39,v,.052,.72,.052)
   for(const a of [-1,1]){
-   cylinder(milk,3.997+a*.204,.79,v,.145,.018,.145)
+   plate(3.997+a*.204,.79,v,.145,.018)
    cylinder(linen,3.997+a*.204,.8,v,.102,.005,.102)
    const u=3.997+a*.204
    rail(brass,[u+a*.092,.788,v+.18],[u-a*.062,.788,v+.18],.006)
    cylinder(brass,u-a*.077,.787,v+.18,.019,.008,.019)
   }
-  const x=4.57
-  for(const a of [-1,1])for(const b of [-1,1])
-   rail(walnut,[x+.18*a,0,v+.18*b],[x+.124*a,.45,v+.124*b],.022)
-  cylinder(oak,x,.433,v,.211,.049,.211)
-  soft(clay,x,.49,v,.421,.088,.421)
+  paddedStool(4.57,v)
   pendant(3.998,v,1.995,.185)
  }
  box(oak,3.997,.753,z,.798,.055,1.59)
@@ -35,20 +28,7 @@ function furnish46({compactPlan,box,soft,rail,cylinder,panel,pi,oak,walnut,brass
  pot(3.73,.767,6.626,.085)
  // Низкая консоль у левой стены, отражение в латунной раме.
  art(.979,2.05,2.661,0,1.31,.758)
- box(oak,.255,.767,5.998,.505,.066,1.242)
- for(const d of [-1,1])box(walnut,.252,.372,5.998+d*.556,.421,.745,.048)
- box(sage,.253,.672,5.998,.459,.119,1.055)
- box(brass,.499,.68,5.998,.028,.023,.189)
- box(brass,.029,1.416,5.902,.052,.991,.812)
- const reflect=lookingGlass(.058,1.416,5.902,.77,.946,0xeee5db,256)
- cylinder(walnut,.757,.21,5.952,.174,.42,.197)
- cylinder(sage,.757,.455,5.952,.226,.104,.226)
- pot(.254,.801,6.432,.081)
- for(let i=0;i<3;i++){
-  const x=.19+i*.08,h=.121+.041*Math.sin(i*3.8)
-  cylinder([clay,milk,sage][i],x,.8+h/2,5.57,.032,h,.032)
-  cylinder(brass,x,.817+h,5.57,.021,.034,.021)
- }
+ const reflect=vanity(.255,5.998)
  return {reflect,labels:['Прихожая','Кухня','К ужину','Спальня','У зеркала','Санузел','Балкон','Вход'],
   views:[[2.48,1.53,.49,3.471,1.172,4.15,77],[3.32,1.54,2.218,4.631,1.14,4.64,79],
    [5.19,1.46,6.23,3.68,1.051,5.032,72],[2.183,1.48,6.18,1.019,1.14,2.98,71],

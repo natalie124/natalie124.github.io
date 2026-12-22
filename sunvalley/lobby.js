@@ -112,7 +112,11 @@ function createLobby(){
   enterFlat.disabled=changeFloor.disabled=true
   enterFlat.textContent='Открываем…'
   try{
-   await Promise.all([loadScript('buildFlat','flat.js'),loadScript(name,'flat'+plan.number+'.js')])
+   await Promise.all([
+    loadScript('buildFlat','flat.js'),
+    loadScript('createInterior','interior.js'),
+    loadScript(name,'flat'+plan.number+'.js')
+   ])
    if(!inLobby||current!==upper||chosen!==plan)return
    if(flat?.plan!==plan){
     releaseFlat()

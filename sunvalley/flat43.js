@@ -1,5 +1,7 @@
 // Ясень, № 43. Кухня-гостиная и кабинет у окна на улицу.
-function furnish43({room,box,cylinder,rail,soft,lamp,sage,brass,iron,linen,milk,walnut,coal,pi,panel,pot,pendant,rug,cup,partition,balcony,windowWall,wardrobe,doubleBed,kitchen,chair}){
+function furnish43({room,box,lamp,sage,brass,iron,linen,milk,walnut,pi,panel,pot,pendant,
+ rug,cup,partition,balcony,windowWall,wardrobe,doubleBed,kitchen,chair,
+ fridge,twoSeatSofa,desktopPC,officeDesk,plate,diningTable,coffeeTable}){
  partition(0,2.7,2.12,2.6)
  box(sage,2.7,1.5,4.71,.115,3,4.22)
  for(const d of [-1,1])box(walnut,2.7+d*.065,.062,4.71,.024,.124,4.22)
@@ -19,15 +21,7 @@ function furnish43({room,box,cylinder,rail,soft,lamp,sage,brass,iron,linen,milk,
  pot(1.825,.716,6.626,.084)
  // Диван, столик и графика на синей стене.
  rug(4.111,4.84,2.284,2.477)
- box(walnut,3.23,.197,4.79,.83,.189,2.247)
- soft(0xc5af94,2.967,.647,4.79,.296,.79,2.222)
- for(const d of [-1,1]){
-  for(const a of [-1,1])box(iron,3.23+a*.328,.063,4.79+d*.992,.052,.126,.052)
-  soft(linen,3.316,.388,4.79+d*.488,.75,.279,.963)
-  soft(0xe8dac6,3.176,.769,4.79+d*.483,.252,.593,.939,.163)
-  soft(0xc5af94,3.253,.523,4.79+d*1.042,.908,.518,.151)
-  soft(d<0?sage:0xb87746,3.392,.699,4.79+d*.727,.249,.392,.414,.32)
- }
+ twoSeatSofa(3.23,4.79)
  panel(2.771,1.934,4.79,1.48,.986,pi/2,c=>{
   c.fillStyle='#b4915d';c.fillRect(0,0,1.48,.986)
   c.fillStyle='#14283b';c.fillRect(.02,.02,1.44,.946)
@@ -38,21 +32,16 @@ function furnish43({room,box,cylinder,rail,soft,lamp,sage,brass,iron,linen,milk,
    c.bezierCurveTo(.754,.25+i*.012,.551,.971+i*.003,1.397,.401+i*.021);c.stroke()
   }
  })
- cylinder(walnut,4.311,.411,4.78,.37,.052,.37)
- cylinder(iron,4.311,.207,4.78,.22,.39,.22)
+ coffeeTable(4.311,4.78)
  pot(4.26,.439,4.907,.077)
  cup(milk,4.337,.437,4.61,.044,.092)
  pot(3.926,0,6.132,.171)
  // Столовая у кухни.
  kitchen(.97,6,sage)
- box(iron,7.53,1.106,.473,.692,2.212,.829)
- for(const [y,h] of [[.41,.689],[1.487,1.431]])box(0x626567,7.173,y,.473,.031,h,.812)
- box(walnut,5.54,.757,2.39,.892,.071,1.55)
+ fridge(7.53,0.473,0x626567,{body:iron,w:0.692,h:2.212,d:0.829,door:0.031,inset:0.017,offset:0.357,panels:[[0.41,0.689],[1.487,1.431]]})
+ diningTable(5.54,2.39)
  for(const d of [-1,1]){
-  for(const f of [-1,1]){
-   box(iron,5.54+d*.355,.365,2.39+f*.695,.047,.73,.047)
-  }
-  cylinder(milk,5.54,.803,2.39+d*.536,.151,.017,.151)
+  plate(5.54,.803,2.39+d*.536,.151,.017)
   cup(sage,5.8,.795,2.39+d*.489,.045,.086)
   chair(5.54,2.39+d*1.03,d,sage)
   pendant(5.54,2.39+d*.367,1.917,.18)
@@ -73,22 +62,9 @@ function furnish43({room,box,cylinder,rail,soft,lamp,sage,brass,iron,linen,milk,
   }
   box(iron,x,1.784,z,w,.026,d)
  }
- box(walnut,6.788,.743,6.06,1.594,.052,.708)
- for(const d of [-1,1])for(const f of [-1,1])box(iron,6.788+d*.72,.359,6.06+f*.276,.037,.718,.037)
+ officeDesk(6.788,6.06)
  chair(6.788,5.436,-1,sage)
- box(iron,6.788,.906,6.28,.055,.279,.055)
- box(iron,6.788,.783,6.245,.315,.025,.144)
- box(coal,6.788,1.143,6.216,.77,.462,.051)
- panel(6.788,1.144,6.187,.732,.419,pi,c=>{
-  const g=c.createLinearGradient(0,0,.6,.4);g.addColorStop(0,'#39526b');g.addColorStop(1,'#152337')
-  c.fillStyle=g;c.fillRect(0,0,.732,.419)
-  for(let i=0;i<15;i++){
-   c.fillStyle=['#d99780','#acd9d5','#e3c699'][i%3]
-   c.fillRect(.044+i%4*.019,.034+i*.023,.08+(i*7%11)*.03,.007)
-  }
- })
- box(iron,6.788,.785,5.935,.432,.029,.154)
- for(let i=0;i<5;i++)box(0x575f68,6.788,.803,5.88+i*.027,.412,.008,.021)
+ desktopPC(6.788,.769,6.216)
  pot(7.38,.77,6.128,.109)
  cup(milk,6.251,.77,5.971,.046,.102)
  return {

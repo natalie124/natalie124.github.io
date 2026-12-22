@@ -1,36 +1,19 @@
 // № 47. Угловая квартира путешественника с рабочим окном в торце.
-function furnish47({compactPlan,box,soft,cylinder,rail,panel,pi,oak,walnut,iron,brass,
- sage,linen,milk,pine,balcony,windowWall,chair,pendant,cup,pot,art}){
+function furnish47({compactPlan,box,soft,panel,pi,walnut,iron,brass,sage,milk,pine,balcony,
+ windowWall,chair,pendant,cup,pot,art,roundTable,wideLaptop,plate,sideDesk}){
  compactPlan(2.78,.931,2.69,0x435453)
  balcony(0,2.78,.023,2.76,.704)
  windowWall(2.78,5.36,.702)
  // Консоль не перекрывает подоконник. Экран обращён к креслу.
- box(oak,5.034,.742,1.528,.65,.052,1.465)
- for(const d of [-1,1]){
-  box(iron,5.019,.366,1.528+d*.636,.524,.715,.046)
-  for(const b of [-1,1])rail(walnut,[4.367+d*.194,0,1.56+b*.21],[4.367+d*.151,.424,1.56+b*.164],.018)
- }
- soft(pine,4.367,.46,1.56,.511,.117,.518)
- soft(pine,4.132,.734,1.56,.104,.568,.491)
- box(iron,4.976,.781,1.535,.29,.024,.429)
- box(iron,5.14,.937,1.535,.018,.305,.429)
- panel(5.13,.933,1.535,.395,.244,-pi/2,c=>{
-  c.fillStyle='#253b47';c.fillRect(0,0,.395,.244)
-  for(let i=0;i<11;i++){
-   c.fillStyle=['#e9b55b','#fef1c9','#8dc9ce'][i%3]
-   c.fillRect(.022+i%3*.019,.021+i*.019,.102+(i*7%5)*.041,.006)
-  }
- })
- for(let j=0;j<5;j++)for(let i=0;i<13;i++)box(0x171e21,5.081-j*.027,.796,1.36+i*.029,.022,.006,.025)
+ sideDesk(5.034,1.528)
+ wideLaptop(4.976,.769,1.535)
  cup(milk,4.93,.769,1.16,.049,.105)
  pot(5.091,.769,2.02,.081)
  // Небольшой стол у окна и два стула, проход к окну вдоль кухни.
- cylinder(oak,3.622,.749,5.431,.444,.054,.444)
- cylinder(iron,3.622,.384,5.431,.062,.718,.062)
- cylinder(iron,3.622,.027,5.431,.27,.049,.27)
+ roundTable(3.622,5.431,.444,{top:.749,thickness:.054,post:.062,height:.718,center:.384,foot:.27,bottom:.027,base:.049})
  for(const d of [-1,1]){
   chair(3.622,5.431+d*.639,d,pine)
-  cylinder(milk,3.622,.788,5.431+d*.241,.145,.021,.145)
+  plate(3.622,.788,5.431+d*.241,.145,.021)
   cup(sage,3.862,.777,5.431+d*.154,.046,.097)
  }
  pendant(3.622,5.431,1.964,.246)

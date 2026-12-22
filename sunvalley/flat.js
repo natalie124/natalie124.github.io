@@ -1,6 +1,6 @@
 // Общая отделка и инженерия второго этажа. Мебель выбирается при входе.
 function buildFlat(tools,plan){
- const {room,part,catBed,curtain,leaf,cover,shade,glow,box,cylinder,lamp,rail,panel,text,iron,brass,cream,oak,pine,coal,rock,soft}=tools
+ const {room,part,curtain,box,rail,iron,brass,cream,oak,coal,rock}=tools
  const pi=Math.PI,milk=0xfff6e4,sage=plan.accent||0x779184,linen=0xdbcbb5,clay=0xbb6543,walnut=0x875739
  const {width,entry}=plan
  // Снимаем двор во всех направлениях: у самого стекла видны и небо, и боковые корпуса.
@@ -177,99 +177,10 @@ function buildFlat(tools,plan){
  box(brass,lock+.067,1.062,.251,.16,.027,.026)
  box(0x483328,lock+.072,1.062,.265,.113,.015,.005)
  box(brass,lock+.14,1.062,.237,.018,.026,.032)
- // Полая керамика с закруглённой кромкой. Поверхность внутри ниже бортика.
- const vessel=part(new T.LatheGeometry([[0,0],[.79,0],[.86,.055],[1,.96],[.985,1],[.916,1],[.9,.96],[.84,.7]].map(([r,h])=>new T.Vector2(r,h)),32))
- const tea=new T.InstancedMesh(new T.CircleGeometry(1,40).rotateX(-pi/2),
-  new T.MeshPhongMaterial({color:new T.Color(0x883604).convertSRGBToLinear(),specular:0x070504,shininess:95}),3)
- room.add(tea)
- let cups=0
- function cup(color,x,y,z,r,h){
-  vessel(color,x,y,z,r,h,r)
-  tea.setMatrixAt(cups++,new T.Matrix4().makeScale(r*.9,1,r*.9).setPosition(x,y+h*.883,z))
- }
- function pot(x,y,z,r){
-  vessel(clay,x,y,z,r,r*1.1,r)
-  cylinder(0x403730,x,y+r*.987,z,r*.896,.012,r*.896)
-  // На узком подоконнике листья со стороны стекла растут вверх.
-  const onSill=z>6.6&&z<6.65
-  for(let i=0;i<13;i++){
-   const a=i*2.4,h=r*(1.6+.72*Math.sin(i*7)),u=Math.cos(a)*r,v=Math.sin(a)*r
-   rail(pine,[x,y+r,z],[x+u*.75,y+r+h,z+v*.75],r*.025)
-   leaf(x+u*.75,y+r+h,z+v*.75,r,a,i,onSill&&v>0)
-  }
- }
- function art(x,y,z,angle,w,h){
-  panel(x,y,z,w,h,angle,c=>{
-   c.scale(w,h);c.fillStyle='#6c4934';c.fillRect(0,0,1,1)
-   c.fillStyle='#fff1d5';c.fillRect(.025,.02,.95,.96)
-   c.fillStyle='#ce7850';c.beginPath();c.arc(.62,.33,.204,0,2*pi);c.fill()
-   for(let i=0;i<3;i++){
-    c.fillStyle=['#b4aa7e','#709084','#21483e'][i]
-    c.beginPath();c.moveTo(.08,.92)
-    for(let j=0;j<=100;j++)c.lineTo(.08+.0084*j,.5+i*.147+Math.sin(j*.046+i*2)*.104)
-    c.lineTo(.92,.92);c.fill()
-   }
-  })
- }
- function pendant(x,z,y,r){
-  rail(iron,[x,3,z],[x,y,z],.009)
-  cylinder(brass,x,y+.11,z,.035,.16,.035)
-  shade(pine,x,y,z,r,r*.78,r)
-  glow(0xffe3a3,x,y-r*.39,z,r*.94,.012,r*.94)
- }
- function rug(x,z,w,d){
-  box(0x997c60,x,.009,z,w,.016,d)
-  box(0xdbc6a4,x,.019,z,w-.053,.009,d-.053)
-  for(const a of [-1,1])for(let j=0;j<3;j++)
-   box(j===1?clay:walnut,x,.026,z+a*(d/2-.11-j*.043),w-.08,.005,.017)
- }
- // Санузел с душем.
- for(let i=0;i<4;i++)for(let j=0;j<6;j++)
-  box((i+j)%2?rock:0xb3a899,.205+i*.41,.009,.213+j*.43,.406,.017,.426)
- for(let i=0;i<13;i++)for(let j=0;j<6;j++)box([sage,0x799488,0x728d82][(i*7+j)%3],.065+i*.124,.25+j*.5,.042,.122,.497,.065)
- for(let j=0;j<5;j++)for(let i=0;i<4;i++)box((i+j)%2?0xdacfbf:0xe1d7c6,.01,.3+j*.6,.32+i*.64,.019,.597,.636)
- box(milk,.816,.067,.522,1.6,.102,.89)
- rail(brass,[.76,.53,.13],[.76,2.3,.13],.024)
- rail(brass,[.76,2.3,.13],[.76,2.3,.52],.023)
- cylinder(iron,.76,2.28,.52,.16,.046,.16)
- for(const x of [.03,.865])box(iron,x,1.15,1,.025,2.29,.023)
- box(iron,.446,2.29,1,.867,.025,.025)
- const glass=new T.Mesh(new T.PlaneGeometry(.83,2.19),new T.MeshBasicMaterial({color:0x9acccc,transparent:true,opacity:.25,side:T.DoubleSide}))
- glass.position.set(.45,1.19,1);room.add(glass)
- box(oak,.273,.61,1.57,.511,.529,.846)
- // Ведёрко с педалью в углу под полотенцем.
- cylinder(iron,1.46,.038,2.34,.112,.04,.112)
- cylinder(milk,1.46,.182,2.34,.115,.26,.115)
- cylinder(iron,1.46,.314,2.34,.116,.011,.116)
- cylinder(sage,1.46,.328,2.34,.12,.021,.12)
- box(brass,1.46,.044,2.211,.08,.016,.059)
- box(rock,.29,.881,1.57,.535,.044,.799)
- for(const d of [-1,1]){
-  if(d>0)box(milk,.503,.96,1.57,.044,.137,.697)
-  box(milk,.326,.96,1.57+d*.329,.31,.137,.039)
- }
- box(milk,.121,.96,1.57,.1,.137,.697)
- box(linen,.302,.924,1.57,.36,.043,.62)
- cylinder(iron,.302,.948,1.57,.027,.009,.027)
- box(brass,.032,1.64,1.57,.059,1.16,.842)
- lamp(0xffe8ba,.069,2.23,1.57,.054,.024,.796)
- cylinder(iron,.119,1.036,1.57,.04,.016,.04)
- cylinder(iron,.119,1.133,1.57,.023,.191,.023)
- rail(iron,[.119,1.209,1.57],[.292,1.209,1.57],.019)
- cylinder(iron,.288,1.189,1.57,.019,.052,.019)
- cylinder(rock,.288,1.161,1.57,.016,.006,.016)
- rail(brass,[.119,1.243,1.57],[.119,1.243,1.661],.011)
- cylinder(iron,.119,1.233,1.57,.014,.026,.014)
- box(iron,1.185,1.12,2.468,.627,.025,.021)
- box(sage,1.19,.862,2.439,.473,.561,.047)
- for(const y of [.622,.64,.68])box(linen,1.19,y,2.412,.472,.01,.009)
- cylinder(pine,.121,1.11,1.804,.036,.163,.036)
- cylinder(brass,.121,1.204,1.804,.018,.036,.018)
- box(brass,.121,1.227,1.781,.022,.018,.068)
- box(milk,.117,.44,2.288,.216,.85,.401)
- soft(milk,.401,.269,2.279,.59,.381,.401)
- soft(milk,.426,.473,2.279,.564,.05,.41)
- // Окна и мебель соседних квартир.
+ const palette={pi,milk,sage,linen,clay,walnut}
+ const items=createInterior({...tools,...palette,lookingGlass},plan)
+ items.bathroom()
+ // Окна и балконы.
  function windowWall(a,b,sill){
   const x=(a+b)/2,w=b-a
   glassBlock(x)(x,6.79,w,sill,2.6)
@@ -342,141 +253,21 @@ function buildFlat(tools,plan){
    box(iron,u,.55,7.84,.044,1.1,.044)
   }
  }
- function wardrobe(left,count,color){
-  for(let i=0;i<count;i++){
-   const x=left+.28+i*.56
-   box(walnut,x,1.47,.29,.56,2.94,.58)
-   box(color,x,1.49,.593,.555,2.88,.036)
-   box(brass,x+(i%2?-.217:.217),1.18,.628,.014,.45,.03)
-  }
- }
- function doubleBed(x,accent){
-  const z=2.74
-  box(iron,x,.058,z+1.2,1.24,.116,1.88)
-  box(walnut,x,.28,z+1.2,1.55,.36,2.13)
-  soft(accent,x,.735,z+.094,1.584,1.23,.18)
-  soft(milk,x,.54,z+1.2,1.51,.23,2.08)
-  soft(linen,x,.648,z+1.47,1.49,.132,1.54)
-  cover(x,z,milk,.695,1.55,.765,.27)
-  cover(x,z,accent,1.68,.43,.794,.34,.027)
-  for(const d of [-1,1])tools.pillow(milk,x+d*.37,z+.46,d)
- }
- function kitchen(start,count,color){
-  const x=width-.33,z=start+count*.29
-  box(iron,x,.074,z,.55,.148,count*.58)
-  box(milk,x,.916,z,.66,.061,count*.58)
-  for(let i=0;i<count;i++){
-   const v=start+.29+i*.58
-   box(color,x,.499,v,.602,.774,.575)
-   box(brass,x-.322,.802,v,.028,.018,.25)
-   box(walnut,x+.122,2.173,v,.402,1.18,.574)
-   lamp(0xffdf9f,x+.1,1.564,v,.22,.018,.57)
-   for(let j=0;j<3;j++)for(let k=0;k<4;k++)
-    box(j%2===k%2?linen:cream,width-.014,1.049+j*.202,v+(k-1.5)*.145,.024,.199,.142)
-  }
-  const sink=start+.78,hob=start+count*.58-.43
-  box(iron,x,.95,sink,.426,.018,.54)
-  box(coal,x,.961,sink,.385,.009,.5)
-  cylinder(rock,x,.968,sink,.043,.006,.043)
-  cylinder(iron,x,.972,sink,.031,.005,.031)
-  for(const d of [-1,1]){
-   box(rock,x+d*.207,.969,sink,.022,.041,.54)
-   box(rock,x,.969,sink+d*.261,.417,.041,.02)
-  }
-  cylinder(iron,x+.02,1.222,sink,.018,.075,.018)
-  rail(iron,[x+.241,.947,sink],[x+.241,1.257,sink],.018)
-  rail(iron,[x+.241,1.257,sink],[x+.02,1.257,sink],.018)
-  box(coal,x,.96,hob,.545,.03,.582)
-  for(const d of [-1,1])cylinder(iron,x+.07*d,.979,hob+.13*d,.099,.008,.099)
-  box(iron,x-.31,.461,hob,.027,.554,.56)
-  box(coal,x-.33,.452,hob,.018,.361,.478)
-  box(brass,x-.354,.667,hob,.04,.022,.433)
-  for(const d of [-1,1])cylinder(brass,x-.34,.703,hob+d*.144,.028,.039,.028,pi/2)
-  pot(x,.95,start+1.29,.073)
- }
- function chair(x,z,d,color){
-  for(const a of [-1,1])for(const b of [-1,1])
-   rail(walnut,[x+a*.21,0,z+b*.205],[x+a*.168,.46,z+b*.163],.019)
-  soft(color,x,.446,z,.47,.09,.46)
-  soft(color,x,.69,z+d*.208,.466,.461,.084)
- }
- // У всех книг квартиры одна текстура корешков и одна сетка для надписей.
- const titles=['Тихая вода','Сады мира','Северный ветер','Лето в горах','Звёздная карта','Скетчи','Оливковая роща','За рекой',
-  'Ясень','История света','Городские птицы','Дальние берега','Дом у озера','Прогулки','Вечерний чай','Тёплый камень',
-  'Ветер в ивах','Атлас облаков','Письма','Жизнь растений','Дикие травы','Солнечная долина','Керамика','Путешествия',
-  'Маяк','Лесные тропы','Архитектура','Мир кошек','Полдень','Дневники','В тени дуба','Морские дали']
- const jackets=[0x954334,0x375e56,0x374758,0xe2c59b,0x754151,0xb46932,0x607873,0x455036,0x403234,0xd8ac63,0x5b6883]
- const vertices=[],uv=[]
- function book(id,x,y,z,w,h,d,yaw,tilt=0,printed=true){
-  const slot=id%titles.length,color=jackets[(slot*7+Math.floor(slot/5))%jackets.length]
-  const rotation=new T.Euler(0,yaw,tilt)
-  const point=(u,v,t)=>new T.Vector3(u,v,t).applyEuler(rotation).add(new T.Vector3(x,y,z))
-  const piece=(c,u,v,t,a,b,e)=>box(c,...point(u,v,t).toArray(),a,b,e,tilt,yaw)
-  piece(id%3?0xedd9ae:milk,0,0,0,w-.005,h-.007,d-.009)
-  for(const side of [-1,1])piece(color,side*(w-.0025)/2,0,0,.0025,h,d)
-  piece(color,0,0,d/2-.002,w-.004,h,.004)
-  if(id%7===2&&tilt>1)piece(clay,0,-h/2-.009,.016,.001,.029,.012)
-  if(!printed){
-   if(id%3===1)for(const v of [-.36,.36])piece(brass,0,h*v,d/2+.0006,w*.8,.003,.001)
-   return
-  }
-  for(const [a,b] of [[0,0],[1,0],[1,1],[0,0],[1,1],[0,1]]){
-   vertices.push(...point((a-.5)*w,(b-.5)*h,d/2+.0006).toArray())
-   uv.push((slot%4+.01+.98*(tilt>1?1-b:b))/4,1-(Math.floor(slot/4)+.04+.92*(tilt>1?1-a:a))/8)
-  }
- }
- function printSpines(){
-  if(!vertices.length)return
-  const canvas=document.createElement('canvas')
-  canvas.width=1024;canvas.height=512
-  const c=canvas.getContext('2d')
-  titles.forEach((title,i)=>{
-   c.save();c.translate(i%4*256,Math.floor(i/4)*64)
-   const color=jackets[(i*7+Math.floor(i/5))%jackets.length]
-   c.fillStyle='#'+color.toString(16);c.fillRect(0,0,256,64)
-   const gloss=c.createLinearGradient(0,0,0,64)
-   for(const [s,t] of [[0,'#160a0655'],[.35,'#ffeec51a'],[.8,'#00000010'],[1,'#00000077']])gloss.addColorStop(s,t)
-   c.fillStyle=gloss;c.fillRect(0,0,256,64)
-   c.fillStyle=color===0xe2c59b||color===0xd8ac63?'#352922':'#ffebba'
-   c.font=i%3?'bold 21px Georgia':'bold 17px Arial'
-   c.textAlign='center';c.textBaseline='middle'
-   c.fillText(i%3?title:title.toUpperCase(),132,33,178)
-   if(i%3===1)for(const x of [20,25,230,235])c.fillRect(x,8,2,48)
-   else {c.beginPath();c.arc(24,32,6,0,2*pi);c.fill()}
-   c.restore()
-  })
-  const map=new T.CanvasTexture(canvas);map.encoding=T.sRGBEncoding;map.anisotropy=4
-  const geo=new T.BufferGeometry()
-  geo.setAttribute('position',new T.Float32BufferAttribute(vertices,3))
-  geo.setAttribute('uv',new T.Float32BufferAttribute(uv,2))
-  geo.computeVertexNormals()
-  room.add(new T.Mesh(geo,new T.MeshLambertMaterial({map})))
- }
- function shelf(x,y,z,w){
-  box(walnut,x,y,z,w,.04,.254)
-  for(let i=0;i<10;i++)book(i,x-w*.44+i*.042,y+.02+(.19+i%4*.013)/2,z,.038,.19+i%4*.013,.173,0)
-  pot(x+w*.31,y+.021,z,.081)
- }
  // Последние три квартиры имеют общую мокрую зону и спальню слева.
- function compactPlan(divider,bed,fridge,front){
+ function compactPlan(divider,bed,fridgeZ,front){
+  const {wardrobe,fridge,kitchen,rug,doubleBed,pendant}=items
   partition(0,divider,divider-.588,2.6)
   box(cream,divider,1.5,4.72,.1,3,4.24)
   for(const d of [-1,1])box(walnut,divider+d*.061,.055,4.72,.022,.11,4.23)
   wardrobe(3.25,Math.floor((width-3.25)/.56),front)
-  const x=width-.34
-  box(walnut,x,1.14,fridge,.68,2.28,.675)
-  for(const [y,h] of [[.39,.66],[1.5,1.52]]){
-   box(front,x-.36,y,fridge,.04,h,.658)
-   box(brass,x-.39,y,fridge-.26,.023,h*.48,.024)
-  }
-  kitchen(fridge+.35,4,sage)
+  fridge(width-.34,fridgeZ,front,{handles:true})
+  kitchen(fridgeZ+.35,4,sage)
   rug(divider/2,4.22,divider-.24,2.73)
   doubleBed(bed,sage)
   for(const d of [-1,1])pendant(bed+d*.71,2.99,1.72,.101)
  }
- const interior=plan.furnish({...tools,book,compactPlan,vessel,glassBlock,bayWindow,balcony,windowWall,wardrobe,doubleBed,kitchen,chair,shelf,pi,milk,sage,linen,clay,walnut,partition,art,rug,pot,pendant,cup,lookingGlass})
- printSpines()
- tea.count=cups
+ const interior=plan.furnish({...tools,...palette,...items,compactPlan,glassBlock,bayWindow,balcony,windowWall,partition,lookingGlass})
+ items.finishItems()
  return {...interior,outlook,targets,reflect(pos){mirror(pos);interior.reflect?.(pos)}}
 }
 

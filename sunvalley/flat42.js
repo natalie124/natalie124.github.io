@@ -1,5 +1,7 @@
 // Ясень, № 42. Светлый дуб и терракота, кухня за отдельной дверью.
-function furnish42({book,panel,box,cylinder,rail,soft,lamp,cream,sage,oak,brass,iron,linen,milk,walnut,pi,art,pot,pendant,rug,cup,partition,balcony,windowWall,wardrobe,doubleBed,kitchen,chair,shelf}){
+function furnish42({book,panel,box,cream,sage,oak,linen,walnut,pi,art,pot,pendant,rug,
+ cup,partition,balcony,windowWall,wardrobe,doubleBed,kitchen,chair,
+ shelf,fridge,roundTable,armchair,floorLamp,plate}){
  partition(0,2.83,2.24,2.6)
  partition(2.83,5.55,3.52,2.15)
  box(cream,2.83,1.5,4.48,.1,3,4.66)
@@ -12,29 +14,18 @@ function furnish42({book,panel,box,cylinder,rail,soft,lamp,cream,sage,oak,brass,
  doubleBed(.94,sage)
  art(.934,1.992,2.665,0,.79,.949)
  // У окна кресло с низкими подлокотниками, торшер и стопка книг.
- const x=.765,z=5.93
- soft(0xdbac72,x,.303,z,.816,.54,.733)
- soft(0xe9c391,x,.531,z-.052,.655,.188,.624)
- soft(0xdbac72,x,.785,z+.266,.801,.835,.213)
- for(const d of [-1,1])soft(0xdbac72,x+.348*d,.574,z-.03,.135,.365,.644)
- soft(sage,x,.784,z+.094,.489,.372,.158,.08)
- cylinder(iron,1.316,.021,6.321,.157,.042,.157)
- rail(brass,[1.316,0,6.321],[1.316,1.657,6.321],.014)
- cylinder(linen,1.316,1.583,6.321,.188,.308,.188)
- lamp(0xffde9c,1.316,1.426,6.321,.19,.01,.19)
+ armchair(.765,5.93)
+ floorLamp(1.316,6.321)
  for(let i=0;i<3;i++)book(13+i,1.104,.766+i*.04,6.621,.04,.24,.17,pi+.094*i,pi/2)
  pot(.783,.746,6.626,.078)
  // Завтрак у окна.
  kitchen(2.26,5,cream)
- box(oak,5.085,1.114,5.595,.871,2.228,.764)
- for(const [y,h] of [[.375,.63],[1.463,1.522]])box(linen,4.638,y,5.595,.044,h,.742)
+ fridge(5.085,5.595,linen,{body:oak,w:0.871,h:2.228,d:0.764,door:0.044,inset:0.022,offset:0.447,panels:[[0.375,0.63],[1.463,1.522]]})
  shelf(4.45,1.684,2.329,.84)
- cylinder(oak,3.656,.759,5.23,.48,.057,.48)
- cylinder(walnut,3.656,.373,5.23,.098,.74,.098)
- cylinder(walnut,3.656,.03,5.23,.298,.06,.298)
+ roundTable(3.656,5.23,.48,{top:.759,thickness:.057,leg:walnut,post:.098,center:.373,foot:.298,bottom:.03,base:.06,height:.74})
  for(const d of [-1,1]){
   chair(3.656,5.23+d*.663,d,sage)
-  cylinder(milk,3.656,.796,5.23+d*.276,.131,.015,.131)
+  plate(3.656,.796,5.23+d*.276,.131,.015)
   cup(sage,3.866,.788,5.23+d*.171,.046,.094)
  }
  pot(3.55,.788,5.23,.069)
