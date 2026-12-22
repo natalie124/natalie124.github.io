@@ -97,8 +97,8 @@ function furnish41({book,room,part,catBed,curtain,leaf,cover,shade,glow,box,cyli
  pot(2.89,.55,5.13,.118);pot(4.69,0,5.98,.246)
  catBed(3.18,6.02)
  pendant(3.77,4.34,2.37,.34)
- // У глухой стены напротив кухни, в стороне от двери и обеденных стульев.
- const matX=5.445,matZ=3.46
+ // У стены между торцом гарнитура и шторой, вне прохода к балкону.
+ const matX=7.47,matZ=5.79
  soft(pine,matX,.007,matZ,.367,.014,.744)
  soft(sage,matX,.014,matZ,.345,.009,.721)
  const bowl=part(new T.LatheGeometry([[0,0],[.083,0],[.091,.005],[.104,.054],[.103,.059],
@@ -120,8 +120,8 @@ function furnish41({book,room,part,catBed,curtain,leaf,cover,shade,glow,box,cyli
    .064+.014*(1-i/82),matZ+.184+r*Math.sin(a),.009,.007,.009,a,a*2)
  }
  // Маленький след лапки посередине коврика.
- cylinder(milk,matX+.012,.019,matZ,.023,.002,.023)
- for(let i=-1.5;i<2;i++)cylinder(milk,matX-.023+i*i*.008,.019,matZ+i*.021,.009,.002,.009)
+ cylinder(milk,matX-.012,.019,matZ,.023,.002,.023)
+ for(let i=-1.5;i<2;i++)cylinder(milk,matX+.023-i*i*.008,.019,matZ+i*.021,.009,.002,.009)
  // Кухня с обеденным столом у балкона.
  for(let j=0;j<5;j++){
   const z=2.45+j*.59
