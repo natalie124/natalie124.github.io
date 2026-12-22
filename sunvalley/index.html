@@ -187,11 +187,12 @@ enterHall.onclick=async()=>{
  enterHall.disabled=true
  enterHall.textContent='Загружаем…'
  try{
-  if(!window.createLobby)await new Promise((resolve,reject)=>{
+  await Promise.all(['lobby','landing'].map(name=>new Promise((resolve,reject)=>{
+   if(window[name==='lobby'?'createLobby':'buildLanding'])return resolve()
    const script=document.createElement('script')
-   script.src='lobby.js';script.onload=resolve;script.onerror=reject
+   script.src=name+'.js';script.onload=resolve;script.onerror=reject
    document.head.append(script)
-  })
+  })))
   if(enterHall.hidden)return
   lobby??=createLobby()
   resumeClock=!!frame

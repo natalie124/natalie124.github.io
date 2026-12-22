@@ -41,14 +41,10 @@ function sheet(floor){
  label(12.6,18.12,'Д В О Р     /     25,20 × 15,50 м',.311,quiet,600)
  rect(0,6.84,22.24,1.82,shared,line,.1)
  label(8.53,7.84,'ОБЩИЙ КОРИДОР    ·    1,82 м',.31,quiet,600)
- let upper=0,lower=0
  const stair=25.2-flats.filter(f=>!f.street).reduce((sum,f)=>sum+f.width,0)
  for(const f of [...flats.slice(0,6),flats[7],flats[6]]){
   const {number:n,street,width:w,divider:d,entry:e,bathX:bx=0}=f
-  if(n===48)lower+=stair
-  const x=street?upper:lower
-  if(street)upper+=w
-  else lower+=w
+  const x=f.left
   dim(x,street?-1.69:17.13,w)
   svg+='<g transform="translate('+(street?x+w:x)+' '+(street?6.84:8.66)+') scale('+(street?'-1 -1':'1 1')+')">'
   function txt(a,b,s,size=.277,color=ink,bold=400){
@@ -67,11 +63,12 @@ function sheet(floor){
   if(n===46)path('M3.01 0H6.07V6.84H0V2.6H3.01Z',line,.11,fill)
   else rect(0,-(f.extension||0),w,6.84+(f.extension||0),fill,line,.11)
   if(n===47){
-   door(0,-e,-90);pane('M2.96 -1.86V-.32')
-   rect(.03,-4.32,.68,.675,paper)
-   txt(1.15,-3.21,'Кухня');txt(1.15,-2.79,'2,96 × 4,36',.227)
-   rect(2.29,-4.29,.59,2.28,'#faf4e8')
-   rect(2.36,-3.8,.42,.52,water)
+   door(0,-e,-90);pane('M'+w+' '+(f.sideWindow-.77)+'v1.54')
+   rect(2.33,-4.32,.61,.675,paper)
+   txt(1.15,-2.94,'Кухня');txt(1.15,-2.52,'2,96 × 4,36',.227)
+   rect(.04,-4.29,2.27,.59,'#faf4e8')
+   rect(2.31,-2.96,.61,1.46,paper)
+   rect(.53,-4.2,.52,.42,water)
    wall('M0 0H1.68')
   }else door(e,0)
   rect(bx,0,1.68,2.6,water,line,.086)
@@ -80,29 +77,29 @@ function sheet(floor){
   rect(bx+.054,1.16,.49,.78,paper,line,.03,.07)
   rect(bx+.07,2.075,.64,.37,paper,line,.03,.16)
   path('M'+(bx+1.68)+' 1.08v.92',paper,.131)
-  path('M'+(bx+1.78)+' .14v.96',wood,.056)
+  path('M'+(bx+1.68)+' .14v.94',wood,.037)
   const machine=(a,z)=>{rect(a-.305,z-.31,.61,.62,ink,ink,.01,.055);txt(a,z,'СМ',.219,paper,600)}
   if(f.laundry==='bath')machine(bx+.37,1.555)
   const tag=n===47?[2.32,1.59]:n===46?[5.38,1.64]:[e,1.39]
   rect(tag[0]-.428,tag[1]-.285,.856,.57,paper,'none',0,.13)
   txt(...tag,n+offset,.372,ink,700)
   if(n===42){
-   rect(3.99,0,1.56,1.69,shared,line,.098)
+   rect(3.99,0,1.56,2.15,shared,line,.098)
    path('M4.19 0h1.16',paper,.14)
    txt(4.77,.86,'Лифт',.292)
   }
   if(studio){
    const a=n===42?d:0,b=n===42?w:d
-   rect(a,4.05,b-a,2.79,shared,line,.098)
-   if(n===42)path('M5.55 4.24V6.5',shared,.23)
-   else path('M0 4.24V6.5',shared,.23)
-   txt((a+b)/2,5.41,n===42?'Коляски':'Почта')
+   rect(a,3.64,b-a,3.2,shared,line,.098)
+   if(n===42)path('M5.55 3.74V6.5',shared,.23)
+   else path('M0 3.74V6.5',shared,.23)
+   txt((a+b)/2,5.41,n===42?'Почта':'Скамья')
    txt(n===42?1.51:4.12,5.02,'Студия')
    rect(n===42?.09:4.76,2.71,.6,1.88,paper)
    if(n===42)machine(.395,3.723)
   }else{
    wall('M0 2.6H'+d)
-   if(n!==46)door(n===41?2.11:d-.588,2.6)
+   if(n!==46)door(({41:2.11,42:2.24,43:2.12,44:2.35,45:2.178,47:2.321})[n]??d-.588,2.6)
    if(n!==47){
     const hz=({41:2.03,42:2.15,44:1.8,45:1.78,46:2.6})[n]
     wall('M'+d+' '+(hz||2.6)+'V6.84')
@@ -136,24 +133,24 @@ function sheet(floor){
    txt((a+b)/2,7.413,'Балкон',.242,quiet)
   }
   if(n===47)balcony(0,w)
-  else if(n===42||n===44){balcony(0,d);bay(d,w,true)}
-  else{bay(0,d);balcony(d,w)}
+  else if(f.bayRight){balcony(0,d);bay(f.joint,w,true)}
+  else{bay(0,f.joint);balcony(d,w)}
   svg+='</g>'
  }
  const sx=13.25
  rect(sx,8.66,stair,6.84,shared,line,.11)
  path('M13.52 8.66H16.54',shared,.16)
- rect(13.36,9.69,2.16,3.68,shared)
- for(let j=1;j<12;j++)path('M13.36 '+(9.69+j*.306)+'h2.16',quiet,.019)
- path('M14.44 9.69V13.37')
- path('M13.9 12.97V9.93m-.13 .3l.13 -.3 .13 .3',ink,.044)
+ rect(13.25,8.66,2.25,3.64,shared)
+ for(let j=1;j<11;j++)path('M13.25 '+(8.66+j*.252)+'h2.25',quiet,.019)
+ path('M14.37 8.66V11.18')
+ path('M13.81 11.06V8.81m-.13 .3l.13 -.3 .13 .3',ink,.044)
  if(ground){
-  path('M13.25 12.91V15.22M'+(sx+stair)+' 12.91V15.22',shared,.23)
+  path('M13.25 12.41V15.22M'+(sx+stair)+' 12.41V15.22',shared,.23)
   path('M14.12 15.5H15.93',paper,.16)
   label(15,14.48,'Вестибюль',.31,ink,600)
   label(15,16.03,'↑ Вход',.315)
  }else{
-  path('M14.98 9.93V12.97m-.13 -.3l.13 .3 .13 -.3',ink,.044)
+  path('M14.98 8.81V11.06m-.13 -.3l.13 .3 .13 -.3',ink,.044)
   path('M13.61 15.5H16.46','#84afb4',.11)
   label(15,14.48,'Лестница',.31,ink,600)
  }

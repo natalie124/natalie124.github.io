@@ -15,7 +15,7 @@ function furnish41({book,catBed,curtain,box,cylinder,lamp,rail,iron,brass,cream,
   [1.72,1.37,4.39,1.35,1.05,6.48,69]
  ]
  const tv=lookingGlass(2.773,1.37,4.32,1.783,.967,0x191e23,512)
- for(const [x,z,len] of [[2.6,4.73,4.22],[5.16,4.42,4.84]]){
+ for(const [x,z,len] of [[2.6,4.435,4.81],[5.16,4.435,4.81]]){
   box(x===2.6?sage:cream,x,1.5,z,.1,3,len)
   for(const d of [-1,1])box(milk,x+d*.057,.055,z,.024,.11,len)
  }
@@ -49,7 +49,7 @@ function furnish41({book,catBed,curtain,box,cylinder,lamp,rail,iron,brass,cream,
   for(const d of [-1,1])curtain(x+d*.99,6.49,d)
  }
  // Эркер. У основания, подоконника и потолка общий скошенный угол.
- bayWindow(0,2.6)
+ bayWindow()
  box(rock,5.15,-.045,7.53,5.12,.12,1.43)
  for(let i=0;i<43;i++)box(iron,2.62+i*.12,.55,8.2,.022,1.1,.024)
  for(const y of [.11,1.1])box(iron,5.14,y,8.2,5.13,.049,.056)
@@ -101,7 +101,7 @@ function furnish41({book,catBed,curtain,box,cylinder,lamp,rail,iron,brass,cream,
  art(bedX,2.07,2.661,0,.866,.96)
  pot(1.2,1.417,2.8,.061)
  // Стол опирается на подоконник, передний край вынесен для коленей.
- const desk=1.37
+ const desk=1.445
  windowDesk(desk,6.48)
  pot(.876,.75,6.66,.095)
  // Кресло без подлокотников можно задвинуть под стол.
@@ -111,7 +111,7 @@ function furnish41({book,catBed,curtain,box,cylinder,lamp,rail,iron,brass,cream,
  // Чай на пробковой подставке.
  cylinder(walnut,1.721,.754,6.38,.073,.008,.073)
  cup(milk,1.721,.758,6.38,.046,.096,true)
- // Двухстворчатый шкаф между изножьем и шторой.
+ // Шкаф-купе между изножьем и шторой.
  sideWardrobe(.291,5.742)
  for(const [x,z] of [[2.6,1.3],[4.4,1.3],[6.6,1.3],[.81,1.2],[1.39,4.47],[6.45,3.2]]){
   cylinder(iron,x,2.968,z,.078,.062,.078)

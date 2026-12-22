@@ -1,128 +1,110 @@
-// Второй этаж, подъезд № 2. Ось X вдоль коридора, окно со стороны двора.
-function buildLanding({door,lift,box,cylinder,lamp,rail,panel,text,iron,brass,cream,oak,pine,coal,rock}){
- const pi=Math.PI,wall=1.28
+// Коридор и лестничный узел общие для вестибюля и жилого этажа.
+// Начало X под осью окна лестницы. Положительная Z направлена во двор.
+function buildLanding({flats,up,door,box,cylinder,lamp,rail,panel,text,iron,brass,cream,oak,pine,coal,rock}){
+ const pi=Math.PI,axis=14.96,base=up?0:-3.24,wall=.91
+ const left=-axis,right=flats.find(f=>f.extension).left-axis
+ const core=flats[1].right-axis,edge=flats[7].left-axis,shaft=core-1.56
  const views=[
-  [0,1.58,1.98,-.18,1.43,-2.6,73],
-  [-2.84,1.55,.28,-9.4,1.39,0,73],
-  [1.52,1.56,-.14,6.5,1.39,0,73],
-  [.16,1.55,1.21,-.04,1.3,4.44,65],
-  [-1.09,1.54,.44,-1.61,1.43,-2.74,59],
-  [-9.37,1.37,-.91,-10.08,1.15,1.08,65],
-  [-5.63,1.43,-.92,-6.52,1.14,1.08,65],
-  [-9.68,1.43,.91,-10.54,1.14,-1.08,65],
-  [-6.55,1.43,.91,-7.41,1.14,-1.08,65],
-  [-3.66,1.43,.91,-4.52,1.14,-1.08,65],
-  [5.12,1.43,.91,5.98,1.14,-1.08,65],
-  [5.74,1.43,-.91,6.6,1.14,1.08,65],
-  [2.33,1.43,-.91,3.19,1.14,1.08,65]
+  [-2.18,1.54,-.69,-1.27,1.37,1.24,91],
+  [-1.12,1.5,.05,-10.52,1.41,0,74],
+  [.71,1.5,.07,6.62,1.46,0,74],
+  [1.14,1.54,5.31,0,1.37,7.75,73],
+  [-2.87,1.52,-.75,shaft+.78,1.37,.91,76]
  ]
- // Керамогранит с тёмной окантовкой по сторонам коридора.
- box(0x736658,-2.1,-.09,0,19.8,.13,2.6)
- box(cream,-2.1,3.065,0,19.8,.13,2.6)
- for(let i=0;i<24;i++){
-  const x=-12+(i+.5)*.825
-  for(let j=-1;j<=1;j++)box([0xc9bfad,0xc0b5a2,0xc6bcae][(i+j+3)%3],x,-.016,.74*j,.821,.032,.736)
-  for(const s of [-1,1])box(0x70685e,x,-.016,s*1.201,.821,.032,.177)
- }
- function wallRun(a,b,s){
+ const lights=[-12.62,-8.54,-4.39,-.52,3.1,6.39].map(x=>[x,base])
+ const z=v=>base+v
+ const length=right-left,mid=(left+right)/2
+ box(cream,mid,3.066,base,length,.132,1.88)
+ box(rock,mid,-.067,base,length,.1,1.86)
+ for(let i=0;i<27;i++)for(const s of [-1,1])
+  box((i+s)%2?0xc6bcae:0xcac0af,left+length*(i+.5)/27,-.012,z(s*.455),length/27-.005,.024,.906)
+ for(const [a,b,s] of [[left,right,-1],[left,shaft,1],[edge,right,1]]){
   const x=(a+b)/2,w=b-a
-  box(cream,x,1.5,s*(wall+.07),w,3,.14)
-  box(iron,x,.061,s*1.263,w,.122,.04)
-  box(iron,x,2.944,s*1.222,w,.111,.119)
-  lamp(0xffdfa2,x,2.881,s*1.243,w,.017,.037)
+  box(cream,x,1.5,z(s*.98),w,3,.14)
+  box(iron,x,.055,z(s*.894),w,.11,.031)
+  box(iron,x,2.94,z(s*.86),w,.12,.1)
+  lamp(0xffe1b8,x,2.87,z(s*.85),w,.016,.038)
  }
- wallRun(-12,-3.4,-1);wallRun(3.4,7.8,-1)
- wallRun(-12,-1.4,1);wallRun(1.4,7.8,1)
- for(const [x,s] of [[-12,1],[7.8,-1]]){
-  box(pine,x,1.5,0,.12,3,2.68)
-  for(let j=-6;j<=6;j++)box(oak,x+s*.1,1.5,j*.156,.075,3,.065)
-  box(brass,x+s*.173,1.58,0,.08,1.72,1.2)
-  panel(x+s*.218,1.58,0,1.14,1.66,s*pi/2,c=>{
-   c.fillStyle='#e9d8b6';c.fillRect(0,0,1.14,1.66)
-   c.fillStyle='#cf884b';c.beginPath();c.arc(.71,.49,.25,0,pi*2);c.fill()
-   for(let k=0;k<4;k++){
-    c.fillStyle=['#aaa384','#788663','#426456','#244740'][k]
-    c.beginPath();c.moveTo(0,1.66)
-    for(let i=0;i<=80;i++)c.lineTo(i/70,.8+k*.193+.116*Math.cos(i*.076+k*2+s))
-    c.lineTo(1.14,1.66);c.fill()
-   }
-  })
- }
- for(const args of [[41,-10.26,1],[42,-6.52,1],[43,-10.54,-1],[44,-7.41,-1],[45,-4.52,-1],[46,5.98,-1],[47,6.6,1],[48,3.19,1]])door(...args)
- // Ниша лифта, лестница вверх и спуск к первому этажу.
- lift(2)
- box(cream,-3.457,1.5,-2.18,.116,3,1.82)
- box(cream,-1.59,3.074,-2.18,3.64,.14,1.83)
- box(rock,-1.59,-.064,-2.18,3.64,.12,1.79)
- box(pine,.18,1.31,-3.47,.13,6.2,4.41)
- box(cream,3.44,1.31,-3.47,.14,6.2,4.41)
- box(cream,1.82,1.31,-5.71,3.31,6.2,.13)
- box(cream,1.82,4.39,-3.47,3.31,.14,4.41)
- for(const s of [-1,1]){
-  box(rock,1.81,s*1.56-.09,-4.853,3.16,.18,1.575)
-  for(let j=0;j<10;j++){
-   const x=s>0?1.026:2.598,h=s*(j+1)*.156,z=-1.42-j*.28
-   box(rock,x,h-.118,z,1.56,.236,.286)
-   box(0xd0c6b6,x,h-.026,z,1.57,.052,.292)
-   box(iron,x,h+.001,z+.103,1.505,.003,.017)
-   for(const dx of [-.715,.715])box(iron,x+dx,h+.456,z,.035,.912,.035)
+ for(const x of [left,right])box(pine,x+Math.sign(x)*.06,1.5,base,.12,3,1.89)
+ for(let j=-5;j<=5;j++)box(oak,left+.04,1.5,z(j*.154),.075,3,.064)
+ panel(left+.084,1.54,base,1.04,1.45,pi/2,c=>{
+  c.fillStyle='#dfcfb2';c.fillRect(0,0,1.04,1.45)
+  c.fillStyle='#c0804b';c.beginPath();c.arc(.68,.39,.19,0,2*pi);c.fill()
+  for(let i=0;i<4;i++){
+   c.fillStyle=['#aaa384','#788663','#426456','#244740'][i]
+   for(let j=0;j<104;j++)c.fillRect(j/100,.65+.19*i+.09*Math.cos(j*.067+i*2),.012,1)
   }
-  // За площадкой марш разворачивается к соседнему этажу.
-  for(let j=0;j<10;j++){
-   const x=s>0?2.598:1.026,z=-3.94+j*.28,y=s*(1.56+(j+1)*.156)
-   box(rock,x,y-.124,z,1.56,.248,.28)
-   box(iron,x-s*.715,y+.46,z,.032,.92,.032)
-  }
-  rail(oak,[s>0?1.883:1.741,.92+s*1.716,-3.94],[s>0?1.883:1.741,.92+s*3.12,-1.42],.038)
-  for(const x of s>0?[.311,1.741]:[1.883,3.313])
-   rail(oak,[x,x<.5?1.076:.92,x<.5?-1.42:-1.14],[x,.92+s*1.56,-3.94],.038)
- }
- box(iron,1.826,.46,-1.15,.21,.92,.053)
- box(cream,1.82,3.73,-1.259,3.27,1.46,.11)
- box(cream,1.82,-1.12,-1.259,3.27,1.89,.11)
- box(pine,.185,1.5,-1.289,.67,3,.153)
- panel(.185,1.65,-1.203,.66,1.46,0,c=>{
-  text(c,'02',.33,.42,.442);text(c,'Э Т А Ж',.33,.772,.072,'#fff1d7','Arial')
-  text(c,'41 – 48',.33,1.128,.123)
  })
-
- // Окно над входным козырьком, с полупрозрачной рулонной шторой.
- box(rock,0,-.07,2.93,2.85,.134,3.29)
- box(cream,0,3.074,2.93,2.85,.14,3.29)
- for(const s of [-1,1]){
-  box(cream,s*1.46,1.5,2.94,.12,3,3.32)
-  box(cream,s*1.108,1.5,4.57,.705,3,.16)
-  box(iron,s*.754,1.47,4.459,.08,1.48,.122)
+ for(const f of flats){
+  const s=f.street?-1:1,x=f.doorX-axis,n=f.number-(up?0:8)
+  if(f.extension){
+   door(n,f.entry-wall,1,right,true)
+   views[f.view]=[right-1.63,1.36,0,right,1.21,wall-f.entry,72]
+  }else{
+   door(n,x,s,wall)
+   views[f.view]=[x-s*.31,1.33,-s*.54,x-s*.13,1.18,s*.89,91]
+  }
  }
- box(cream,0,.39,4.563,1.53,.78,.18)
- box(cream,0,2.57,4.563,1.53,.86,.18)
- for(const y of [.8,2.132])box(iron,0,y,4.46,1.56,.076,.124)
- box(iron,0,1.46,4.454,.048,1.32,.089)
- box(oak,0,.77,4.36,1.815,.079,.39)
- const pane=panel(0,1.47,4.511,1.5,1.38,pi,c=>{
-  const sky=c.createLinearGradient(0,0,0,1.38)
+ // Лифт открывается непосредственно в коридор.
+ const lift=shaft+.78
+ box(iron,lift,1.5,z(.999),1.56,3,.18)
+ for(const s of [-1,1]){
+  box(0x969993,lift+s*.257,1.11,z(.904),.506,2.22,.049)
+  box(brass,lift+s*.535,1.12,z(.87),.023,2.24,.06)
+  for(let j=0;j<3;j++)box(oak,lift+s*(.589+j*.076),1.5,z(.868),.05,3,.083)
+ }
+ box(brass,lift,2.24,z(.869),1.09,.025,.062)
+ box(coal,lift,2.53,z(.88),.55,.226,.075)
+ panel(lift,2.53,z(.837),.5,.2,pi,c=>text(c,up?'▲  2':'▲  1',.25,.102,.134,'#fff0b2','Arial'))
+ box(iron,lift+.665,1.22,z(.808),.152,.355,.04)
+ lamp(0xffdc92,lift+.665,1.22,z(.784),.072,.074,.012)
+ // Два встречных марша. Справа остаётся проход к входной двери и окну.
+ const back=up?7.75:4.55,span=back-wall
+ for(const [x,d] of [[core,-1],[edge,1]])box(cream,x+d*.06,1.5,z(wall+span/2),.12,3,span)
+ box(cream,.54,1.5,z(2.73),.11,3,3.64)
+ box(cream,-.584,1.5,z(4.49),2.19,3,.12)
+ box(cream,-.584,4.53,z(2.69),2.19,3,3.7)
+ const passage=edge-.595
+ box(cream,.595+passage/2,-.055,z(wall+span/2),passage,.11,span)
+ box(cream,.595+passage/2,3.064,z(wall+span/2),passage,.128,span)
+ for(const s of up?[1,-1]:[1]){
+  box(rock,-.61,s*1.56-.089,z(3.93),2.19,.178,1)
+  const x=s>0?-1.16:-.063
+  for(let i=0;i<10;i++){
+   const h=s*(i+1)*.156,v=z(1.036+i*.252)
+   box(rock,x,h-.12,v,1.068,.24,.254)
+   box(0xd0c6b6,x,h-.022,v,1.078,.044,.256)
+   box(iron,x,h+.001,v-.098,1.04,.003,.018)
+   box(iron,x+s*.495,h+.46,v,.032,.919,.032)
+   box(rock,-1.223-x,s*(1.56+(10-i)*.156)-.115,v,1.068,.23,.253)
+  }
+  rail(oak,[x+s*.495,.92+s*.156,z(1.036)],[x+s*.495,.92+s*1.56,z(3.304)],.037)
+ }
+ if(!up)box(pine,-.057,1.5,z(1),1.085,3,.18)
+ box(pine,.548,1.51,z(.95),.45,3,.14)
+ panel(.548,1.61,z(.872),.438,1.21,pi,c=>{
+  text(c,up?'02':'01',.219,.4,.282)
+  text(c,up?'41 – 48':'33 – 40',.219,.81,.102)
+ })
+ for(let i=0;i<11;i++){
+  const x=left+length*(i+.5)/11
+  cylinder(iron,x,2.984,base,.119,.03,.119)
+  lamp(0xffeaca,x,2.96,base,.144,.012,.144)
+ }
+ lights.push([1.19,z(2.68)],[-.81,z(2.47)])
+ if(!up)return {lights}
+ lights.push([0,6.37])
+ box(cream,(core+.595)/2,-.05,6.15,.595-core,.1,3.2)
+ box(cream,(core+.595)/2,3.064,6.15,.595-core,.128,3.2)
+ box(cream,0,1.5,7.82,3.69,3,.14)
+ for(const x of [-.77,0,.77])box(iron,x,1.47,7.678,.056,1.43,.1)
+ for(const y of [.77,2.17])box(iron,0,y,7.68,1.6,.065,.1)
+ box(oak,0,.733,7.61,1.8,.064,.38)
+ const pane=panel(0,1.47,7.726,1.54,1.4,pi,c=>{
+  const sky=c.createLinearGradient(0,0,0,1.4)
   for(const [t,col] of [[0,'#9bcce2'],[.48,'#f3e7c6'],[1,'#7b9768']])sky.addColorStop(t,col)
-  c.fillStyle=sky;c.fillRect(0,0,1.5,1.38)
-  for(let i=0;i<24;i++){
-   const x=.72+.82*Math.cos(i*8),y=1.21+.26*Math.sin(i*4)
-   const g=c.createRadialGradient(x,y,0,x,y,.32)
-   g.addColorStop(0,'#42663f80');g.addColorStop(1,'#42663f00')
-   c.fillStyle=g;c.fillRect(0,0,1.5,1.38)
-  }
-  c.fillStyle='#fff8e366';c.fillRect(0,0,1.5,1.38)
-  for(let j=0;j<115;j++)c.fillRect(0,j*.012,1.5,.003)
+  c.fillStyle=sky;c.fillRect(0,0,1.54,1.4)
+  for(let j=0;j<115;j++){c.fillStyle='#fff8e366';c.fillRect(0,j*.012,1.54,.003)}
  })
- box(rock,0,2.194,4.34,1.75,.105,.147)
- box(pine,0,.387,4.425,1.44,.529,.091)
- panel(0,.39,4.373,1.28,.42,pi,c=>{
-  text(c,'Ясень',.64,.15,.202)
-  text(c,'С О Л Н Е Ч Н А Я   Д О Л И Н А',.64,.335,.052,'#ebdab8','Arial')
- })
- for(let i=-5;i<=3;i++){
-  const x=i*2.12
-  cylinder(iron,x,2.984,0,.121,.035,.121)
-  lamp(0xffeaca,x,2.96,0,.151,.013,.151)
- }
- return {window:pane.material,lights:[[-10,0],[-6,0],[-2,-.38],[1.63,-2.51],[.15,3.12],[4,0],[7,0]],
-  views,labels:['Площадка','41–45','46–48','Окно','Лифт','№ 41','№ 42','№ 43','№ 44','№ 45','№ 46','№ 47','№ 48']}
+ return {window:pane.material,lights,views,labels:['Площадка','41–45','46–48','Окно','Лифт',...flats.map(f=>'№ '+f.number)]}
 }

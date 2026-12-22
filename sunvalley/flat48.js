@@ -2,7 +2,7 @@
 function furnish48({compactPlan,panel,pi,sage,linen,clay,balcony,bayWindow,chair,pendant,
  cup,pot,art,bookcase,openBook,plate,readingSeat,slattedTable}){
  compactPlan(2.802,.962,1.379,linen)
- bayWindow(0,2.802)
+ bayWindow()
  balcony(2.802,5.46,2.828,5.437,.71)
  // Мягкий подоконник, лампа и открытая книга.
  readingSeat(1.058,7.058)

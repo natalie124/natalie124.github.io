@@ -8,7 +8,7 @@ function furnish44({box,panel,oak,cream,linen,sage,walnut,partition,wardrobe,dou
  for(const d of [-1,1])box(oak,3+d*.06,.055,4.32,.022,.11,5.04)
  wardrobe(3.36,3,linen)
  balcony(0,3,.03,2.99,.68)
- bayWindow(3,5.53,true)
+ bayWindow()
  // Обеденный стол на одной опоре. Стулья обращены друг к другу.
  kitchen(2.615,4,sage)
  fridge(5.175,2.242,cream,{body:walnut,w:0.684,h:2.24,d:0.688,door:0.043,inset:0.02,offset:0.364,panels:[[0.388,0.66],[1.482,1.497]]})

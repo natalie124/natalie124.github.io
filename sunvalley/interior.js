@@ -134,6 +134,14 @@ function createInterior({
   for(const d of [-1,1])pillow(milk,x+d*.37,z+.46,d)
  }
  function kitchen(start,count,color,width=plan.width){
+  if(!plan.endKitchen)return runKitchen(start,count,color,width,box,cylinder,lamp,rail,pot)
+  // Поворот гарнитура на 90° вдоль задней стены торцевой кухни.
+  const turn=fn=>(c,x,y,z,w,h,d,rz=0)=>fn(c,z,y,-x,w,h,d,rz,pi/2)
+  const point=([x,y,z])=>[z,y,-x]
+  runKitchen(start,count,color,plan.extension,turn(box),turn(cylinder),turn(lamp),
+   (c,a,b,r)=>rail(c,point(a),point(b),r),(x,y,z,r)=>pot(z,y,-x,r))
+ }
+ function runKitchen(start,count,color,width,box,cylinder,lamp,rail,pot){
   const x=width-.33,z=start+count*.29
   const laundry=plan.laundry==='kitchen'
   if(laundry){
@@ -183,13 +191,14 @@ function createInterior({
  // По умолчанию фасад обращён по −X. Для каждой дверцы заданы высота центра и размер по вертикали.
  function fridge(x,z,front,{
   body=walnut,w=.68,h=2.28,d=.675,door=.04,inset=.017,offset=(w+door)/2,
-  handles=false,direction=-1,panels=[[.39,.66],[1.5,1.52]]
+  handles=false,across=false,direction=-1,panels=[[.39,.66],[1.5,1.52]]
  }={}){
-  box(body,x,h/2,z,w,h,d)
+  const piece=across?(c,u,v,t,a,b,l)=>box(c,x+t-z,v,z+x-u,l,b,a):box
+  piece(body,x,h/2,z,w,h,d)
   const face=x+direction*offset
   for(const [y,height] of panels){
-   box(front,face,y,z,door,height,d-inset)
-   if(handles)box(brass,face+direction*.03,y,z-.26,.023,height*.48,.024)
+   piece(front,face,y,z,door,height,d-inset)
+   if(handles)piece(brass,face+direction*.03,y,z-.26,.023,height*.48,.024)
   }
  }
  function roundTable(x,z,r,{
@@ -241,6 +250,14 @@ function createInterior({
   plate(0x858c8e,.051,.375,.196,.022,.113,.018)
  }
  function bathTub(){
+  // Экран со стороны лейки, вход через свободную половину борта.
+  const screen=new T.Mesh(new T.PlaneGeometry(.796,1.59),
+   new T.MeshBasicMaterial({color:0x90bfc4,transparent:true,opacity:.21,depthWrite:false,side:T.DoubleSide}))
+  screen.position.set(.432,1.37,.84)
+  room.add(screen)
+  for(const x of [.033,.831])box(iron,x,1.37,.84,.019,1.62,.025)
+  for(const y of [.569,2.171])box(iron,.432,y,.84,.815,.014,.024)
+  for(const y of [.79,1.94])box(brass,.052,y,.84,.073,.092,.04)
   const center=.816
   box(milk,center,.082,.484,1.58,.127,.788)
   for(const d of [-1,1]){
@@ -253,6 +270,7 @@ function createInterior({
   rail(brass,[1.19,.76,.16],[1.47,.76,.16],.039)
   rail(brass,[1.33,.76,.16],[1.33,.76,.362],.021)
   rail(brass,[1.33,.76,.362],[1.33,.706,.362],.021)
+  for(const y of [.84,2.12])rail(iron,[.365,y,.068],[.365,y,.14],.026)
   rail(iron,[.365,.76,.13],[.365,2.29,.13],.019)
   rail(iron,[.365,2.29,.13],[.365,2.29,.47],.019)
   cylinder(iron,.365,2.26,.47,.136,.038,.136)
@@ -367,12 +385,14 @@ function createInterior({
    soft(d<0?sage:0xb87746,x+.162,.699,z+d*.727,.249,.392,.414,.32)
   }
  }
- function armchair(x,z,color=0xdbac72){
-  soft(color,x,.303,z,.816,.54,.733)
-  soft(0xe9c391,x,.531,z-.052,.655,.188,.624)
-  soft(color,x,.785,z+.266,.801,.835,.213)
-  for(const d of [-1,1])soft(color,x+.348*d,.574,z-.03,.135,.365,.644)
-  soft(sage,x,.784,z+.094,.489,.372,.158,.08)
+ function armchair(x,z,color=0xdbac72,yaw=0){
+  const cushion=(c,X,y,Z,w,h,d)=>soft(c,x+(X-x)*Math.cos(yaw)+(Z-z)*Math.sin(yaw),y,
+   z-(X-x)*Math.sin(yaw)+(Z-z)*Math.cos(yaw),w,h,d,0,yaw)
+  cushion(color,x,.303,z,.816,.54,.733)
+  cushion(0xe9c391,x,.531,z-.052,.655,.188,.624)
+  cushion(color,x,.785,z+.266,.801,.835,.213)
+  for(const d of [-1,1])cushion(color,x+.348*d,.574,z-.03,.135,.365,.644)
+  cushion(sage,x,.784,z+.094,.489,.372,.158,.08)
  }
  function floorLamp(x,z,color=linen){
   cylinder(iron,x,.021,z,.157,.042,.157)
@@ -404,9 +424,11 @@ function createInterior({
   box(walnut,x,1.477,z,.578,2.954,1.024)
   box(iron,x+.291,.046,z,.021,.092,1.016)
   for(const d of [-1,1]){
-   box(color,x+.305,1.52,z+d*.255,.039,2.848,.506)
-   box(brass,x+.347,1.262,z+d*.053,.023,.524,.022)
-   for(const y of [1.028,1.496])box(brass,x+.334,y,z+d*.053,.038,.019,.018)
+   const face=x+.337+d*.025
+   box(color,face,1.52,z+d*.243,.038,2.848,.536)
+   box(brass,face+.02,1.27,z+d*.42,.006,.32,.028)
+   box(iron,face+.024,1.27,z+d*.42,.005,.299,.018)
+   for(const y of [.099,2.946])box(iron,face,y,z,.045,.016,1.024)
   }
  }
  function bookcase(x,z){

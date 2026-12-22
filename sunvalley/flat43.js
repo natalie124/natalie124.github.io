@@ -5,8 +5,8 @@ function furnish43({room,box,lamp,sage,brass,iron,linen,milk,walnut,pi,panel,pot
  partition(0,2.7,2.12,2.6)
  box(sage,2.7,1.5,4.71,.115,3,4.22)
  for(const d of [-1,1])box(walnut,2.7+d*.065,.062,4.71,.024,.124,4.22)
- wardrobe(4.33,5,sage)
- bayWindow(0,2.7)
+ wardrobe(4.33,3,sage)
+ bayWindow()
  balcony(2.7,5.71,2.62,7.87,.42)
  windowWall(5.71,7.88,.78)
  // Ореховые рейки и подсветка за спинкой кровати.
@@ -39,14 +39,14 @@ function furnish43({room,box,lamp,sage,brass,iron,linen,milk,walnut,pi,panel,pot
  // Столовая у кухни.
  kitchen(.97,6,sage)
  fridge(7.53,0.473,0x626567,{body:iron,w:0.692,h:2.212,d:0.829,door:0.031,inset:0.017,offset:0.357,panels:[[0.41,0.689],[1.487,1.431]]})
- diningTable(5.54,2.39)
+ diningTable(5.54,2.59)
  for(const d of [-1,1]){
-  plate(5.54,.803,2.39+d*.536,.151,.017)
-  cup(sage,5.8,.795,2.39+d*.489,.045,.086)
-  chair(5.54,2.39+d*1.03,d,sage)
-  pendant(5.54,2.39+d*.367,1.917,.18)
+  plate(5.54,.803,2.59+d*.536,.151,.017)
+  cup(sage,5.8,.795,2.59+d*.489,.045,.086)
+  chair(5.54,2.59+d*1.03,d,sage)
+  pendant(5.54,2.59+d*.367,1.917,.18)
  }
- pot(5.54,.795,2.39,.092)
+ pot(5.54,.795,2.59,.092)
  // Остекление кабинета, свободный проём 94 см со стороны дивана.
  for(const [x,z,w,d] of [[5.71,5.68,.033,2.24],[7.264,4.56,1.224,.033]]){
   for(const y of [.048,2.32,2.96])box(iron,x,y,z,w,.064,d)

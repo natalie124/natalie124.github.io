@@ -123,7 +123,7 @@ function buildFlat(tools,plan){
  }
  if(plan.sideWindow){
   // Окно в торце угловой кухни. Откосы оставляют сквозной проём.
-  const z=-1.087,x=width+.06
+  const z=plan.sideWindow,x=width+.06
   for(const [a,b] of [[-extension-.06,z-.77],[z+.77,6.9]])box(cream,x,1.5,(a+b)/2,.12,3,b-a)
   box(cream,x,.48,z,.12,.96,1.54)
   box(cream,x,2.8,z,.12,.4,1.54)
@@ -140,7 +140,10 @@ function buildFlat(tools,plan){
   box(cream,bathX,1.5,1.3,.1,3,2.6)
  }
  for(const [x,z,len] of [[1.68,.533,1.066],[1.68,2.312,.576]]){
-  box(cream,bathX+x,1.5,z,.1,3,len)
+  if(z<1){
+   // Кассета двери утоплена в перегородку, снаружи свободен вход.
+   for(const d of [-1,1])box(cream,bathX+x+d*.043,1.5,z,.014,3,len)
+  }else box(cream,bathX+x,1.5,z,.1,3,len)
   for(const d of [-1,1])box(milk,bathX+x+d*.057,.055,z,.024,.11,len)
  }
  function partition(a,b,mid,z){
@@ -156,9 +159,9 @@ function buildFlat(tools,plan){
  for(const z of [1.076,2.014])box(walnut,bathX+1.68,1.14,z,.146,2.28,.05)
  box(walnut,bathX+1.68,2.28,1.545,.148,.06,1)
  // Раздвижная дверь санузла сдвинута к входной стене.
- box(iron,bathX+1.77,2.34,1.055,.094,.057,2.04)
- box(oak,bathX+1.782,1.151,.593,.049,2.287,.977)
- box(iron,bathX+1.814,1.038,.991,.018,.215,.047)
+ box(iron,bathX+1.68,2.34,1.545,.114,.057,.946)
+ box(oak,bathX+1.683,1.151,.595,.045,2.287,.967)
+ box(iron,bathX+1.684,1.038,1.083,.042,.178,.009)
  function entrance(box,rail){
   const lock=entry-.425
   box(iron,entry,1.146,.049,1.25,2.292,.106)
@@ -216,10 +219,15 @@ function buildFlat(tools,plan){
   for(const y of [sill,2.13,2.602])box(iron,x,y,6.79,w,.066,.087)
   for(const u of [a+.035,x,b-.035])box(iron,u,(2.6+sill)/2,6.79,.066,2.6-sill,.089)
   rail(iron,[a,2.85,6.428],[b,2.85,6.428],.021)
-  for(const d of [-1,1])curtain(x+d*(w/2-.25),6.428,d)
+  for(const d of [-1,1])curtain(x+d*(w/2-.25),6.428,d,1,1.88)
  }
  // Один скос со стороны балкона, глухая стенка на стыке соседних эркеров.
- function bayWindow(left,right,reverse=false){
+ function bayWindow(){
+  const {bayRight:reverse,joint,divider}=plan
+  const left=reverse?joint:0,right=reverse?width:joint
+  // Простенок закрывает торец перегородки, даже если он смещён от скоса.
+  if(Math.abs(joint-divider)>.001)
+   box(cream,(joint+divider)/2,1.5,6.847,Math.abs(joint-divider),3,.115)
   const bay=reverse?[[left,6.8],[left+.82,7.62],[right,7.62],[right,6.8]]:
    [[left,6.8],[left,7.62],[right-.82,7.62],[right,6.8]]
   const mid=(left+right)/2,wBay=right-left,pane=glassBlock(mid)
@@ -233,17 +241,23 @@ function buildFlat(tools,plan){
   for(let i=1;i<bay.length;i++){
    const [a,b]=bay[i-1],[c,d]=bay[i]
    const w=Math.hypot(c-a,d-b),rot=-Math.atan2(d-b,c-a)
+   if(a===c){
+    box(cream,a,1.608,(b+d)/2,.075,2.016,w)
+    continue
+   }
    pane((a+c)/2,(b+d)/2,w,.63,2.586,rot)
    for(const y of [.63,2.11,2.586])
     box(iron,(a+c)/2,y,(b+d)/2,w,.062,.092,0,rot)
    if(w>1)box(iron,(a+c)/2,1.608,(b+d)/2,.057,2.016,.081,0,rot)
   }
   for(const [x,z] of bay)box(iron,x,1.608,z,.101,2.016,.101)
-  for(const d of [-1,1])curtain(mid+d*(wBay/2-.215),6.43,d,.79)
+  for(const d of [-1,1])curtain(mid+d*(wBay/2-.215),6.43,d,.79,plan.number===45?1.89:2.72)
   rail(iron,[left+.03,2.84,6.44],[right-.04,2.84,6.44],.023)
  }
  // Балконный блок с узкой дверью справа от подоконника.
  function balcony(a,b,left,right,sill){
+  if(plan.bayRight)b=Math.min(b,plan.joint)
+  else if(plan.joint)a=Math.max(a,plan.joint)
   const w=b-a,x=(a+b)/2,jamb=b-1.24,door=jamb+.94
   const ledge=(l,r,h)=>{
    box(cream,(l+r)/2,h/2,6.84,r-l,h,.15)
@@ -265,7 +279,7 @@ function buildFlat(tools,plan){
   rail(brass,[jamb+.055,1.12,6.722],[jamb+.055,1.12,6.658],.015)
   rail(brass,[jamb+.055,1.132,6.658],[jamb+.055,1.004,6.658],.012)
   rail(iron,[a,2.85,6.428],[b,2.85,6.428],.021)
-  for(const d of [-1,1])curtain(x+d*(w/2-.25),6.428,d)
+  for(const d of [-1,1])curtain(x+d*(w/2-.25),6.428,d,1,[44,46].includes(plan.number)?1.88:2.72)
   const span=right-left,mid=(left+right)/2
   for(const y of [-.07,3.05])box(rock,mid,y,7.38,span,.14,1.08)
   const fence=(x,z,dx,dz)=>{
@@ -495,11 +509,11 @@ function flatDecor(room){
   })
   occluders.push([new T.Matrix4().makeScale(.64,.12,.48).setPosition(x,.06,z)])
  }
- function curtain(x,z,side,fullness=1){
+ function curtain(x,z,side,fullness=1,drop=2.72){
   grid(cloth,0xede1c9,88,24,(u,v)=>{
    const a=u*10*pi+.37*Math.sin(v*4+u*3)
    const fold=Math.sin(a)
-   return [x+side*(u-.5)*(.36+.13*v)*fullness,2.775-v*(2.72+.018*fold),z+.056*fold+.012*Math.cos(a*2)+.025*v*v,.73-.27*fold]
+   return [x+side*(u-.5)*(.36+.13*v)*fullness,2.775-v*(drop+.018*fold),z+.056*fold+.012*Math.cos(a*2)+.025*v*v,.73-.27*fold]
   })
  }
  function cover(bedX,head,color,start,width,height,drop,overhang=0){
