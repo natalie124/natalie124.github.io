@@ -135,12 +135,20 @@ function createInterior({
  }
  function kitchen(start,count,color,width=plan.width){
   const x=width-.33,z=start+count*.29
-  box(iron,x,.074,z,.55,.148,count*.58)
+  const laundry=plan.laundry==='kitchen'
+  if(laundry){
+   washer(width-.63,start+1.45,-1,.016)
+   for(const [a,b] of [[0,1.14],[1.76,count*.58]])box(iron,x,.074,start+(a+b)/2,.55,.148,b-a)
+  }else box(iron,x,.074,z,.55,.148,count*.58)
   box(milk,x,.916,z,.66,.061,count*.58)
   for(let i=0;i<count;i++){
    const v=start+.29+i*.58
-   box(color,x,.499,v,.602,.774,.575)
-   box(brass,x-.322,.802,v,.028,.018,.25)
+   if(!laundry||i!==2){
+    const trim=laundry&&Math.abs(i-2)===1?.021:0
+    const center=v+(i-2)*trim/2
+    box(color,x,.499,center,.602,.774,.575-trim)
+    box(brass,x-.322,.802,center,.028,.018,.25)
+   }
    box(walnut,x+.122,2.173,v,.402,1.18,.574)
    lamp(0xffdf9f,x+.1,1.564,v,.22,.018,.57)
    for(let j=0;j<3;j++)for(let k=0;k<4;k++)
@@ -172,16 +180,16 @@ function createInterior({
   soft(color,x,.446,z,.47,.09,.46)
   soft(color,x,.69,z+d*.208,.466,.461,.084)
  }
- // Фасад обращён по −X. Для каждой дверцы заданы высота центра и размер по вертикали.
+ // По умолчанию фасад обращён по −X. Для каждой дверцы заданы высота центра и размер по вертикали.
  function fridge(x,z,front,{
   body=walnut,w=.68,h=2.28,d=.675,door=.04,inset=.017,offset=(w+door)/2,
-  handles=false,panels=[[.39,.66],[1.5,1.52]]
+  handles=false,direction=-1,panels=[[.39,.66],[1.5,1.52]]
  }={}){
   box(body,x,h/2,z,w,h,d)
-  const face=x-offset
+  const face=x+direction*offset
   for(const [y,height] of panels){
    box(front,face,y,z,door,height,d-inset)
-   if(handles)box(brass,face-.03,y,z-.26,.023,height*.48,.024)
+   if(handles)box(brass,face+direction*.03,y,z-.26,.023,height*.48,.024)
   }
  }
  function roundTable(x,z,r,{
@@ -202,7 +210,7 @@ function createInterior({
   for(const x of [.03,.865])box(iron,x,1.15,1,.025,2.29,.023)
   box(iron,.446,2.29,1,.867,.025,.025)
   const glass=new T.Mesh(new T.PlaneGeometry(.83,2.19),new T.MeshBasicMaterial({color:0x9acccc,transparent:true,opacity:.25,side:T.DoubleSide}))
-  glass.position.set(.45,1.19,1);room.add(glass)
+  glass.position.set(.45+(plan.bathX||0),1.19,1);room.add(glass)
  }
  function pedalBin(x,z,color=sage){
   cylinder(iron,x,.038,z,.112,.04,.112)
@@ -211,8 +219,49 @@ function createInterior({
   cylinder(color,x,.328,z,.12,.021,.12)
   box(brass,x,.044,z-.129,.08,.016,.059)
  }
+ // Узкая машина под столешницей. Слив раковины отведён за корпус.
+ function washer(x,z,dir,base){
+  const plate=(c,d,y,u,w,h,t)=>box(c,x+dir*d,base+y,z+dir*u,t,h,w)
+  const disc=(c,d,y,u,r,t)=>cylinder(c,x+dir*d,base+y,z+dir*u,r,t,r,pi/2)
+  plate(coal,-.239,.034,0,.564,.068,.425)
+  plate(0xebeae5,-.222,.431,0,.594,.778,.444)
+  plate(0xc6c9c8,.002,.683,0,.588,.006,.004)
+  plate(0xd1d4d3,.005,.752,-.192,.171,.107,.011)
+  plate(milk,.014,.782,-.192,.15,.018,.012)
+  disc(iron,.012,.753,-.017,.052,.024)
+  disc(0xe4e5e1,.028,.753,-.017,.044,.014)
+  plate(iron,.037,.785,-.017,.004,.019,.005)
+  plate(iron,.008,.752,.163,.196,.078,.017)
+  for(let k=0;k<3;k++)plate(0x95d5cf,.018,.752,.114+k*.042,.023,.008,.004)
+  disc(0xb6babc,.012,.375,0,.228,.025)
+  disc(iron,.033,.375,0,.216,.023)
+  disc(0x121e23,.048,.375,0,.173,.009)
+  disc(0x34464c,.054,.375,0,.149,.006)
+  disc(0x1c292f,.058,.361,.009,.128,.004)
+  plate(0x858c8e,.051,.375,.196,.022,.113,.018)
+ }
+ function bathTub(){
+  const center=.816
+  box(milk,center,.082,.484,1.58,.127,.788)
+  for(const d of [-1,1]){
+   box(milk,center+d*.745,.34,.484,.091,.452,.78)
+   box(milk,center,.34,.484+d*.349,1.405,.452,.082)
+  }
+  box(linen,center,.304,.88,1.564,.49,.015)
+  cylinder(iron,1.372,.15,.484,.036,.008,.036)
+  for(const x of [1.24,1.42])rail(iron,[x,.76,.065],[x,.76,.16],.028)
+  rail(brass,[1.19,.76,.16],[1.47,.76,.16],.039)
+  rail(brass,[1.33,.76,.16],[1.33,.76,.362],.021)
+  rail(brass,[1.33,.76,.362],[1.33,.706,.362],.021)
+  rail(iron,[.365,.76,.13],[.365,2.29,.13],.019)
+  rail(iron,[.365,2.29,.13],[.365,2.29,.47],.019)
+  cylinder(iron,.365,2.26,.47,.136,.038,.136)
+ }
  function washstand(){
-  box(oak,.273,.61,1.57,.511,.529,.846)
+  if(plan.laundry==='bath'){
+   washer(.52,1.57,1,.02)
+   for(const d of [-1,1])box(oak,.279,.437,1.57+d*.353,.51,.84,.079)
+  }else box(oak,.273,.61,1.57,.511,.529,.846)
   box(rock,.29,.881,1.57,.535,.044,.799)
   for(const d of [-1,1]){
    if(d>0)box(milk,.503,.96,1.57,.044,.137,.697)
@@ -240,12 +289,13 @@ function createInterior({
   soft(milk,.426,.473,2.279,.564,.05,.41)
  }
  function bathroom(){
-  // Санузел с душем.
+  // Общая облицовка и узлы подключения.
   for(let i=0;i<4;i++)for(let j=0;j<6;j++)
    box((i+j)%2?rock:0xb3a899,.205+i*.41,.009,.213+j*.43,.406,.017,.426)
   for(let i=0;i<13;i++)for(let j=0;j<6;j++)box([sage,0x799488,0x728d82][(i*7+j)%3],.065+i*.124,.25+j*.5,.042,.122,.497,.065)
   for(let j=0;j<5;j++)for(let i=0;i<4;i++)box((i+j)%2?0xdacfbf:0xe1d7c6,.01,.3+j*.6,.32+i*.64,.019,.597,.636)
-  shower()
+  if(plan.tub)bathTub()
+  else shower()
   pedalBin(1.46,2.34)
   washstand()
   box(iron,1.185,1.12,2.468,.627,.025,.021)
@@ -718,7 +768,7 @@ function createInterior({
   // Кухня и техника
   kitchen,stoneKitchen,fridge,laptop,wideLaptop,desktopPC,mediaUnit,recordCabinet,
   // Санузел
-  bathroom,shower,pedalBin,washstand,toilet,
+  bathroom,washer,bathTub,shower,pedalBin,washstand,toilet,
   // Освещение, декор и питомцы
   pendant,floorLamp,tieredPendant,plate,cup,pot,art,landscape,rug,book,openBook,
   easel,paintBrushes,litterTray,feedingMat,

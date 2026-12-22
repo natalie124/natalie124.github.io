@@ -2,7 +2,7 @@
 function buildFlat(tools,plan){
  const {room,part,curtain,box,rail,iron,brass,cream,oak,coal,rock}=tools
  const pi=Math.PI,milk=0xfff6e4,sage=plan.accent||0x779184,linen=0xdbcbb5,clay=0xbb6543,walnut=0x875739
- const {width,entry}=plan
+ const {width,entry,bathX=0,extension=0}=plan
  // Снимаем двор во всех направлениях: у самого стекла видны и небо, и боковые корпуса.
  const target=new T.WebGLCubeRenderTarget(innerWidth<720?512:896)
  const outside=new T.CubeCamera(.15,5000,target) // Небесная сфера квартала имеет радиус 4200 м.
@@ -102,7 +102,7 @@ function buildFlat(tools,plan){
    last.copy(pos);reflectedHour=lastHour
   }
  }
- const mirror=lookingGlass(.068,1.64,1.57,.808,1.116,0xcddad6,384)
+ const mirror=lookingGlass(bathX+.068,1.64,1.57,.808,1.116,0xcddad6,384)
  const plank=[0xb9875d,0xbf9269,0xb88960,0xc39770,0xc19165]
  box(walnut,width/2,-.056,3.42,width+.1,.08,6.94)
  for(let i=0;i<Math.ceil(width/.193);i++){
@@ -113,22 +113,35 @@ function buildFlat(tools,plan){
   }
  }
  box(cream,width/2,3.04,3.42,width+.15,.08,6.98)
- box(cream,-.06,1.5,3.42,.12,3,6.96)
+ box(cream,-.06,1.5,3.42-extension/2,.12,3,6.96+extension)
+ if(extension){
+  box(cream,width/2,1.5,-extension-.06,width+.12,3,.12)
+  box(cream,width/2,3.04,-extension/2,width+.15,.08,extension)
+  box(walnut,width/2,-.056,-extension/2,width+.1,.08,extension)
+  for(let i=0;i<Math.ceil(width/.193);i++)for(let j=0;j<3;j++)
+   box(plank[(i*7+j)%5],(i+.5)*.193,-.009,-(j+.5)*extension/3,.191,.018,extension/3-.003)
+ }
  if(plan.sideWindow){
   // Окно в торце угловой кухни. Откосы оставляют сквозной проём.
-  const z=1.55,x=width+.06
-  for(const [a,b] of [[-.06,.78],[2.32,6.9]])box(cream,x,1.5,(a+b)/2,.12,3,b-a)
+  const z=-1.087,x=width+.06
+  for(const [a,b] of [[-extension-.06,z-.77],[z+.77,6.9]])box(cream,x,1.5,(a+b)/2,.12,3,b-a)
   box(cream,x,.48,z,.12,.96,1.54)
   box(cream,x,2.8,z,.12,.4,1.54)
   box(oak,width-.045,.96,z,.32,.05,1.54)
   for(const y of [1,2.18,2.57])box(iron,x,y,z,.084,.063,1.54)
-  for(const u of [.81,z,2.29])box(iron,x,1.79,u,.087,1.61,.062)
+  for(const u of [z-.74,z,z+.74])box(iron,x,1.79,u,.087,1.61,.062)
   glassBlock(z,true)(x,z,1.54,1,2.57,pi/2)
  }else box(cream,width+.06,1.5,3.42,.12,3,6.96)
- box(cream,width/2,1.5,-.06,width+.02,3,.12)
+ if(extension)box(cream,.863,1.5,-.06,1.726,3,.12)
+ else box(cream,width/2,1.5,-.06,width+.02,3,.12)
+ if(bathX){
+  // Торцевая кухня соседней квартиры занимает вырез до начала спальни.
+  box(cream,bathX/2,1.5,1.3,bathX,3,2.6)
+  box(cream,bathX,1.5,1.3,.1,3,2.6)
+ }
  for(const [x,z,len] of [[1.68,.533,1.066],[1.68,2.312,.576]]){
-  box(cream,x,1.5,z,.1,3,len)
-  for(const d of [-1,1])box(milk,x+d*.057,.055,z,.024,.11,len)
+  box(cream,bathX+x,1.5,z,.1,3,len)
+  for(const d of [-1,1])box(milk,bathX+x+d*.057,.055,z,.024,.11,len)
  }
  function partition(a,b,mid,z){
   for(const [u,v] of [[a,mid-.46],[mid+.46,b]]){
@@ -139,47 +152,60 @@ function buildFlat(tools,plan){
   for(const d of [-1,1])box(walnut,mid+d*.46,1.15,z,.056,2.3,.156)
   box(walnut,mid,2.28,z,.976,.054,.156)
  }
- box(cream,1.68,2.64,1.545,.1,.72,.96)
- for(const z of [1.076,2.014])box(walnut,1.68,1.14,z,.146,2.28,.05)
- box(walnut,1.68,2.28,1.545,.148,.06,1)
+ box(cream,bathX+1.68,2.64,1.545,.1,.72,.96)
+ for(const z of [1.076,2.014])box(walnut,bathX+1.68,1.14,z,.146,2.28,.05)
+ box(walnut,bathX+1.68,2.28,1.545,.148,.06,1)
  // Раздвижная дверь санузла сдвинута к входной стене.
- box(iron,1.77,2.34,1.055,.094,.057,2.04)
- box(oak,1.782,1.151,.593,.049,2.287,.977)
- box(iron,1.814,1.038,.991,.018,.215,.047)
- const lock=entry-.425
- box(iron,entry,1.146,.049,1.25,2.292,.106)
- box(0x101617,entry,1.117,.105,1.125,2.234,.025)
- box(walnut,entry,1.108,.138,1.04,2.145,.064)
- for(const d of [-1,1])box(iron,entry+d*.574,1.123,.135,.073,2.246,.077)
- box(iron,entry,2.24,.135,1.22,.079,.077)
- box(iron,entry,.017,.12,1.109,.034,.208)
- box(0x938572,entry,.035,.193,1.065,.007,.055)
- box(0x382518,entry+.372,1.108,.172,.245,2.14,.008)
- for(let i=0;i<10;i++)box(i%2?0x815337:0x77492e,entry+.264+i*.024,1.108,.18,.018,2.14,.014)
- box(brass,entry+.246,1.108,.176,.009,2.14,.016)
- // Глазок с откинутой крышкой.
- const disk=(color,x,y,z,r,d)=>rail(color,[x,y,z],[x,y,z+d],r)
- disk(coal,entry,1.56,.169,.023,.009)
- disk(brass,entry,1.56,.177,.02,.008)
- disk(0x131f24,entry,1.56,.184,.013,.004)
- disk(0x95bbbf,entry-.003,1.565,.188,.003,.001)
- disk(brass,entry+.021,1.576,.17,.005,.018)
- disk(iron,entry+.043,1.57,.181,.02,.006)
- // Рычаг с деревянной вставкой и поворотная вертушка цилиндра.
- for(const y of [.928,1.062]){
-  disk(coal,lock,y,.169,.038,.013)
-  disk(brass,lock,y,.181,.031,.006)
-  disk(iron,lock,y,.187,.022,.004)
+ box(iron,bathX+1.77,2.34,1.055,.094,.057,2.04)
+ box(oak,bathX+1.782,1.151,.593,.049,2.287,.977)
+ box(iron,bathX+1.814,1.038,.991,.018,.215,.047)
+ function entrance(box,rail){
+  const lock=entry-.425
+  box(iron,entry,1.146,.049,1.25,2.292,.106)
+  box(0x101617,entry,1.117,.105,1.125,2.234,.025)
+  box(walnut,entry,1.108,.138,1.04,2.145,.064)
+  for(const d of [-1,1])box(iron,entry+d*.574,1.123,.135,.073,2.246,.077)
+  box(iron,entry,2.24,.135,1.22,.079,.077)
+  box(iron,entry,.017,.12,1.109,.034,.208)
+  box(0x938572,entry,.035,.193,1.065,.007,.055)
+  box(0x382518,entry+.372,1.108,.172,.245,2.14,.008)
+  for(let i=0;i<10;i++)box(i%2?0x815337:0x77492e,entry+.264+i*.024,1.108,.18,.018,2.14,.014)
+  box(brass,entry+.246,1.108,.176,.009,2.14,.016)
+  // Глазок с откинутой крышкой.
+  const disk=(color,x,y,z,r,d)=>rail(color,[x,y,z],[x,y,z+d],r)
+  disk(coal,entry,1.56,.169,.023,.009)
+  disk(brass,entry,1.56,.177,.02,.008)
+  disk(0x131f24,entry,1.56,.184,.013,.004)
+  disk(0x95bbbf,entry-.003,1.565,.188,.003,.001)
+  disk(brass,entry+.021,1.576,.17,.005,.018)
+  disk(iron,entry+.043,1.57,.181,.02,.006)
+  // Рычаг с деревянной вставкой и поворотная вертушка цилиндра.
+  for(const y of [.928,1.062]){
+   disk(coal,lock,y,.169,.038,.013)
+   disk(brass,lock,y,.181,.031,.006)
+   disk(iron,lock,y,.187,.022,.004)
+  }
+  disk(brass,lock,.928,.19,.014,.02)
+  box(brass,lock,.928,.218,.018,.054,.021,-.32)
+  disk(brass,lock,1.062,.19,.016,.06)
+  box(brass,lock+.067,1.062,.251,.16,.027,.026)
+  box(0x483328,lock+.072,1.062,.265,.113,.015,.005)
+  box(brass,lock+.14,1.062,.237,.018,.026,.032)
  }
- disk(brass,lock,.928,.19,.014,.02)
- box(brass,lock,.928,.218,.018,.054,.021,-.32)
- disk(brass,lock,1.062,.19,.016,.06)
- box(brass,lock+.067,1.062,.251,.16,.027,.026)
- box(0x483328,lock+.072,1.062,.265,.113,.015,.005)
- box(brass,lock+.14,1.062,.237,.018,.026,.032)
+ if(extension){
+  const turn=([x,y,z])=>[z,y,-x]
+  entrance((c,x,y,z,w,h,d,rz=0)=>box(c,z,y,-x,d,h,w,0,0,-rz),
+   (c,a,b,r)=>rail(c,turn(a),turn(b),r))
+ }else entrance(box,rail)
  const palette={pi,milk,sage,linen,clay,walnut}
  const items=createInterior({...tools,...palette,lookingGlass},plan)
- items.bathroom()
+ if(bathX){
+  const shift=fn=>(c,x,...rest)=>fn(c,x+bathX,...rest)
+  const point=([x,y,z])=>[x+bathX,y,z]
+  createInterior({...tools,...palette,box:shift(box),lamp:shift(tools.lamp),
+   cylinder:shift(tools.cylinder),soft:shift(tools.soft),
+   rail:(c,a,b,r)=>rail(c,point(a),point(b),r)},plan).bathroom()
+ }else items.bathroom()
  // Окна и балконы.
  function windowWall(a,b,sill){
   const x=(a+b)/2,w=b-a
@@ -273,7 +299,8 @@ function buildFlat(tools,plan){
 
 // Материалы и освещение только для квартиры. Воксели хранят плотность
 // ближайших поверхностей на двух масштабах, в том числе за пределами кадра.
-function flatFinish(room,batches,cube,occluders){
+function flatFinish(room,batches,cube,occluders,extension=0){
+ const depth=8+extension
  // Вид отделки задаём для каждого экземпляра, включая предметы в общей партии.
  const wood=new Set([0xb77e50,0x875739,0x986740,0x815337,0x77492e,0x483328,0x382518,0xb9875d,0xbf9269,0xb88960,0xc39770,0xc19165])
  for(const [g,items] of batches){
@@ -296,7 +323,7 @@ function flatFinish(room,batches,cube,occluders){
    const x0=Math.max(0,Math.floor(a.x*16)),x1=Math.min(N,Math.ceil(b.x*16))
    if(x1<=x0)continue
    for(let y=Math.max(0,Math.floor(a.y*16));y<Math.min(H,b.y*16);y++)
-    for(let z=Math.max(0,Math.floor(a.z*16));z<Math.min(N,b.z*16);z++){
+    for(let z=Math.max(0,Math.floor((a.z+extension)*N/depth));z<Math.min(N,(b.z+extension)*N/depth);z++){
      const i=y*layer+z*N
      volume.fill(1,i+x0,i+x1)
     }
@@ -378,7 +405,7 @@ function flatFinish(room,batches,cube,occluders){
      return texture2D(density,(xz+vec2(mod(n,8.),floor(n/8.)))/vec2(8.,6.)).rg;
     }
     vec2 occupancy(vec3 p){
-     vec2 xz=clamp(p.xz*.125,vec2(.004),vec2(.996));
+     vec2 xz=clamp(vec2(p.x*.125,(p.z+${extension.toFixed(3)})/${depth.toFixed(3)}),vec2(.004),vec2(.996));
      float y=clamp(p.y*16.-.5,0.,46.99);
      return mix(sliceAt(xz,floor(y)),sliceAt(xz,floor(y)+1.),fract(y));
     }

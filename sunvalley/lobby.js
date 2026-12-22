@@ -1,3 +1,16 @@
+function yasenSection(){
+ return [
+  {number:41,divider:2.6,tub:true,laundry:'bath',view:5,width:7.7,entry:4.43,x:-4.7},
+  {number:42,divider:2.83,tub:false,laundry:'kitchen',view:6,width:5.55,entry:2.63,x:-10.1,accent:0xb57254},
+  {number:43,divider:2.7,tub:true,laundry:'kitchen',view:7,width:7.88,entry:3.71,x:-4.42,street:true,accent:0x496579},
+  {number:44,divider:3,tub:false,laundry:'bath',view:8,width:5.53,entry:2.69,x:-10.26,street:true,accent:0x66704a},
+  {number:45,divider:2.75,tub:true,laundry:'kitchen',view:9,width:5.72,entry:2.64,x:-13.315,street:true,accent:0x986578},
+  {number:46,divider:2.84,tub:false,laundry:'bath',view:10,width:6.07,entry:5.27,bathX:3.01,x:-18.4,street:true,accent:0x326c69},
+  {number:47,divider:2.96,tub:false,laundry:'bath',view:11,width:2.96,entry:.86,extension:4.36,x:-25.75,sideWindow:true,accent:0xb77633},
+  {number:48,divider:2.802,tub:true,laundry:'bath',view:12,width:5.46,entry:2.59,x:-13.7,accent:0x617591}
+ ]
+}
+
 // Этажи Ясеня используют одну камеру и одну панель навигации.
 function createLobby(){
  const eye=new T.PerspectiveCamera(68,1,.025,32)
@@ -32,16 +45,7 @@ function createLobby(){
 
  const labels=keys.map(k=>k.textContent),changeFloor=$('.hall-level')
  const enterFlat=$('.flat-enter')
- const apartments=[
-  {number:41,view:5,width:7.7,entry:4.43,x:-4.7},
-  {number:42,view:6,width:5.55,entry:2.63,x:-10.1,accent:0xb57254},
-  {number:43,view:7,width:7.88,entry:3.71,x:-4.42,street:true,accent:0x496579},
-  {number:44,view:8,width:5.53,entry:2.69,x:-10.26,street:true,accent:0x66704a},
-  {number:45,view:9,width:5.72,entry:2.64,x:-13.315,street:true,accent:0x986578},
-  {number:46,view:10,width:5.92,entry:2.61,x:-18.4,street:true,accent:0x326c69},
-  {number:47,view:11,width:5.36,entry:2.58,x:-18.4,sideWindow:true,accent:0xb77633},
-  {number:48,view:12,width:5.46,entry:2.59,x:-13.7,accent:0x617591}
- ]
+ const apartments=yasenSection()
  let chosen=apartments[0]
  let upper=null,current=null,flat=null
  function show(floor,i=0){
@@ -282,7 +286,7 @@ function createLobby(){
    const decor=flatDecor(room)
    floor=buildFlat({room,part,...decor,shade:part(new T.CylinderGeometry(.39,1,1,32)),glow:part(globe),box,cylinder,lamp,rail,panel,text,iron,brass,cream,oak,pine,coal,rock},{...plan,furnish:window['furnish'+plan.number]})
    floor.plan=plan
-   const setup=flatFinish(room,batches,cube,decor.occluders)
+   const setup=flatFinish(room,batches,cube,decor.occluders,plan.extension)
    floor.textures=setup.textures
    floor.refresh=setup.refresh
    floor.surface=setup.material('hard')

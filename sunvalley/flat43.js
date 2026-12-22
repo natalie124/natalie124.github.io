@@ -1,12 +1,12 @@
 // Ясень, № 43. Кухня-гостиная и кабинет у окна на улицу.
 function furnish43({room,box,lamp,sage,brass,iron,linen,milk,walnut,pi,panel,pot,pendant,
- rug,cup,partition,balcony,windowWall,wardrobe,doubleBed,kitchen,chair,
+ rug,cup,partition,balcony,bayWindow,windowWall,wardrobe,doubleBed,kitchen,chair,
  fridge,twoSeatSofa,desktopPC,officeDesk,plate,diningTable,coffeeTable}){
  partition(0,2.7,2.12,2.6)
  box(sage,2.7,1.5,4.71,.115,3,4.22)
  for(const d of [-1,1])box(walnut,2.7+d*.065,.062,4.71,.024,.124,4.22)
  wardrobe(4.33,5,sage)
- windowWall(0,2.7,.69)
+ bayWindow(0,2.7)
  balcony(2.7,5.71,2.62,7.87,.42)
  windowWall(5.71,7.88,.78)
  // Ореховые рейки и подсветка за спинкой кровати.
@@ -18,7 +18,7 @@ function furnish43({room,box,lamp,sage,brass,iron,linen,milk,walnut,pi,panel,pot
  pendant(1.976,3.03,1.714,.153)
  // Дополнительные секции хранения слева от входной двери.
  wardrobe(1.91,2,linen)
- pot(1.825,.716,6.626,.084)
+ pot(1.49,.601,7.076,.084)
  // Диван, столик и графика на синей стене.
  rug(4.111,4.84,2.284,2.477)
  twoSeatSofa(3.23,4.79)
@@ -71,7 +71,7 @@ function furnish43({room,box,lamp,sage,brass,iron,linen,milk,walnut,pi,panel,pot
   labels:['Прихожая','Гостиная','Кухня','Спальня','Кабинет','Санузел','Балкон','Вход'],
   views:[[3.61,1.48,.58,4.71,1.09,3.97,76],[5.319,1.45,3.061,3.49,1.13,4.97,74],
    [3.245,1.437,2.83,6.47,1.17,2.011,73],[1.91,1.45,6.02,.79,1.14,3.04,68],
-   [6.19,1.455,4.685,6.817,1.12,6.064,74],[1.57,1.45,1.91,.31,1.12,1.18,84],
+   [6.19,1.455,4.685,6.817,1.12,6.064,74],[1.60,1.412,1.91,.33,.923,1.31,86],
    [4.832,1.52,7.19,7.382,.817,8.728,76],[3.51,1.474,2.8,3.75,1.09,.18,68]],
   lights:[[.82,1.17],[3.19,1.43],[5.65,1.48],[6.82,3.07],[1.04,4.22],[1.18,6.22],[4.19,4.17],[4.04,6.28],[6.82,6.03]]
  }

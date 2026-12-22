@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="ru"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ясень · Планы второго подъезда</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#e8ebe6;color:#203f38;font:15px Arial,sans-serif}
+nav{display:flex;justify-content:center;gap:6px;padding:15px;flex-wrap:wrap}
+button,a{border:0;border-radius:22px;background:white;color:inherit;padding:10px 16px;font:inherit;cursor:pointer;text-decoration:none}
+button[aria-pressed=true]{background:#21483e;color:white}
+article{display:none;margin:auto;background:#fffef9;max-width:1350px}
+article.active{display:block}
+svg{display:block;width:100%}
+main{overflow:auto}
+@media screen and (max-width:850px){article{min-width:900px}}
+@page{size:A3 landscape;margin:0}
+@media print{nav{display:none}article{display:block;max-width:none;break-after:page}article:last-child{break-after:auto}main{overflow:visible}}
+</style>
+<nav><button>1 этаж</button><button>2 этаж</button><button>3 этаж</button><button>4 этаж</button>
+<a href="plan.jpg">Исходный чертёж</a><button onclick="window.print()">Печать</button></nav>
+<main></main>
+<script src="lobby.js"></script>
+<script>
+function sheet(floor){
+ const ground=floor===1,flats=yasenSection(),offset=8*(floor-2)
+ const ink='#20423b',line='#37534c',quiet='#536961',paper='#fffef9',water='#c3dfde',shared='#e7ece5',wood='#ce8651'
+ const colors=['#efe1c8','#e0ead8','#e6e5d5','#f4dfcc','#e5e9d4','#f1decf','#e8e1ed','#f2e6c8']
+ let svg='<svg viewBox="0 0 35 24.75" xmlns="http://www.w3.org/2000/svg" font-family="Arial" text-anchor="middle">'
+ const rect=(x,y,w,h,fill=paper,stroke=line,t=.04,r=0)=>svg+='<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="'+r+'" fill="'+fill+'" stroke="'+stroke+'" stroke-width="'+t+'"/>'
+ const path=(d,stroke=line,t=.06,fill='none')=>svg+='<path d="'+d+'" fill="'+fill+'" stroke="'+stroke+'" stroke-width="'+t+'"/>'
+ const label=(x,y,str,size=.275,c=ink,bold=400,anchor='middle')=>svg+='<text x="'+x+'" y="'+y+'" fill="'+c+'" font-size="'+size+'" font-weight="'+bold+'" text-anchor="'+anchor+'">'+str+'</text>'
+ const left=(x,y,str,size,c,b)=>label(x,y,str,size,c,b,'start')
+ const fmt=n=>n.toFixed(2).replace('.',',')
+ left(1,1.01,'С О Л Н Е Ч Н А Я   Д О Л И Н А     /     Я С Е Н Ь     +     ПОДЪЕЗД  02',.306,quiet)
+ left(1,2.07,'Этаж '+floor+'    /    Квартиры '+(41+offset)+'–'+(48+offset),.73,ink,600)
+ label(33.95,1.95,'ЭСКИЗ     0'+floor+'   /   04',.37,ink,600,'end')
+ path('M1 2.55H34',line,.023)
+ svg+='<g transform="translate(1.4 5.4)">'
+ const dim=(x,y,w)=>{path('M'+x+' '+y+'v.22m0 -.11h'+w+'m0 -.11v.22',quiet,.021);label(x+w/2,y-.035,fmt(w),.274,quiet)}
+ label(12.6,-2.29,'У Л И Ц А',.306,quiet,600)
+ label(12.6,18.12,'Д В О Р     /     25,20 × 15,50 м',.311,quiet,600)
+ rect(0,6.84,22.24,1.82,shared,line,.1)
+ label(8.53,7.84,'ОБЩИЙ КОРИДОР    ·    1,82 м',.31,quiet,600)
+ let upper=0,lower=0
+ const stair=25.2-flats.filter(f=>!f.street).reduce((sum,f)=>sum+f.width,0)
+ for(const f of [...flats.slice(0,6),flats[7],flats[6]]){
+  const {number:n,street,width:w,divider:d,entry:e,bathX:bx=0}=f
+  if(n===48)lower+=stair
+  const x=street?upper:lower
+  if(street)upper+=w
+  else lower+=w
+  dim(x,street?-1.69:17.13,w)
+  svg+='<g transform="translate('+(street?x+w:x)+' '+(street?6.84:8.66)+') scale('+(street?'-1 -1':'1 1')+')">'
+  function txt(a,b,s,size=.277,color=ink,bold=400){
+   svg+='<g transform="translate('+a+' '+b+') rotate('+(street?180:0)+')">'
+   label(0,size*.34,s,size,color,bold);svg+='</g>'
+  }
+  const fill=colors[n-41],studio=ground&&(n===42||n===48)
+  const wall=d=>path(d,line,.091)
+  const pane=d=>{path(d,line,.115);path(d,'#bcdee7',.066)}
+  const door=(a,z,r=0)=>{
+   svg+='<g transform="translate('+a+' '+z+') rotate('+r+')">'
+   path('M-.48 0H.48',paper,.144)
+   path('M-.47 0V.94M.47 0A.94 .94 0 0 1 -.47 .94',quiet,.026)
+   svg+='</g>'
+  }
+  if(n===46)path('M3.01 0H6.07V6.84H0V2.6H3.01Z',line,.11,fill)
+  else rect(0,-(f.extension||0),w,6.84+(f.extension||0),fill,line,.11)
+  if(n===47){
+   door(0,-e,-90);pane('M2.96 -1.86V-.32')
+   rect(.03,-4.32,.68,.675,paper)
+   txt(1.15,-3.21,'Кухня');txt(1.15,-2.79,'2,96 × 4,36',.227)
+   rect(2.29,-4.29,.59,2.28,'#faf4e8')
+   rect(2.36,-3.8,.42,.52,water)
+   wall('M0 0H1.68')
+  }else door(e,0)
+  rect(bx,0,1.68,2.6,water,line,.086)
+  rect(bx+.105,.11,1.46,f.tub?.75:.86,paper,line,.032,f.tub?.26:.035)
+  if(!f.tub)path('M'+(bx+.12)+' .12l1.42 .84m0 -.84l-1.42 .84',quiet,.017)
+  rect(bx+.054,1.16,.49,.78,paper,line,.03,.07)
+  rect(bx+.07,2.075,.64,.37,paper,line,.03,.16)
+  path('M'+(bx+1.68)+' 1.08v.92',paper,.131)
+  path('M'+(bx+1.78)+' .14v.96',wood,.056)
+  const machine=(a,z)=>{rect(a-.305,z-.31,.61,.62,ink,ink,.01,.055);txt(a,z,'СМ',.219,paper,600)}
+  if(f.laundry==='bath')machine(bx+.37,1.555)
+  const tag=n===47?[2.32,1.59]:n===46?[5.38,1.64]:[e,1.39]
+  rect(tag[0]-.428,tag[1]-.285,.856,.57,paper,'none',0,.13)
+  txt(...tag,n+offset,.372,ink,700)
+  if(n===42){
+   rect(3.99,0,1.56,1.69,shared,line,.098)
+   path('M4.19 0h1.16',paper,.14)
+   txt(4.77,.86,'Лифт',.292)
+  }
+  if(studio){
+   const a=n===42?d:0,b=n===42?w:d
+   rect(a,4.05,b-a,2.79,shared,line,.098)
+   if(n===42)path('M5.55 4.24V6.5',shared,.23)
+   else path('M0 4.24V6.5',shared,.23)
+   txt((a+b)/2,5.41,n===42?'Коляски':'Почта')
+   txt(n===42?1.51:4.12,5.02,'Студия')
+   rect(n===42?.09:4.76,2.71,.6,1.88,paper)
+   if(n===42)machine(.395,3.723)
+  }else{
+   wall('M0 2.6H'+d)
+   if(n!==46)door(n===41?2.11:d-.588,2.6)
+   if(n!==47){
+    const hz=({41:2.03,42:2.15,44:1.8,45:1.78,46:2.6})[n]
+    wall('M'+d+' '+(hz||2.6)+'V6.84')
+    if(n===46)door(d,3.15,90)
+    if(hz){
+     wall('M'+d+' '+hz+'H'+w)
+     door(({41:4.03,42:3.52,44:3.66,45:3.43,46:5.193})[n],hz)
+    }
+    if(n===41){wall('M5.16 2.03V6.84');door(5.91,2.03)}
+    if(n===43){wall('M5.71 6.84V4.56H7.88');door(6.18,4.56)}
+    const start=({41:2.35,42:2.26,43:.97,44:2.615,45:2.591,46:2.72,48:1.729})[n]
+    rect(w-.69,start,.61,[42,45].includes(n)?2.9:n===43?3.48:2.32,paper)
+    rect(w-.62,start+.51,.47,.54,water)
+    if(f.laundry==='kitchen')machine(w-.385,start+1.45)
+    const cx=(d+w-.61)/2
+    if(n===41){txt(3.88,4.49,'Гостиная');txt(6.18,4.49,'Кухня')}
+    else if(n===43){txt(4.22,4.98,'Гостиная');txt(6.77,5.69,'Кабинет');txt(5.86,2.87,'Кухня')}
+    else txt(cx,4.48,'Кухня')
+   }
+   txt(d/2,4.48,'Спальня')
+   txt(d/2,4.92,fmt(d)+' × 4,24',.224,quiet)
+  }
+  const bay=(a,b,rev=false)=>{
+   const outline='M'+a+' 6.84L'+(a+(rev?.82:0))+' 7.62H'+(b-(rev?0:.82))+'L'+b+' 6.84'
+   path(outline,line,.1,studio?shared:fill);pane(outline)
+   path('M'+(a+.08)+' 6.84H'+(b-.08),studio?shared:fill,.14)
+  }
+  const balcony=(a,b)=>{
+   rect(a,6.84,b-a,1.11,'#edf1ed',line,.041)
+   pane('M'+(a+.12)+' 6.84H'+(b-.12))
+   txt((a+b)/2,7.413,'Балкон',.242,quiet)
+  }
+  if(n===47)balcony(0,w)
+  else if(n===42||n===44){balcony(0,d);bay(d,w,true)}
+  else{bay(0,d);balcony(d,w)}
+  svg+='</g>'
+ }
+ const sx=13.25
+ rect(sx,8.66,stair,6.84,shared,line,.11)
+ path('M13.52 8.66H16.54',shared,.16)
+ rect(13.36,9.69,2.16,3.68,shared)
+ for(let j=1;j<12;j++)path('M13.36 '+(9.69+j*.306)+'h2.16',quiet,.019)
+ path('M14.44 9.69V13.37')
+ path('M13.9 12.97V9.93m-.13 .3l.13 -.3 .13 .3',ink,.044)
+ if(ground){
+  path('M13.25 12.91V15.22M'+(sx+stair)+' 12.91V15.22',shared,.23)
+  path('M14.12 15.5H15.93',paper,.16)
+  label(15,14.48,'Вестибюль',.31,ink,600)
+  label(15,16.03,'↑ Вход',.315)
+ }else{
+  path('M14.98 9.93V12.97m-.13 -.3l.13 .3 .13 -.3',ink,.044)
+  path('M13.61 15.5H16.46','#84afb4',.11)
+  label(15,14.48,'Лестница',.31,ink,600)
+ }
+ dim(sx,17.13,stair)
+ svg+='</g>'
+ const x=27.66
+ left(x,4.05,'Санузлы и стирка',.485,ink,600)
+ left(x,4.79,'№',.304,quiet,600)
+ left(x+.96,4.79,'Сантехника',.304,quiet,600)
+ left(x+3.75,4.79,'Стирка',.304,quiet,600)
+ flats.forEach((f,i)=>{
+  const y=5.52+i*.751
+  path('M27.66 '+(y-.47)+'H34','#becac2',.017)
+  left(x,y,f.number+offset,.35,ink,700)
+  left(x+.96,y,f.tub?'Ванна':'Душ',.336)
+  left(x+3.75,y,f.laundry==='bath'?'Санузел':'Кухня',.336)
+ })
+ left(x,12.24,'Условные знаки',.412,ink,600)
+ ;[[water,'Санузел'],[shared,'Общие зоны и балконы'],[ink,'Стиральная машина'],['#84afb4','Остекление']].forEach(([color,str],j)=>{
+  rect(x,12.87+j*.701,.46,.36,color,'none')
+  left(x+.74,13.16+j*.701,str,.327)
+ })
+ const notes=ground?['Холл занимает оба эркера','по сторонам от входа.','№ 34 и 40 — студии.','Квартиры остаются жилыми.']:['Кухня № '+(47+offset)+' выходит на торец.','Рядом с ней санузел № '+(46+offset)+'.','Эркеры у № '+(42+offset)+' и '+(43+offset)+' сохранены.','Лифт со стороны № '+(42+offset)+'.']
+ left(x,16.67,'Особенности этажа',.403,ink,600)
+ notes.forEach((s,j)=>left(x,17.37+j*.52,s,.321))
+ left(x,20.48,'Размеры по осям, м',.32,quiet)
+ for(let i=0;i<5;i++)rect(x+i,20.92,1,.135,i%2?paper:ink)
+ for(let i of [0,1,3,5])label(x+i,21.53,i,.3)
+ left(1,24.22,'Авторская адаптация плана 4-го этажа. Нумерация из 3D. Проёмы, сантехника и общие зоны показаны условно.',.293,quiet)
+ return '<article>'+svg+'</svg></article>'
+}
+document.querySelector('main').innerHTML=[1,2,3,4].map(sheet).join('')
+const buttons=[...document.querySelectorAll('nav button')].slice(0,4)
+function showFloor(index){
+ buttons.forEach((b,i)=>b.setAttribute('aria-pressed',i===index))
+ document.querySelectorAll('article').forEach((a,i)=>a.classList.toggle('active',i===index))
+}
+buttons.forEach((b,i)=>b.onclick=()=>showFloor(i))
+showFloor(1)
+</script></html>
