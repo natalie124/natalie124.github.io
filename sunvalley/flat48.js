@@ -1,5 +1,5 @@
 // № 48. Спальня-библиотека и кухня с полуостровом.
-function furnish48({compactPlan,box,soft,cylinder,rail,lamp,panel,pi,oak,walnut,brass,iron,
+function furnish48({book,compactPlan,box,soft,cylinder,rail,lamp,panel,pi,oak,walnut,brass,iron,
  sage,linen,milk,pine,clay,balcony,bayWindow,chair,pendant,cup,pot,art}){
  compactPlan(2.802,.962,1.379,linen)
  bayWindow(0,2.802)
@@ -13,23 +13,39 @@ function furnish48({compactPlan,box,soft,cylinder,rail,lamp,panel,pi,oak,walnut,
   box(milk,1.064+d*.101,.779,6.997,.201,.026,.25,d*.127)
   for(let i=0;i<14;i++)box(0x967457,1.064+d*.102,.794,6.896+i*.015,.143,.002,.003,d*.127)
  }
+ // Лента выходит из сгиба и свисает через край сиденья.
+ box(clay,1.064,.781,6.879,.012,.002,.219)
+ box(clay,1.064,.761,6.76,.012,.046,.002,0,0,.48)
+ box(clay,1.064,.74,6.739,.012,.002,.024)
+ box(clay,1.064,.689,6.727,.012,.104,.002)
  pendant(.454,6.986,1.757,.14)
  // Книжный стеллаж вдоль стены за изножьем.
  const z=5.712
+ let title=0
  for(const d of [-1,1])box(walnut,.167,1.217,z+d*.513,.33,2.434,.036)
  for(let j=0;j<=6;j++){
   const h=.086+j*.387
   box(oak,.17,h,z,.331,.039,.99)
   if(j===6)break
-  const n=j===2||j===4?9:18
-  for(let k=0;k<n;k++){
-   const v=z-.456+k*.052,height=.215+.021*((k*3+j)%6)
-   const color=[sage,linen,clay,milk,pine,iron,walnut][(j*4+k*k+3*k+Math.floor(k/3))%7]
-   box(color,.163,h+.02+height/2,v,.244,height,.048)
-   for(const y of [.064,height-.023])box(brass,.287,h+y,v,.005,.009,.041)
+  // На двух полках оставлены места для цветка и стопки альбомов.
+  const base=h+.0195,limit=j===2||j===4?.002:.476
+  let edge=-.474
+  for(let k=0;k<26;k++){
+   const id=29*j+k,w=.021+.003*((id*17+j)%11)
+   const height=.192+.012*((id*7+j)%10),depth=.145+height*.23
+   const lean=edge+w+.115>limit && j%2 ? -.21 : 0
+   if(edge+w+Math.abs(lean)*height>limit)break
+   const span=w*Math.cos(lean)-height*Math.sin(lean)
+   const y=base+(height*Math.cos(lean)-w*Math.sin(lean))/2
+   const printed=k%4===1 && title<32
+   book(printed?title++:id,.18+.013*Math.cos(id*4),y,z+edge+span/2,w,height,depth,pi/2,lean,printed)
+   edge+=span+.002
+   if(lean)break
   }
-  if(j===2)pot(.185,h+.02,z+.239,.073)
-  if(j===4)for(let i=0;i<4;i++)box(i%2?linen:sage,.186,h+.047+i*.055,z+.231,.228,.052,.32)
+  if(j===2)pot(.185,base,z+.239,.073)
+  if(j===4)for(let i=0;i<5;i++)
+   book(title++,.175,base+.022+i*.044,z+.228,.044,.33-i*.018,.21-i*.006,pi/2+.043*Math.sin(i*4),pi/2)
+
  }
  art(.968,2.021,2.66,0,1.299,.791)
  // Обеденная стойка с реечной опорой. Свободный проход справа.

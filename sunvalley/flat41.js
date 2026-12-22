@@ -1,5 +1,5 @@
 // Ясень, 41. Эскиз по мотивам двушки 48 м², координаты в метрах от входной стены.
-function furnish41({room,part,catBed,curtain,leaf,cover,shade,glow,box,cylinder,lamp,rail,panel,text,iron,brass,cream,oak,pine,coal,rock,soft,pillow,pi,milk,sage,linen,clay,walnut,partition,glassBlock,bayWindow,art,rug,pot,pendant,cup,lookingGlass}){
+function furnish41({book,room,part,catBed,curtain,leaf,cover,shade,glow,box,cylinder,lamp,rail,panel,text,iron,brass,cream,oak,pine,coal,rock,soft,pillow,pi,milk,sage,linen,clay,walnut,partition,glassBlock,bayWindow,art,rug,pot,pendant,cup,lookingGlass}){
  const views=[
   [4.43,1.48,.88,3.84,1.28,4,78],
   [4.17,1.43,2.21,3.77,1.19,5.23,75],
@@ -84,7 +84,7 @@ function furnish41({room,part,catBed,curtain,leaf,cover,shade,glow,box,cylinder,
   const a=i*pi/16
   cylinder(i%2?walnut:0x986740,3.74+.167*Math.cos(a),.236,4.31+.167*Math.sin(a),.012,.389,.012)
  }
- for(let i=0;i<4;i++)box([pine,linen,clay,walnut][i],2.86,.568+i*.048,3.56,.231,.046,.319,0,.06-i*.07)
+ for(let i=0;i<4;i++)book(18+i,2.86,.568+i*.048,3.56,.048,.319,.231,pi/2+.06-i*.07,pi/2)
  cylinder(cream,2.86,.77,3.56,.063,.139,.063)
  cylinder(0xb38352,2.86,.841,3.56,.054,.006,.054)
 
@@ -97,6 +97,31 @@ function furnish41({room,part,catBed,curtain,leaf,cover,shade,glow,box,cylinder,
  pot(2.89,.55,5.13,.118);pot(4.69,0,5.98,.246)
  catBed(3.18,6.02)
  pendant(3.77,4.34,2.37,.34)
+ // У глухой стены напротив кухни, в стороне от двери и обеденных стульев.
+ const matX=5.445,matZ=3.46
+ soft(pine,matX,.007,matZ,.367,.014,.744)
+ soft(sage,matX,.014,matZ,.345,.009,.721)
+ const bowl=part(new T.LatheGeometry([[0,0],[.083,0],[.091,.005],[.104,.054],[.103,.059],
+  [.099,.061],[.095,.058],[.087,.027],[.078,.014],[0,.014]].map(([r,h])=>new T.Vector2(r,h)),40))
+ for(const side of [-1,1]){
+  const z=matZ+side*.184
+  bowl(side<0?milk:clay,matX,.018,z,1,1,1)
+  cylinder(pine,matX,.022,z,.087,.006,.087)
+ }
+ // Блики на воде и гранулы корма.
+ cylinder(0x76aaa9,matX,.061,matZ-.184,.091,.005,.091)
+ const glint=part(new T.TorusGeometry(.073,.0015,4,24,1.58).rotateX(-pi/2))
+ glint(0xc3e2da,matX,.064,matZ-.184,1,1,1,0,-.6)
+ cylinder(0x63371e,matX,.048,matZ+.184,.086,.029,.086)
+ const kibble=part(new T.IcosahedronGeometry(1))
+ for(let i=0;i<82;i++){
+  const a=i*2.4,r=.079*Math.sqrt(i/82)
+  kibble([0x844326,0xa65729,0xbd7944,0x784022][i%4],matX+r*Math.cos(a),
+   .064+.014*(1-i/82),matZ+.184+r*Math.sin(a),.009,.007,.009,a,a*2)
+ }
+ // Маленький след лапки посередине коврика.
+ cylinder(milk,matX+.012,.019,matZ,.023,.002,.023)
+ for(let i=-1.5;i<2;i++)cylinder(milk,matX-.023+i*i*.008,.019,matZ+i*.021,.009,.002,.009)
  // Кухня с обеденным столом у балкона.
  for(let j=0;j<5;j++){
   const z=2.45+j*.59
@@ -162,7 +187,7 @@ function furnish41({room,part,catBed,curtain,leaf,cover,shade,glow,box,cylinder,
  // Общая полка за изголовьем.
  box(walnut,bedX,.675,2.738,1.56,1.35,.162)
  box(oak,bedX,1.395,2.811,1.575,.044,.302)
- for(let i=0;i<3;i++)box([pine,linen,clay][i],.37,1.435+i*.036,2.808,.211,.035,.144,0,.06-i*.071)
+ for(let i=0;i<3;i++)book(6+i,.37,1.435+i*.036,2.808,.036,.211,.144,.06-i*.071,pi/2)
  art(bedX,2.07,2.661,0,.866,.96)
  pot(1.2,1.417,2.8,.061)
  // Стол опирается на подоконник, передний край вынесен для коленей.

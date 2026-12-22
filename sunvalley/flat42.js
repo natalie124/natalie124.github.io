@@ -1,5 +1,5 @@
 // Ясень, № 42. Светлый дуб и терракота, кухня за отдельной дверью.
-function furnish42({panel,box,cylinder,rail,soft,lamp,cream,sage,oak,brass,iron,linen,milk,walnut,pi,art,pot,pendant,rug,cup,partition,balcony,windowWall,wardrobe,doubleBed,kitchen,chair,shelf}){
+function furnish42({book,panel,box,cylinder,rail,soft,lamp,cream,sage,oak,brass,iron,linen,milk,walnut,pi,art,pot,pendant,rug,cup,partition,balcony,windowWall,wardrobe,doubleBed,kitchen,chair,shelf}){
  partition(0,2.83,2.24,2.6)
  partition(2.83,5.55,3.52,2.15)
  box(cream,2.83,1.5,4.48,.1,3,4.66)
@@ -22,7 +22,7 @@ function furnish42({panel,box,cylinder,rail,soft,lamp,cream,sage,oak,brass,iron,
  rail(brass,[1.316,0,6.321],[1.316,1.657,6.321],.014)
  cylinder(linen,1.316,1.583,6.321,.188,.308,.188)
  lamp(0xffde9c,1.316,1.426,6.321,.19,.01,.19)
- for(let i=0;i<3;i++)box([sage,milk,oak][i],1.104,.766+i*.04,6.621,.24,.038,.17,0,.15*i)
+ for(let i=0;i<3;i++)book(13+i,1.104,.766+i*.04,6.621,.04,.24,.17,pi+.094*i,pi/2)
  pot(.783,.746,6.626,.078)
  // Завтрак у окна.
  kitchen(2.26,5,cream)

@@ -400,13 +400,61 @@ function buildFlat(tools,plan){
   soft(color,x,.446,z,.47,.09,.46)
   soft(color,x,.69,z+d*.208,.466,.461,.084)
  }
+ // У всех книг квартиры одна текстура корешков и одна сетка для надписей.
+ const titles=['Тихая вода','Сады мира','Северный ветер','Лето в горах','Звёздная карта','Скетчи','Оливковая роща','За рекой',
+  'Ясень','История света','Городские птицы','Дальние берега','Дом у озера','Прогулки','Вечерний чай','Тёплый камень',
+  'Ветер в ивах','Атлас облаков','Письма','Жизнь растений','Дикие травы','Солнечная долина','Керамика','Путешествия',
+  'Маяк','Лесные тропы','Архитектура','Мир кошек','Полдень','Дневники','В тени дуба','Морские дали']
+ const jackets=[0x954334,0x375e56,0x374758,0xe2c59b,0x754151,0xb46932,0x607873,0x455036,0x403234,0xd8ac63,0x5b6883]
+ const vertices=[],uv=[]
+ function book(id,x,y,z,w,h,d,yaw,tilt=0,printed=true){
+  const slot=id%titles.length,color=jackets[(slot*7+Math.floor(slot/5))%jackets.length]
+  const rotation=new T.Euler(0,yaw,tilt)
+  const point=(u,v,t)=>new T.Vector3(u,v,t).applyEuler(rotation).add(new T.Vector3(x,y,z))
+  const piece=(c,u,v,t,a,b,e)=>box(c,...point(u,v,t).toArray(),a,b,e,tilt,yaw)
+  piece(id%3?0xedd9ae:milk,0,0,0,w-.005,h-.007,d-.009)
+  for(const side of [-1,1])piece(color,side*(w-.0025)/2,0,0,.0025,h,d)
+  piece(color,0,0,d/2-.002,w-.004,h,.004)
+  if(id%7===2&&tilt>1)piece(clay,0,-h/2-.009,.016,.001,.029,.012)
+  if(!printed){
+   if(id%3===1)for(const v of [-.36,.36])piece(brass,0,h*v,d/2+.0006,w*.8,.003,.001)
+   return
+  }
+  for(const [a,b] of [[0,0],[1,0],[1,1],[0,0],[1,1],[0,1]]){
+   vertices.push(...point((a-.5)*w,(b-.5)*h,d/2+.0006).toArray())
+   uv.push((slot%4+.01+.98*(tilt>1?1-b:b))/4,1-(Math.floor(slot/4)+.04+.92*(tilt>1?1-a:a))/8)
+  }
+ }
+ function printSpines(){
+  if(!vertices.length)return
+  const canvas=document.createElement('canvas')
+  canvas.width=1024;canvas.height=512
+  const c=canvas.getContext('2d')
+  titles.forEach((title,i)=>{
+   c.save();c.translate(i%4*256,Math.floor(i/4)*64)
+   const color=jackets[(i*7+Math.floor(i/5))%jackets.length]
+   c.fillStyle='#'+color.toString(16);c.fillRect(0,0,256,64)
+   const gloss=c.createLinearGradient(0,0,0,64)
+   for(const [s,t] of [[0,'#160a0655'],[.35,'#ffeec51a'],[.8,'#00000010'],[1,'#00000077']])gloss.addColorStop(s,t)
+   c.fillStyle=gloss;c.fillRect(0,0,256,64)
+   c.fillStyle=color===0xe2c59b||color===0xd8ac63?'#352922':'#ffebba'
+   c.font=i%3?'bold 21px Georgia':'bold 17px Arial'
+   c.textAlign='center';c.textBaseline='middle'
+   c.fillText(i%3?title:title.toUpperCase(),132,33,178)
+   if(i%3===1)for(const x of [20,25,230,235])c.fillRect(x,8,2,48)
+   else {c.beginPath();c.arc(24,32,6,0,2*pi);c.fill()}
+   c.restore()
+  })
+  const map=new T.CanvasTexture(canvas);map.encoding=T.sRGBEncoding;map.anisotropy=4
+  const geo=new T.BufferGeometry()
+  geo.setAttribute('position',new T.Float32BufferAttribute(vertices,3))
+  geo.setAttribute('uv',new T.Float32BufferAttribute(uv,2))
+  geo.computeVertexNormals()
+  room.add(new T.Mesh(geo,new T.MeshLambertMaterial({map})))
+ }
  function shelf(x,y,z,w){
   box(walnut,x,y,z,w,.04,.254)
-  for(let i=0;i<9;i++){
-   const h=.18+.014*((i*3)%7)
-   box([sage,linen,pine,clay,milk][i%5],x-w*.45+i*.046,y+.02+h/2,z,.042,h,.165)
-   box(brass,x-w*.45+i*.046,y+.068,z+.084,.034,.008,.005)
-  }
+  for(let i=0;i<10;i++)book(i,x-w*.44+i*.042,y+.02+(.19+i%4*.013)/2,z,.038,.19+i%4*.013,.173,0)
   pot(x+w*.31,y+.021,z,.081)
  }
  // Последние три квартиры имеют общую мокрую зону и спальню слева.
@@ -426,7 +474,8 @@ function buildFlat(tools,plan){
   doubleBed(bed,sage)
   for(const d of [-1,1])pendant(bed+d*.71,2.99,1.72,.101)
  }
- const interior=plan.furnish({...tools,compactPlan,vessel,glassBlock,bayWindow,balcony,windowWall,wardrobe,doubleBed,kitchen,chair,shelf,pi,milk,sage,linen,clay,walnut,partition,art,rug,pot,pendant,cup,lookingGlass})
+ const interior=plan.furnish({...tools,book,compactPlan,vessel,glassBlock,bayWindow,balcony,windowWall,wardrobe,doubleBed,kitchen,chair,shelf,pi,milk,sage,linen,clay,walnut,partition,art,rug,pot,pendant,cup,lookingGlass})
+ printSpines()
  tea.count=cups
  return {...interior,outlook,targets,reflect(pos){mirror(pos);interior.reflect?.(pos)}}
 }
