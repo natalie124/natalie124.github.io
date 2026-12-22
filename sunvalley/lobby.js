@@ -37,7 +37,10 @@ function createLobby(){
   {number:42,view:6,width:5.55,entry:2.63,x:-10.1,accent:0xb57254},
   {number:43,view:7,width:7.88,entry:3.71,x:-4.42,street:true,accent:0x496579},
   {number:44,view:8,width:5.53,entry:2.69,x:-10.26,street:true,accent:0x66704a},
-  {number:45,view:9,width:5.72,entry:2.64,x:-13.315,street:true,accent:0x986578}
+  {number:45,view:9,width:5.72,entry:2.64,x:-13.315,street:true,accent:0x986578},
+  {number:46,view:10,width:5.92,entry:2.61,x:-18.4,street:true,accent:0x326c69},
+  {number:47,view:11,width:5.36,entry:2.58,x:-18.4,sideWindow:true,accent:0xb77633},
+  {number:48,view:12,width:5.46,entry:2.59,x:-13.7,accent:0x617591}
  ]
  let chosen=apartments[0]
  let upper=null,current=null,flat=null

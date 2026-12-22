@@ -15,12 +15,15 @@ function buildFlat(tools,plan){
  // При повороте камеры меняется только направление отражённого луча.
  const glazing=new T.Group(),reflections=[]
  room.add(glazing)
- function glassBlock(center){
+ function glassBlock(center,side=false){
   const size=innerWidth<720?128:256
   const reflection=new T.WebGLRenderTarget(size,size)
   targets.push(reflection)
   const camera=new T.PerspectiveCamera(130,1,.05,16)
-  camera.position.set(center,1.48,6.73)
+  if(side){
+   camera.position.set(width-.1,1.48,center)
+   camera.rotation.y=pi/2
+  }else camera.position.set(center,1.48,6.73)
   reflections.push({camera,reflection})
   const material=new T.ShaderMaterial({
    transparent:true,depthWrite:false,side:T.DoubleSide,
@@ -41,7 +44,12 @@ function buildFlat(tools,plan){
      vec3 ray=normalize(point-cameraPosition);
      float cosine=dot(ray,face);
      vec3 bounce=reflect(ray,face);
-     vec2 uv=.5+((point.xy-origin.xy)/2.8+bounce.xy/max(.48,-bounce.z))*.233;
+     vec3 offset=point-origin;
+     if(${side?"true":"false"} && cosine>0.){
+      offset=vec3(-offset.z,offset.y,offset.x);
+      bounce=vec3(-bounce.z,bounce.y,bounce.x);
+     }
+     vec2 uv=.5+(offset.xy/2.8+bounce.xy/max(.48,-bounce.z))*.233;
      vec3 reflected=cosine>0.?texture2D(inside,clamp(uv,.01,.99)).rgb:textureCube(outside,bounce).rgb;
      float edge=pow(1.-abs(cosine),3.);
      gl_FragColor=vec4(mix(reflected,vec3(.45,.65,.72),.16),(cosine>0. ? .095 : .17)+.29*edge);
@@ -105,7 +113,18 @@ function buildFlat(tools,plan){
   }
  }
  box(cream,width/2,3.04,3.42,width+.15,.08,6.98)
- for(const x of [-.06,width+.06])box(cream,x,1.5,3.42,.12,3,6.96)
+ box(cream,-.06,1.5,3.42,.12,3,6.96)
+ if(plan.sideWindow){
+  // Окно в торце угловой кухни. Откосы оставляют сквозной проём.
+  const z=1.55,x=width+.06
+  for(const [a,b] of [[-.06,.78],[2.32,6.9]])box(cream,x,1.5,(a+b)/2,.12,3,b-a)
+  box(cream,x,.48,z,.12,.96,1.54)
+  box(cream,x,2.8,z,.12,.4,1.54)
+  box(oak,width-.045,.96,z,.32,.05,1.54)
+  for(const y of [1,2.18,2.57])box(iron,x,y,z,.084,.063,1.54)
+  for(const u of [.81,z,2.29])box(iron,x,1.79,u,.087,1.61,.062)
+  glassBlock(z,true)(x,z,1.54,1,2.57,pi/2)
+ }else box(cream,width+.06,1.5,3.42,.12,3,6.96)
  box(cream,width/2,1.5,-.06,width+.02,3,.12)
  for(const [x,z,len] of [[1.68,.533,1.066],[1.68,2.312,.576]]){
   box(cream,x,1.5,z,.1,3,len)
@@ -390,7 +409,24 @@ function buildFlat(tools,plan){
   }
   pot(x+w*.31,y+.021,z,.081)
  }
- const interior=plan.furnish({...tools,vessel,glassBlock,bayWindow,balcony,windowWall,wardrobe,doubleBed,kitchen,chair,shelf,pi,milk,sage,linen,clay,walnut,partition,art,rug,pot,pendant,cup,lookingGlass})
+ // Последние три квартиры имеют общую мокрую зону и спальню слева.
+ function compactPlan(divider,bed,fridge,front){
+  partition(0,divider,divider-.588,2.6)
+  box(cream,divider,1.5,4.72,.1,3,4.24)
+  for(const d of [-1,1])box(walnut,divider+d*.061,.055,4.72,.022,.11,4.23)
+  wardrobe(3.25,Math.floor((width-3.25)/.56),front)
+  const x=width-.34
+  box(walnut,x,1.14,fridge,.68,2.28,.675)
+  for(const [y,h] of [[.39,.66],[1.5,1.52]]){
+   box(front,x-.36,y,fridge,.04,h,.658)
+   box(brass,x-.39,y,fridge-.26,.023,h*.48,.024)
+  }
+  kitchen(fridge+.35,4,sage)
+  rug(divider/2,4.22,divider-.24,2.73)
+  doubleBed(bed,sage)
+  for(const d of [-1,1])pendant(bed+d*.71,2.99,1.72,.101)
+ }
+ const interior=plan.furnish({...tools,compactPlan,vessel,glassBlock,bayWindow,balcony,windowWall,wardrobe,doubleBed,kitchen,chair,shelf,pi,milk,sage,linen,clay,walnut,partition,art,rug,pot,pendant,cup,lookingGlass})
  tea.count=cups
  return {...interior,outlook,targets,reflect(pos){mirror(pos);interior.reflect?.(pos)}}
 }

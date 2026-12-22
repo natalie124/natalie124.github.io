@@ -83,10 +83,13 @@ header>div:first-child{text-shadow:0 0 5px var(--panel),0 0 14px var(--panel)}
 @media(max-width:420px){.flat-enter{top:calc(4% + 44px)}}
 @media(max-width:560px){.hall-nav .panel:has([data-hall="6"]:not([hidden])){max-width:min(98%,306px)}.hall-nav button{font-size:12px;padding:10px 6px}.hall-nav .panel{max-width:98%;flex-wrap:wrap;justify-content:center;width:max-content}}
 @media(max-width:560px){
- .hall-nav .panel:has([data-hall="9"]:not([hidden])){
-  display:grid;grid-template-columns:1.35fr 1fr 1fr .88fr .88fr;width:98%;border-radius:26px
+ .hall-nav .panel:has([data-hall="12"]:not([hidden])){
+  display:grid;grid-template-columns:repeat(20,1fr);width:98%;border-radius:26px
  }
- .hall-nav .panel:has([data-hall="9"]:not([hidden])) button{padding-inline:3px}
+ .hall-nav .panel:has([data-hall="12"]:not([hidden])) button{grid-column:span 4;padding-inline:0}
+ .hall-nav .panel:has([data-hall="12"]:not([hidden])) button:nth-child(n+6){grid-column:span 5}
+ .hall-nav .panel:has([data-hall="12"]:not([hidden])) button:first-child{grid-column:span 5}
+ .hall-nav .panel:has([data-hall="12"]:not([hidden])) button:nth-child(5){grid-column:span 3}
 }
 </style></head>
 <body>
