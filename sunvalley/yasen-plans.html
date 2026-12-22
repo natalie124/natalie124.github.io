@@ -146,9 +146,13 @@ function sheet(floor){
  path('M13.81 11.06V8.81m-.13 .3l.13 -.3 .13 .3',ink,.044)
  if(ground){
   path('M13.25 12.41V15.22M'+(sx+stair)+' 12.41V15.22',shared,.23)
-  path('M14.12 15.5H15.93',paper,.16)
-  label(15,14.48,'Вестибюль',.31,ink,600)
-  label(15,16.03,'↑ Вход',.315)
+  const {inside,outside,width}=yasenVestibule
+  const x=14.96-width/2,y=7.75+inside
+  rect(x,y,width,outside-inside,paper,line,.075)
+  for(const z of [y,7.75+outside])path('M'+x+' '+z+'h'+width,'#84afb4',.085)
+  label(14.96,13.51,'Холл',.31,ink,600)
+  label(14.96,(inside+outside)/2+7.84,'Тамбур',.25,ink,600)
+  label(14.96,16.41,'↑ Вход',.315)
  }else{
   path('M14.98 8.81V11.06m-.13 -.3l.13 .3 .13 -.3',ink,.044)
   path('M13.61 15.5H16.46','#84afb4',.11)

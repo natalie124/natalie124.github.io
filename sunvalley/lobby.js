@@ -1,3 +1,5 @@
+// Координаты от продольной оси здания. Наружная рама совпадает с entry.js.
+const yasenVestibule={inside:6.88,outside:8.12,width:2}
 function yasenSection(){
  const flats=[
   {number:41,divider:2.6,tub:true,laundry:'bath',view:5,width:7.7,entry:4.43},
@@ -36,11 +38,13 @@ function createLobby(){
  controls.enabled=false;controls.enablePan=false;controls.enableZoom=false
  controls.rotateSpeed=-.48;controls.minPolarAngle=.46;controls.maxPolarAngle=2.57
  controls.addEventListener('change',()=>{if(inLobby)cameraChanged()})
+ const outer=yasenVestibule.outside-3.24,inner=yasenVestibule.inside-3.24
+ const depth=outer-inner,center=(outer+inner)/2
  let views=[
-  [-.48,1.53,3.79,.05,1.4,1.33,83],
+  [-2.69,1.53,2.07,.71,1.37,2.73,82],
   [-1.76,1.59,2.77,-4.1,1.46,3.48,73],
   [-1.34,1.52,-3.95,-.92,1.41,-.84,74],
-  [.08,1.52,1.48,0,1.46,4.49,82],
+  [-.13,1.52,1.87,0,1.46,outer,82],
   [1.74,1.47,2.83,4.03,1.31,3.49,76],
   [2.17,1.47,1.72,2.77,1.38,4.7,73],
   [-2.13,1.47,-3.14,-9,1.34,-3.25,76],[1.91,1.47,-3.25,7,1.34,-3.25,76]
@@ -296,31 +300,35 @@ function createLobby(){
   }else{
   const common=landing(false)
   box(cream,0,3.09,2.91,6.9,.18,3.29)
-  box(rock,0,-.036,3.35,3.16,.072,2.5)
+  box(rock,0,-.036,center,3.16,.072,depth)
+  box(cream,0,-.042,(inner+2.35)/2,3.16,.08,inner-2.35)
+  box(cream,0,2.78,(outer+4.51)/2,2.84,.44,outer-4.51)
   box(cream,0,-.042,1.83,6.83,.08,1.04)
   for(const s of [-1,1]){
    box(cream,s*3.44,1.5,1.83,.14,3,1.04)
    box(cream,s*2.57,1.5,1.31,1.76,3,.12)
    // Эркеры по сторонам входа повторяют профиль bay() из model.py.
-   box(rock,s*2.51,-.037,2.256,1.88,.071,.317)
+   box(cream,s*2.51,-.042,2.378,1.86,.08,.056)
    box(cream,s*3.82,1.5,2.34,.92,3,.13)
    box(cream,s*4.27,1.5,3.44,.12,3,2.21)
-   box(cream,s*1.5,1.5,3.48,.16,3,2.29)
+   // Боковые простенки продолжают стойки портала до внутренней рамы.
+   box(cream,s*1.21,1.5,center,2.42-yasenVestibule.width,3,depth)
+   box(oak,s*1.21,1.49,inner-.014,.41,2.98,.025)
+   box(iron,s*1.21,.068,inner-.032,.42,.136,.018)
    box(cream,s*2.92,3.108,3.95,2.86,.184,3.16)
    for(let i=0;i<4;i++)for(let j=0;j<4;j++)
     box((i+j)%2?0xc4bbaf:0xcac0af,s*(1.922+i*.682),-.014,2.788+j*.766,.679,.028,.763)
    // Верхние фрамуги и простенки у наружной двери.
-   box(cream,s*1.5,1.5,4.52,.22,3,.2)
-   box(iron,s*1.223,1.28,4.51,.397,2.56,.11)
-   for(let j=0;j<5;j++)box(j%2?oak:0x965d37,s*(1.086+j*.075),1.28,4.424,.065,2.56,.084)
-   box(cream,s*.71,2.78,4.51,1.42,.44,.143)
-   // Боковое остекление тамбура пропускает свет в холл.
-   for(const y of [.135,2.44,2.935])box(iron,s*1.41,y,2.35,.084,.105,.14)
-   for(const z of [1.73,3.52]){
-    if(s===1&&z< -1.75)continue
-    const x=s*(z>3 ? .68 : 1.37)
-    cylinder(iron,x,2.993,z,.095,.024,.095)
-    cylinder(0xffe4b9,x,2.977,z,.075,.013,.075)
+   box(cream,s*1.5,1.5,(inner+4.55)/2,.16,3,4.55-inner)
+   box(iron,s*1.223,1.28,outer,.397,2.56,.11)
+   for(let j=0;j<5;j++)box(j%2?oak:0x965d37,s*(1.086+j*.075),1.28,outer-.086,.065,2.56,.084)
+   box(cream,s*.71,2.78,outer,1.42,.44,.143)
+   // Торцы внутренней рамы.
+   for(const y of [.135,2.44,2.935])box(iron,s*1.41,y,inner,.084,.105,.14)
+   for(const z of [2.47,center]){
+    const x=s*(z===center ? .58 : 1.37)
+    cylinder(iron,x,z===center?2.55:2.993,z,.095,.024,.095)
+    cylinder(0xffe4b9,x,z===center?2.528:2.977,z,.075,.013,.075)
    }
   }
   // Указатель на тыльной стене лестницы напротив тамбура.
@@ -371,18 +379,18 @@ function createLobby(){
   const furniture=fn=>(c,x,y,z,w,h,d)=>fn(c,x+Math.sign(x)*.82,y,3.41+(z+(x<0?.96:.43))*.61,w,h,d*.61)
   furnishHall(furniture(box),(x,y,z,w,h,a,paint)=>panel(x+Math.sign(x)*.82,y,3.41,w*.61,h,a,paint),furniture(lamp))
   // Двери тамбура и матовое наружное стекло.
-  box(0x46413b,0,.008,3.42,2.22,.015,1.98)
-  for(let i=0;i<47;i++)box(0x635d52,0,.018,2.486+i*.04,2.21,.008,.015)
-  for(const z of [2.35,4.51]){
-   for(const x of [-1.4,-1,0,1,1.4])box(iron,x,z>4?1.28:1.5,z,.069,z>4?2.56:3,.09)
-   for(const h of z>4?[.08,2.08,2.35,2.52]:[.08,2.42,2.95])box(iron,0,h,z,2.84,.091,.093)
+  box(0x46413b,0,.008,center,1.93,.015,depth-.18)
+  for(let i=0;i<25;i++)box(0x635d52,0,.018,center+(i-12)*.04,1.92,.008,.015)
+  for(const z of [inner,outer]){
+   for(const x of [-1.4,-1,0,1,1.4])box(iron,x,z===outer?1.28:1.5,z,.069,z===outer?2.56:3,.09)
+   for(const h of z===outer?[.08,2.08,2.35,2.52]:[.08,2.42,2.95])box(iron,0,h,z,2.84,.091,.093)
    for(const s of [-1,1]){
     rail(brass,[s*.125,.66,z-.11],[s*.125,1.83,z-.11],.022)
     for(const h of [.74,1.75])box(brass,s*.125,h,z-.065,.032,.034,.13)
    }
   }
   // У наружного стекла рассеянный свет, у внутреннего — отражения холла.
-  const frosted=panel(0,1.28,4.548,2.06,2.56,pi,c=>{
+  const frosted=panel(0,1.28,outer+.038,2.06,2.56,pi,c=>{
    c.scale(2.06/3.4,2.56/3)
    const g=c.createLinearGradient(0,0,.23,3)
    for(const [t,col] of [[0,'#698388'],[.34,'#b3c1bc'],[.57,'#8da79a'],[.79,'#526d64'],[1,'#96978b']])g.addColorStop(t,col)
@@ -439,8 +447,8 @@ function createLobby(){
      #include <encodings_fragment>
     }`
   }))
-  glass.position.set(0,1.5,2.35);room.add(glass)
-  for(const z of [2.35,4.51]){
+  glass.position.set(0,1.5,inner);room.add(glass)
+  for(const z of [inner,outer]){
    for(const s of [-1,1]){
     for(const x of [.075,.923])box(iron,x*s,1.25,z-.038,.022,2.29,.037)
     for(const y of [.165,2.347])box(iron,.5*s,y,z-.038,.866,.026,.037)
