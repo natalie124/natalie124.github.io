@@ -621,13 +621,13 @@ function createInterior({
   }
   return reflect
  }
- function windowDesk(desk,z){
-  box(oak,desk,.728,z,1.36,.044,.78)
+ function windowDesk(desk,z,width,depth){
+  box(oak,desk,.728,z,width,.044,depth)
   for(const side of [-1,1]){
-   const x=desk+side*.625
-   box(walnut,x,.653,z+.348,.068,.106,.056)
-   box(iron,x,.353,z-.326,.036,.706,.036)
-   box(iron,x,.688,z+.02,.036,.036,.726)
+   const x=desk+side*(width/2-.055)
+   box(walnut,x,.653,z+depth/2-.042,.068,.106,.056)
+   box(iron,x,.353,z-depth/2+.045,.036,.706,.036)
+   box(iron,x,.688,z,.036,.036,depth-.054)
   }
  }
  function deskChair(chair,seat,color=sage){

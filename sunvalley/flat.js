@@ -250,9 +250,15 @@ function buildFlat(tools,plan){
     box(iron,(a+c)/2,y,(b+d)/2,w,.062,.092,0,rot)
    if(w>1)box(iron,(a+c)/2,1.608,(b+d)/2,.057,2.016,.081,0,rot)
   }
-  for(const [x,z] of bay)box(iron,x,1.608,z,.101,2.016,.101)
+  // Finish the bevel inside the reveal, without a stray post on the solid return.
+  for(const [x,z] of bay.slice(1,3))box(iron,x,1.608,z,.101,2.016,.101)
+  const side=reverse?1:-1
+  box(cream,joint-side*.06,1.5,6.785,.14,3,.19)
+  box(iron,joint+side*.045,1.608,6.845,.106,2.016,.106)
   for(const d of [-1,1])curtain(mid+d*(wBay/2-.215),6.43,d,.79,plan.number===45?1.89:2.72)
-  rail(iron,[left+.03,2.84,6.44],[right-.04,2.84,6.44],.023)
+  const start=reverse?divider+.05:0,end=reverse?width:divider-.05
+  rail(iron,[start,2.84,6.44],[end,2.84,6.44],.023)
+  for(const x of [start+.035,end-.035])rail(iron,[x,2.84,6.44],[x,3,6.44],.015)
  }
  // Балконный блок с узкой дверью справа от подоконника.
  function balcony(a,b,left,right,sill){

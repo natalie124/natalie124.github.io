@@ -232,7 +232,7 @@ function createLobby(){
     function door(number,x,s,wall,turned=false){
      end=turned
      const depth=z=>s*(wall+z-1.28)
-     const signX=x-s*.79,lock=x-s*.425
+     const signX=x+(turned ? .75 : -s*.79),lock=x-s*.425
      const face=(color,X,y,z,r,d)=>rail(color,[X,y,depth(z)],[X,y,depth(z-d)],r)
      box(iron,x,1.146,depth(1.206),1.25,2.292,.152)
      box(0x111516,x,1.117,depth(1.123),1.125,2.234,.031)
@@ -240,7 +240,7 @@ function createLobby(){
      leaves.setColorAt(number-first,new T.Color(number%2?0xfff8ed:0xe3dddb).convertSRGBToLinear())
      box(iron,x,.017,depth(1.076),1.115,.034,.162)
      box(0x968677,x,.035,depth(1.025),1.076,.008,.055)
-     for(let i=0;i<5;i++)box(i%2?oak:0x946449,signX+(i-2)*.062,1.14,depth(1.184),.045,2.28,.14)
+     for(let i=0;i<5;i++)box(i%2?oak:0x946449,signX+(i-2)*.062,1.14,depth(1.21),.045,2.28,.20)
      // Узкая рифлёная вставка со стороны петель, латунный кант.
      box(0x382518,x+s*.372,1.108,depth(1.049),.245,2.14,.009)
      for(let i=0;i<10;i++)box(i%2?0x815337:0x77492e,x+s*(.264+i*.024),1.108,depth(1.041),.018,2.14,.014)
@@ -273,7 +273,7 @@ function createLobby(){
      face(brass,signX,1.237,1.047,.023,.009)
      face(iron,signX,1.237,1.039,.017,.005)
      lamp(0xffe5ad,signX,1.279,depth(1.041),.022,.005,.011)
-     box(iron,x,2.343,depth(1.178),.97,.07,.16)
+     box(iron,x,2.343,depth(1.195),.97,.07,.20)
      lamp(0xffe5af,x,2.303,depth(1.167),.9,.014,.068)
      if(number%3!==0){
       box(0x443e35,x,.008,depth(.727),.883,.016,.547)
@@ -377,7 +377,7 @@ function createLobby(){
   })
   }
   const furniture=fn=>(c,x,y,z,w,h,d)=>fn(c,x+Math.sign(x)*.82,y,3.41+(z+(x<0?.96:.43))*.61,w,h,d*.61)
-  furnishHall(furniture(box),(x,y,z,w,h,a,paint)=>panel(x+Math.sign(x)*.82,y,3.41,w*.61,h,a,paint),furniture(lamp))
+  furnishHall(furniture(box),(x,y,z,w,h,a,paint)=>panel(x+Math.sign(x)*.82,y,3.41,w*.61,h,a,c=>{c.scale(.61,1);paint(c)}),furniture(lamp))
   // Двери тамбура и матовое наружное стекло.
   box(0x46413b,0,.008,center,1.93,.015,depth-.18)
   for(let i=0;i<25;i++)box(0x635d52,0,.018,center+(i-12)*.04,1.92,.008,.015)

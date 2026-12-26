@@ -19,8 +19,8 @@ function furnish41({book,catBed,curtain,box,cylinder,lamp,rail,iron,brass,cream,
   box(x===2.6?sage:cream,x,1.5,z,.1,3,len)
   for(const d of [-1,1])box(milk,x+d*.057,.055,z,.024,.11,len)
  }
- partition(0,2.65,2.11,2.6)
- partition(2.65,5.16,4.03,2.03)
+ partition(0,2.59,2.11,2.6)
+ partition(2.6,5.16,4.03,2.03)
  partition(5.16,7.7,5.91,2.03)
  // Встроенные шкафы и банкетка.
  for(let j=0;j<4;j++){
@@ -73,7 +73,7 @@ function furnish41({book,catBed,curtain,box,cylinder,lamp,rail,iron,brass,cream,
 
  pot(3.74,.497,4.52,.077)
  mediaUnit(2.85,4.32)
- pot(2.89,.55,5.13,.118);pot(4.69,0,5.98,.246)
+ pot(2.89,.55,5.13,.118)
  catBed(3.18,6.02)
  pendant(3.77,4.34,2.37,.34)
  // У стены между торцом гарнитура и шторой, вне прохода к балкону.
@@ -101,16 +101,16 @@ function furnish41({book,catBed,curtain,box,cylinder,lamp,rail,iron,brass,cream,
  art(bedX,2.07,2.661,0,.866,.96)
  pot(1.2,1.417,2.8,.061)
  // Стол опирается на подоконник, передний край вынесен для коленей.
- const desk=1.445
- windowDesk(desk,6.48)
- pot(.876,.75,6.66,.095)
+ const desk=1.56
+ windowDesk(desk,6.718,1.02,.68)
+ pot(1.22,.75,6.866,.095)
  // Кресло без подлокотников можно задвинуть под стол.
- deskChair(desk+.06,5.965)
+ deskChair(desk+.14,6.16)
  // Ноутбук, утопленная клавиатура и трекпад.
- laptop(desk,.75,6.36)
+ laptop(desk,.75,6.595)
  // Чай на пробковой подставке.
- cylinder(walnut,1.721,.754,6.38,.073,.008,.073)
- cup(milk,1.721,.758,6.38,.046,.096,true)
+ cylinder(walnut,1.867,.754,6.54,.073,.008,.073)
+ cup(milk,1.867,.758,6.54,.046,.096,true)
  // Шкаф-купе между изножьем и шторой.
  sideWardrobe(.291,5.742)
  for(const [x,z] of [[2.6,1.3],[4.4,1.3],[6.6,1.3],[.81,1.2],[1.39,4.47],[6.45,3.2]]){

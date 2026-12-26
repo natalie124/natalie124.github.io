@@ -140,10 +140,10 @@ function sheet(floor){
  const sx=13.25
  rect(sx,8.66,stair,6.84,shared,line,.11)
  path('M13.52 8.66H16.54',shared,.16)
- rect(13.25,8.66,2.25,3.64,shared)
- for(let j=1;j<11;j++)path('M13.25 '+(8.66+j*.252)+'h2.25',quiet,.019)
- path('M14.37 8.66V11.18')
- path('M13.81 11.06V8.81m-.13 .3l.13 -.3 .13 .3',ink,.044)
+ rect(13.25,8.66,2.39,3.64,shared)
+ for(let j=1;j<11;j++)path('M13.25 '+(8.66+j*.252)+'h2.39',quiet,.019)
+ path('M14.425 8.66V11.18')
+ path('M13.825 11.06V8.81m-.13 .3l.13 -.3 .13 .3',ink,.044)
  if(ground){
   path('M13.25 12.41V15.22M'+(sx+stair)+' 12.41V15.22',shared,.23)
   const {inside,outside,width}=yasenVestibule
@@ -154,7 +154,7 @@ function sheet(floor){
   label(14.96,(inside+outside)/2+7.84,'Тамбур',.25,ink,600)
   label(14.96,16.41,'↑ Вход',.315)
  }else{
-  path('M14.98 8.81V11.06m-.13 -.3l.13 .3 .13 -.3',ink,.044)
+  path('M15.04 8.81V11.06m-.13 -.3l.13 .3 .13 -.3',ink,.044)
   path('M13.61 15.5H16.46','#84afb4',.11)
   label(15,14.48,'Лестница',.31,ink,600)
  }

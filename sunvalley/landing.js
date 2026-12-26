@@ -60,29 +60,41 @@ function buildLanding({flats,up,door,box,cylinder,lamp,rail,panel,text,iron,bras
  lamp(0xffdc92,lift+.665,1.22,z(.784),.072,.074,.012)
  // Два встречных марша. Справа остаётся проход к входной двери и окну.
  const back=up?7.75:4.55,span=back-wall
- for(const [x,d] of [[core,-1],[edge,1]])box(cream,x+d*.06,1.5,z(wall+span/2),.12,3,span)
- box(cream,.54,1.5,z(2.73),.11,3,3.64)
- box(cream,-.584,1.5,z(4.49),2.19,3,.12)
- box(cream,-.584,4.53,z(2.69),2.19,3,3.7)
- const passage=edge-.595
- box(cream,.595+passage/2,-.055,z(wall+span/2),passage,.11,span)
- box(cream,.595+passage/2,3.064,z(wall+span/2),passage,.128,span)
+ const split=.68,aisle=split+.04,spanX=split-.04-core
+ const flight=(spanX-.05)/2,center=core+spanX/2
+ const low=up?-3.12:0,height=6.12-low
+ box(cream,edge+.06,1.5,z(wall+span/2),.12,3,span)
+ if(up)box(cream,core-.06,1.5,z(6.15),.12,3,3.2)
+ for(const [x,w] of [[core-.06,.12],[split,.08]])
+  box(cream,x,low+height/2,z(2.73),w,height,3.64)
+ box(cream,center,low+height/2,z(4.49),spanX,height,.12)
+ box(cream,center,6.18,z(2.73),spanX,.12,3.64)
+ const passage=edge-aisle
+ box(cream,aisle+passage/2,-.055,z(wall+span/2),passage,.11,span)
+ box(cream,aisle+passage/2,3.064,z(wall+span/2),passage,.128,span)
  for(const s of up?[1,-1]:[1]){
-  box(rock,-.61,s*1.56-.089,z(3.93),2.19,.178,1)
-  const x=s>0?-1.16:-.063
-  for(let i=0;i<10;i++){
-   const h=s*(i+1)*.156,v=z(1.036+i*.252)
-   box(rock,x,h-.12,v,1.068,.24,.254)
-   box(0xd0c6b6,x,h-.022,v,1.078,.044,.256)
-   box(iron,x,h+.001,v-.098,1.04,.003,.018)
-   box(iron,x+s*.495,h+.46,v,.032,.919,.032)
-   box(rock,-1.223-x,s*(1.56+(10-i)*.156)-.115,v,1.068,.23,.253)
+  box(rock,center,s*1.56-.089,z(3.93),spanX,.178,1)
+  const ends=[]
+  for(const direction of [s,-s]){
+   const x=center-direction*(flight+.05)/2
+   const post=center-direction*.06
+   const rise=i=>s*.156*(direction===s?i+1:20-i)
+   for(let i=0;i<10;i++){
+    const h=rise(i),v=z(1.036+i*.252)
+    box(rock,x,h-.12,v,flight,.24,.254)
+    box(0xd0c6b6,x,h-.022,v,flight,.044,.256)
+    box(iron,x,h+.001,v-direction*.098,flight-.04,.003,.018)
+    box(iron,post,h+.46,v,.032,.92,.032)
+   }
+   const end=[post,rise(9)+.92,z(3.304)]
+   rail(oak,[post,rise(0)+.92,z(1.036)],end,.037)
+   ends.push(end)
   }
-  rail(oak,[x+s*.495,.92+s*.156,z(1.036)],[x+s*.495,.92+s*1.56,z(3.304)],.037)
+  rail(oak,...ends,.037)
  }
- if(!up)box(pine,-.057,1.5,z(1),1.085,3,.18)
- box(pine,.548,1.51,z(.95),.45,3,.14)
- panel(.548,1.61,z(.872),.438,1.21,pi,c=>{
+ if(!up)box(pine,center+(flight+.05)/2,1.5,z(1),flight,3,.18)
+ box(pine,aisle+.009,1.61,z(1.34),.018,1.21,.438)
+ panel(aisle+.02,1.61,z(1.34),.438,1.21,pi/2,c=>{
   text(c,up?'02':'01',.219,.4,.282)
   text(c,up?'41 – 48':'33 – 40',.219,.81,.102)
  })
@@ -94,8 +106,8 @@ function buildLanding({flats,up,door,box,cylinder,lamp,rail,panel,text,iron,bras
  lights.push([1.19,z(2.68)],[-.81,z(2.47)])
  if(!up)return {lights}
  lights.push([0,6.37])
- box(cream,(core+.595)/2,-.05,6.15,.595-core,.1,3.2)
- box(cream,(core+.595)/2,3.064,6.15,.595-core,.128,3.2)
+ box(cream,(core+aisle)/2,-.05,6.15,aisle-core,.1,3.2)
+ box(cream,(core+aisle)/2,3.064,6.15,aisle-core,.128,3.2)
  box(cream,0,1.5,7.82,3.69,3,.14)
  for(const x of [-.77,0,.77])box(iron,x,1.47,7.678,.056,1.43,.1)
  for(const y of [.77,2.17])box(iron,0,y,7.68,1.6,.065,.1)
