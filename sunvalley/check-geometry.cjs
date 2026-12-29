@@ -192,9 +192,9 @@ function checkPlan(level) {
       expect(boxes,[7.264,2.32,4.56,1.224,.064,.033],label+'фронт кабинета')
     }
     const lintels=boxes.filter(([,y,,,h,d])=>near(y,2.64)&&near(h,.72)&&near(d,.105))
-    const inside=doors.filter(([,z,r])=>z>0&&r===0)
+    const inside=doors.filter(([,z,r])=>z>0&&(r===0||r===180))
     assert.equal(inside.length,lintels.length,label+'число межкомнатных дверей')
-    for(const [x,,z] of lintels) expect(inside,[x,z,0],label+'проём в перегородке')
+    for(const [x,,z] of lintels) expect(inside,[x,z,f.number===46?180:0],label+'проём в перегородке')
     if(f.extension) continue
     const walls=paths.filter(d=>/^M[\d.]+ [\d.]+V6\.84$/.test(d)).map(numbersIn)
     const dividers=boxes.filter(([,y,,w,h,d])=>near(y,1.5)&&near(h,3)&&w<.12&&d>3)

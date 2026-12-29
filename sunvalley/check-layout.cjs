@@ -66,8 +66,8 @@ function collect(f) {
     if(id===null)return
     if(!id) {
       if(near(w,.046)&&near(d,.052)||near(w,.057)&&near(d,.12))return
-      if(near(w,.045)&&near(h,2.287))id=pocket
-      else if(near(w,.146)&&near(h,2.28))id=jamb
+      if(near(w,.045)&&near(z,.595)&&h>2)id=pocket
+      else if((near(w,.146)||near(w,.04))&&near(h,2.28))id=jamb
       else if(f.number===41&&near(h,2.92))id=closet
       else if(f.number===41&&w>.7&&h<.7&&z<.5&&y>.2&&y<.7)id=bench
       else if(f.number===47&&near(h,.28))id=chest
@@ -82,7 +82,7 @@ function collect(f) {
   }
   tools.soft=tools.box
   tools.cylinder=(_,x,y,z,r,h,d,tilt=0,yaw=0,rx=0)=>{
-    if(current&&!tilt&&!rx&&r>.01&&y<2.2)add(current,x,y,z,2*r,h,2*r,0,r)
+    if(current&&!tilt&&!rx&&r>.01&&y<2.2)add(current,x,y,z,2*r,h,2*d,0,near(d,r)?r:0)
   }
   try {context.buildFlat(tools,{...f,furnish:context['furnish'+f.number]})}
   finally {context.createInterior=factory}
@@ -160,13 +160,14 @@ function swings(f,groups) {
     const x=Number(a),z=Number(b)
     if(z<=0)continue
     const label='проём '+x+','+z
-    blocked.push(Number(r)===90?test(label,null,x-.08,z-.41,0,.82,1,.025,2.18):
+    blocked.push(Number(r)===180?test(label,null,x+.41,z-.08,-.82,0,1,.025,2.18):
+      Number(r)===90?test(label,null,x-.08,z-.41,0,.82,1,.025,2.18):
       test(label,null,x-.41,z+.08,.82,0,1,.025,2.18))
   }
   // Направляющие шкафа-купе и кассета санузла. Проверяем весь объём скольжения.
-  function slide(label,owner,x,z,width,depth) {
+  function slide(label,owner,x,z,width,depth,y=1.52,height=2.848) {
     count++
-    const sweep=shape(null,x,1.15,z,width,2.25,depth)
+    const sweep=shape(null,x,y,z,width,height,depth)
     const hits=all.filter(p=>p.id!==owner&&overlap(sweep,p)>.009)
     for(const name of new Set(hits.map(p=>p.id.name)))blocked.push(label+' → '+name)
   }
@@ -176,7 +177,7 @@ function swings(f,groups) {
   }
   const pocket=groups.find(g=>g.kind==='pocket')
   const leaf=pocket.parts[0],travel=.91
-  slide('санузел',pocket,leaf.x,leaf.z+travel/2,leaf.a*2,leaf.b*2+travel)
+  slide('санузел',pocket,leaf.x,leaf.z+travel/2,leaf.a*2,leaf.b*2+travel,(leaf.lo+leaf.hi)/2,leaf.hi-leaf.lo)
   return {count,issues:blocked.filter(Boolean)}
 }
 
@@ -249,19 +250,9 @@ function routes(f,groups) {
   return goals.map(([name,,w])=>[name,w||0])
 }
 
-// Известные места до перестановки. Новый конфликт или уменьшение просвета
-// останавливает CI. После исправления удаляем соответствующую запись.
-const known=new Map([
-  ...[41,42,43,44,45,46,47,48].map(n=>[n+' санузел → стойка проёма',0]),
-  ['41 путь: балкон',34],
-  ['46 путь: холодильник',52],
-  ['46 холодильник → пуф',0],
-  ['46 проём 5.193,2.6 → кухня',0],
-  ['46 стена × сантехника у 3.04, 1.57 м',0]
-])
 function run() {
   const report=[]
-  let total=0,failed=0,doors=0,paths=0
+  let total=0,doors=0,paths=0
   for(const f of flats) {
     const groups=collect(f),moving=swings(f,groups),ways=routes(f,groups)
     doors+=moving.count
@@ -270,25 +261,21 @@ function run() {
     for(const [name,w] of ways)if(w<60)issues.push(['путь: '+name,w])
     for(const [msg,w] of issues) {
       const key=f.number+' '+msg
-      const regression=!known.has(key)||w<known.get(key)
       const width=msg.startsWith('путь:')?' ('+(w?'≈ '+w:'< 20')+' см)':''
-      const note=(regression?'НОВОЕ ':'')+'№ '+key+width
+      const note='№ '+key+width
       report.push('- '+note)
       console.log(note)
-      known.delete(key)
       total++
-      if(regression)failed++
     }
   }
   console.log('Проверено квартир: '+flats.length+', путей: '+paths+', дверей и створок: '+doors)
-  console.log('Замечаний: '+total+', новых или ухудшившихся: '+failed)
-  for(const key of known.keys())console.log('Перепроверить и снять с учёта: '+key)
+  console.log('Замечаний: '+total)
   if(process.env.GITHUB_STEP_SUMMARY) {
     const title='## Ясень · '+flats.length+' квартир, '+paths+' маршрутов, '+doors+' дверей и створок'
-    const status='Всего замечаний '+total+'. Новых или ухудшившихся '+failed+'.'
+    const status='Всего замечаний '+total+'.'
     require('node:fs').appendFileSync(process.env.GITHUB_STEP_SUMMARY,[title,status,'',...report,''].join('\n'))
   }
-  if(failed||process.argv.includes('--strict')&&total)process.exitCode=1
+  if(total)process.exitCode=1
 }
 if(require.main===module)run()
 module.exports={collect,shape,overlap,collisions,routes,swings}

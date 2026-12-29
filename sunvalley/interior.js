@@ -764,13 +764,14 @@ function createInterior({
   cylinder(walnut,x,.411,z,.37,.052,.37)
   cylinder(iron,x,.207,z,.22,.39,.22)
  }
- function ribbedTable(x,z){
+ function ribbedTable(x,z,radiusX=.327){
+  const scale=radiusX/.327
   for(let i=0;i<32;i++){
    const a=i*pi/16
-   cylinder(i%2?walnut:0x986740,x+.167*Math.cos(a),.236,z+.167*Math.sin(a),.012,.389,.012)
+   cylinder(i%2?walnut:0x986740,x+.167*scale*Math.cos(a),.236,z+.167*Math.sin(a),.012,.389,.012)
   }
-  cylinder(walnut,x,.232,z,.17,.406,.17)
-  cylinder(oak,x,.465,z,.327,.062,.327)
+  cylinder(walnut,x,.232,z,.17*scale,.406,.17)
+  cylinder(oak,x,.465,z,radiusX,.062,.327)
  }
  // Заполняем буферы по фактическому числу предметов.
  function finishItems(){

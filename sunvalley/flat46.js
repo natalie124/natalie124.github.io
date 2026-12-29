@@ -19,7 +19,7 @@ function furnish46({partition,fridge,kitchen,doubleBed,rug,cream,box,rail,cylind
  diningSofa(3.29,z)
  for(const d of [-1,1]){
   const v=z+d*.394
-  cylinder(iron,3.997,.03,v,.245,.051,.245)
+  cylinder(iron,3.997,.03,v,.198,.051,.198)
   cylinder(brass,3.997,.39,v,.052,.72,.052)
   for(const a of [-1,1]){
    plate(3.997+a*.204,.79,v,.145,.018)
@@ -28,7 +28,7 @@ function furnish46({partition,fridge,kitchen,doubleBed,rug,cream,box,rail,cylind
    rail(brass,[u+a*.092,.788,v+.18],[u-a*.062,.788,v+.18],.006)
    cylinder(brass,u-a*.077,.787,v+.18,.019,.008,.019)
   }
-  paddedStool(4.57,v)
+  paddedStool(4.375,v)
   pendant(3.998,v,1.995,.185)
  }
  box(oak,3.997,.753,z,.798,.055,1.59)

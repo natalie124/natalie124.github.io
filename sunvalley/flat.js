@@ -138,7 +138,6 @@ function buildFlat(tools,plan){
  if(bathX){
   // Торцевая кухня соседней квартиры занимает вырез до начала спальни.
   box(cream,bathX/2,1.5,1.3,bathX,3,2.6)
-  box(cream,bathX,1.5,1.3,.1,3,2.6)
  }
  for(const [x,z,len] of [[1.68,.533,1.066],[1.68,2.312,.576]]){
   if(z<1){
@@ -157,11 +156,13 @@ function buildFlat(tools,plan){
   box(walnut,mid,2.28,z,.976,.054,.156)
  }
  box(cream,bathX+1.68,2.64,1.545,.1,.72,.96)
- for(const z of [1.076,2.014])box(walnut,bathX+1.68,1.14,z,.146,2.28,.05)
+ // Две щеки наличника оставляют сквозной паз под полотно толщиной 45 мм.
+ for(const d of [-1,1])box(walnut,bathX+1.68+d*.053,1.14,1.076,.04,2.28,.05)
+ box(walnut,bathX+1.68,1.14,2.014,.146,2.28,.05)
  box(walnut,bathX+1.68,2.28,1.545,.148,.06,1)
  // Раздвижная дверь санузла сдвинута к входной стене.
  box(iron,bathX+1.68,2.34,1.545,.114,.057,.946)
- box(oak,bathX+1.683,1.151,.595,.045,2.287,.967)
+ box(oak,bathX+1.683,1.126,.595,.045,2.236,.967)
  box(iron,bathX+1.684,1.038,1.083,.042,.178,.009)
  function entrance(box,rail){
   const lock=entry-.425
