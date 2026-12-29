@@ -71,7 +71,7 @@ def bay(a,b,z,left,right):
   edge('Metal',x,y-.13,X,Y-.13,z+.66,.18,.075)
   edge('Frame',x,y-.13,X,Y-.13,z+2.81,.16,.10)
  box('Brick',(l+r)/2,-.35,z,r-l,.67,3.12)
-def balcony(a,b,z,split=False):
+def balcony(a,b,z,split=False,door_x=None):
  w=b-a;x=(a+b)/2
  box('Metal',x,-.49,z-.11,w,1.08,.18)
  box('Trim',x,-.49,z+.055,w,1.08,.03)
@@ -80,7 +80,7 @@ def balcony(a,b,z,split=False):
  if split:
   box('Rail',x,-.52,z+.08,.042,.96,.08)
   for k in [-1,1]:window(x+k*w/4,z,1.67,2.23,True)
- else:window(x+(.62*(1 if x>0 else -1) if w>4 else 0),z,1.68,2.23,True)
+ else:window(door_x if door_x is not None else x+(.62*(1 if x>0 else -1) if w>4 else 0),z,1.68,2.23,True)
 # Plan calibration, about 41.4 pixels per metre
 W=50.4;D=15.5;H=3.12;Z=1.08;T=Z+4*H
 box('Stone',0,0,0,W+.05,D+.05,Z)
@@ -102,8 +102,8 @@ for k in range(4):
    for i in range(2):box('Sand',sign*14.96,-.022,z+.05+i*.16,2.81,.065,.064) if side==0 else None
    if side==0:
     balcony(*interval(19.27,24.77),z,True)
-    balcony(*interval(2.02,7.94),z)
-    window(sign*3.32,z,1.31,1.55)
+    balcony(*interval(2.02,7.94),z,door_x=sign*3.93)
+    window(sign*6.43,z,1.31,1.55)
     balcony(*interval(8.1,10.63),z)
     for a,b,l,r in [(0,2.48,0,.88),(10.63,13.38,.88,0),(16.54,19.27,0,.88)]:
      bay(*interval(a,b),z,*((l,r) if sign>0 else (r,l)))
@@ -116,7 +116,7 @@ for k in range(4):
      bay(*interval(a,b),z,.91,.91)
      pier((a+b)/2,.32)
      box('Sand',sign*(a+b)/2,-1.08,z,.31,.22,H)
-    balcony(*interval(21.59,24.77),z)
+    balcony(*interval(21.59,24.77),z,door_x=sign*23.27)
     balcony(*interval(10.24,16.39),z,True)
     balcony(*interval(.08,5.33),z)
     window(sign*1.18,z,1.31,1.55)

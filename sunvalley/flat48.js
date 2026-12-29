@@ -21,7 +21,7 @@ function furnish48({compactPlan,panel,pi,sage,linen,clay,balcony,bayWindow,chair
   pendant(x+d*.31,v,1.886,.142)
  }
  pot(3.089,.783,v,.079)
- pot(3.58,.737,6.626,.085)
+ pot(3.45,.737,6.626,.085)
  // Ночное море над столом.
  panel(2.86,1.696,v,1.334,1.03,pi/2,c=>{
   c.fillStyle='#624130';c.fillRect(0,0,1.334,1.03)

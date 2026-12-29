@@ -1,6 +1,6 @@
 // Ясень, 41. Эскиз по мотивам двушки 48 м², координаты в метрах от входной стены.
-function furnish41({book,catBed,curtain,box,cylinder,lamp,rail,iron,brass,cream,oak,pine,
- soft,pi,milk,sage,linen,walnut,partition,glassBlock,bayWindow,
+function furnish41({book,catBed,balcony,box,cylinder,lamp,windowWall,iron,brass,cream,oak,pine,
+ soft,pi,milk,sage,linen,walnut,partition,bayWindow,
  art,rug,pot,pendant,cup,lookingGlass,litterTray,feedingMat,sofa,lowBed,
  sideWardrobe,laptop,windowDesk,deskChair,mediaUnit,stoneKitchen,flaredTable,
  plate,squareChair,ribbedTable}){
@@ -12,7 +12,8 @@ function furnish41({book,catBed,curtain,box,cylinder,lamp,rail,iron,brass,cream,
   [1.60,1.412,1.91,.33,.923,1.31,86],
   [3.99,1.47,6.24,3.94,1.22,2.23,76],
   [4.04,1.35,2.09,4.42,1.08,.14,78],
-  [1.72,1.37,4.39,1.35,1.05,6.48,69]
+  [1.72,1.37,4.39,1.35,1.05,6.48,69],
+  [4.35,1.49,7.185,5.85,.94,9.72,76]
  ]
  const tv=lookingGlass(2.773,1.37,4.32,1.783,.967,0x191e23,512)
  for(const [x,z,len] of [[2.6,4.435,4.81],[5.16,4.435,4.81]]){
@@ -34,21 +35,9 @@ function furnish41({book,catBed,curtain,box,cylinder,lamp,rail,iron,brass,cream,
  for(let j=0;j<2;j++)box(brass,2.97+.35*j,1.74,.194,.042,.1,.12)
  // Открытый лоток у торца банкетки. Низкий вход со стороны прихожей.
  litterTray(2.32,.431)
- // Поворотная створка на балкон из гостиной.
- box(iron,3.455,1.09,6.735,.049,2.083,.04)
- box(brass,3.455,1.063,6.687,.035,.117,.06)
- box(brass,3.518,1.087,6.65,.154,.023,.021)
- // Окна, балкон и текстиль.
- for(const [x,w,h] of [[3.88,2.52,.045],[6.44,2.52,.045]]){
-  glassBlock(x)(x,6.79,w,h,2.59)
-  box(cream,x,h/2,6.84,w,h,.16)
-  box(cream,x,2.8,6.84,w,.4,.16)
-  for(const y of [h,2.12,2.59])box(iron,x,y,6.79,w,.06,.09)
-  for(const d of [-1,-.34,.34,1])box(iron,x+d*(w/2-.035),(h+2.6)/2,6.79,.074,2.6-h,.09)
-  rail(iron,[x-w*.48,2.79,6.47],[x+w*.48,2.79,6.47],.022)
-  for(const d of [-1,1])curtain(x+d*.99,6.49,d)
- }
- // Эркер. У основания, подоконника и потолка общий скошенный угол.
+ // Из гостиной выходим на балкон, на кухне отдельное окно.
+ balcony(2.6,5.16,0)
+ windowWall(5.16,7.7,.78)
  bayWindow()
  // Гостиная.
  rug(3.91,4.35,1.96,3)
@@ -109,6 +98,6 @@ function furnish41({book,catBed,curtain,box,cylinder,lamp,rail,iron,brass,cream,
   cylinder(iron,x,2.968,z,.078,.062,.078)
   lamp(0xfff5d5,x,2.934,z,.109,.014,.109)
  }
- return {views,reflect:tv,labels:['Прихожая','Гостиная','Кухня','Спальня','Санузел','У окна','Вход','Эркер'],
+ return {views,reflect:tv,labels:['Прихожая','Гостиная','Кухня','Спальня','Санузел','У окна','Вход','Эркер','Балкон'],
   lights:[[2.6,1.26],[5.65,1.11],[.8,1.35],[1.43,4.23],[3.8,4],[6.57,3.5],[1.25,6.25],[3.92,6.36],[6.2,6.16]]}
 }

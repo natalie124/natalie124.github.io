@@ -29,7 +29,9 @@ function yasenSection(){
    f.bayRight=[42,44,46].includes(f.number)
    f.joint=f.street?f.right-bayEdge[f.number]:bayEdge[f.number]-f.left
   }
-  if(f.number===43)f.officeWindow={center:f.right-1.18,width:1.31,height:1.55}
+  if(f.number===43||f.number===41)
+   f.extraWindow={center:f.street?f.right-1.18:6.43,width:1.31,height:1.55}
+  if(!f.extension)f.bay=bayOutline(f)
   f.balcony=balconyBounds(f)
   f.doorX=f.extension?end:f.street?f.right-f.entry:f.left+f.entry
   f.x=f.extension?-25.75:-(f.left+f.width/2)

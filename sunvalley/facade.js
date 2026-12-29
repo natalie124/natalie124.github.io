@@ -17,7 +17,17 @@ function balconyBounds(flat){
  const shared=units.length>1
  const splitLeft=shared&&(flat.street?start===a:start!==a)
  const railLeft=left+(splitLeft?0:.04),railRight=right-(shared&&!splitLeft?0:.04)
- return {left,right,railLeft,railRight,depth:1.08}
+ // Ось блока по model.py. Дверная створка справа по локальной X.
+ const doorAxis=flat.number===41?3.93:flat.number===46?1.93:(left+right)/2+(flat.number===43?-.62:0)
+ const opening=shared?1.67:1.68
+ return {left,right,railLeft,railRight,depth:1.08,doorAxis,opening}
+}
+// Контур по внутренней границе стены. Торец у соседней квартиры глухой.
+function bayOutline(f){
+ const l=f.bayRight?f.joint:0,r=f.bayRight?f.width:f.joint
+ const cut=f.street ? .91:.88
+ return f.bayRight?[[l,6.84],[l+cut,7.76],[r,7.76],[r,6.84]]:
+  [[l,6.84],[l,7.76],[r-cut,7.76],[r,6.84]]
 }
 function finishFacade(root){
  const base=root.getObjectByName('Base_Stone')

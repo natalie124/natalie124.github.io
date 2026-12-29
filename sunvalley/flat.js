@@ -212,7 +212,7 @@ function buildFlat(tools,plan){
  }else items.bathroom()
  // Окна и балконы.
  function windowWall(a,b,sill){
-  const {center:x,width:w,height}=plan.officeWindow,top=sill+height
+  const {center:x,width:w,height}=plan.extraWindow,top=sill+height
   for(const [l,r] of [[a,x-w/2],[x+w/2,b]])box(cream,(l+r)/2,1.5,6.84,r-l,3,.15)
   glassBlock(x)(x,6.79,w,sill,top)
   box(cream,x,sill/2,6.84,w,sill,.15)
@@ -230,64 +230,67 @@ function buildFlat(tools,plan){
   // Простенок закрывает торец перегородки, даже если он смещён от скоса.
   if(Math.abs(joint-divider)>.001)
    box(cream,(joint+divider)/2,1.5,6.847,Math.abs(joint-divider),3,.115)
-  const bay=reverse?[[left,6.8],[left+.82,7.62],[right,7.62],[right,6.8]]:
-   [[left,6.8],[left,7.62],[right-.82,7.62],[right,6.8]]
+  const bay=plan.bay
   const mid=(left+right)/2,wBay=right-left,pane=glassBlock(mid)
   const outline=new T.Shape(bay.map(([x,z])=>new T.Vector2(x,-z)))
   const slab=part(new T.ExtrudeGeometry(outline,{depth:1,bevelEnabled:false}).rotateX(-pi/2))
   slab(cream,0,0,0,1,.52,1)
   slab(oak,0,.52,0,1,.08,1)
-  slab(cream,0,2.615,0,1,.385,1)
-  box(oak,mid,.56,6.735,wBay-.05,.08,.13)
-  box(cream,mid,.26,6.735,wBay-.05,.52,.13)
+  slab(cream,0,2.81,0,1,.19,1)
+  box(oak,mid,.56,6.755,wBay,.08,.17)
+  box(cream,mid,.26,6.755,wBay,.52,.17)
   for(let i=1;i<bay.length;i++){
    const [a,b]=bay[i-1],[c,d]=bay[i]
    const w=Math.hypot(c-a,d-b),rot=-Math.atan2(d-b,c-a)
    if(a===c){
-    box(cream,a,1.608,(b+d)/2,.075,2.016,w)
+    box(cream,a,1.705,(b+d)/2,.075,2.21,w)
     continue
    }
-   pane((a+c)/2,(b+d)/2,w,.63,2.586,rot)
-   for(const y of [.63,2.11,2.586])
-    box(iron,(a+c)/2,y,(b+d)/2,w,.062,.092,0,rot)
-   if(w>1)box(iron,(a+c)/2,1.608,(b+d)/2,.057,2.016,.081,0,rot)
+   // Низкое сиденье и столы остаются на высоте 60 см, рама начинается выше.
+   const x=(a+c)/2,z=(b+d)/2
+   box(oak,x,.665,z,w,.13,.105,0,rot)
+   pane(x,z,w,.73,2.81,rot)
+   for(const y of [.765,2.775])box(iron,x,y,z,w,.069,.115,0,rot)
+   const count=Math.max(1,Math.round(w/.86))
+   for(let k=1;k<count;k++)
+    box(iron,a+(c-a)*k/count,1.77,b+(d-b)*k/count,.074,2.08,.12,0,rot)
   }
-  // Finish the bevel inside the reveal, without a stray post on the solid return.
-  for(const [x,z] of bay.slice(1,3))box(iron,x,1.608,z,.101,2.016,.101)
+  for(const [x,z] of bay.slice(1,3))box(iron,x,1.705,z,.118,2.21,.118)
   const side=reverse?1:-1
   box(cream,joint-side*.06,1.5,6.785,.14,3,.19)
-  box(iron,joint+side*.045,1.608,6.845,.106,2.016,.106)
+  box(iron,joint+side*.035,1.705,6.875,.118,2.21,.118)
   for(const d of [-1,1])curtain(mid+d*(wBay/2-.215),6.43,d,.79,plan.number===45?1.89:2.72)
   const start=reverse?divider+.05:0,end=reverse?width:divider-.05
   rail(iron,[start,2.84,6.44],[end,2.84,6.44],.023)
   for(const x of [start+.035,end-.035])rail(iron,[x,2.84,6.44],[x,3,6.44],.015)
  }
- // Балконный блок с узкой дверью справа от подоконника.
+ // Глухая секция с полкой и балконная створка в общем проёме.
  function balcony(a,b,sill){
-  if(plan.bayRight)b=Math.min(b,plan.joint)
-  else if(plan.joint)a=Math.max(a,plan.joint)
-  const w=b-a,x=(a+b)/2,jamb=b-1.24,door=jamb+.94
-  const ledge=(l,r,h)=>{
-   box(cream,(l+r)/2,h/2,6.84,r-l,h,.15)
-   box(oak,(l+r)/2,h,6.694,r-l,.052,.35)
-   box(iron,(l+r)/2,h+.035,6.79,r-l,.068,.087)
-  }
-  ledge(a,jamb,sill)
+  const {doorAxis:x,opening:w}=plan.balcony
+  const l=x-w/2,r=x+w/2,top=2.32,mid=(x+r)/2
+  for(const [u,v] of [[a,l],[r,b]])if(v>u)box(cream,(u+v)/2,1.5,6.84,v-u,3,.15)
+  box(cream,x,(3+top)/2,6.84,w,3-top,.15)
+  box(rock,x,.045,6.84,w,.09,.19)
   const pane=glassBlock(x)
-  pane((a+jamb)/2,6.79,jamb-a,sill+.035,2.6)
-  pane((jamb+door)/2,6.778,door-jamb,.108,2.6)
-  box(cream,(door+b)/2,1.3,6.84,b-door,2.6,.15)
-  box(cream,x,2.805,6.84,w,.39,.15)
-  for(const y of [2.2,2.602])box(iron,(a+door)/2,y,6.79,door-a,.066,.087)
-  for(const u of [a+.035,jamb,door])box(iron,u,1.32,6.79,.066,2.64,.092)
-  box(iron,(door+jamb)/2,.043,6.79,door-jamb,.086,.096)
-  for(const u of [jamb+.055,door-.055])box(iron,u,1.12,6.759,.044,2.12,.061)
-  for(const y of [.109,2.14])box(iron,(jamb+door)/2,y,6.759,.84,.05,.061)
-  box(iron,jamb+.055,1.1,6.722,.042,.134,.018)
-  rail(brass,[jamb+.055,1.12,6.722],[jamb+.055,1.12,6.658],.015)
-  rail(brass,[jamb+.055,1.132,6.658],[jamb+.055,1.004,6.658],.012)
+  pane((l+x)/2,6.79,x-l,.09,top)
+  pane(mid,6.778,r-x,.09,top)
+  for(const y of [.125,top-.035])box(iron,x,y,6.79,w,.069,.115)
+  for(const u of [l,x,r])box(iron,u,1.205,6.79,.074,2.23,.12)
+  for(const u of [x+.055,r-.055])box(iron,u,1.205,6.739,.043,2.1,.054)
+  for(const y of [.18,2.23])box(iron,mid,y,6.739,w/2-.15,.048,.054)
+  box(iron,x+.056,1.1,6.704,.038,.146,.024)
+  rail(brass,[x+.056,1.12,6.703],[x+.056,1.12,6.643],.014)
+  rail(brass,[x+.056,1.132,6.643],[x+.056,1.004,6.643],.012)
+  for(const y of [.39,1.2,2.03])tools.cylinder(iron,r-.035,y,6.707,.013,.084,.013)
+  if(sill){
+   box(oak,(l+x)/2,sill,6.61,x-l-.04,.052,.24)
+   for(const u of [l+.046,x-.046])box(iron,u,sill-.047,6.62,.029,.043,.226)
+  }
   rail(iron,[a,2.85,6.428],[b,2.85,6.428],.021)
-  for(const d of [-1,1])curtain(x+d*(w/2-.25),6.428,d,1,[44,46].includes(plan.number)?1.88:2.72)
+  for(const d of [-1,1]){
+   const u=d<0?a+.211:b-r<.4?a+.574:b-.211
+   curtain(u,6.428,d,.77,[44,46].includes(plan.number)?1.88:2.72)
+  }
  }
  function balconyDeck(){
   const {left,right,railLeft,railRight,depth}=plan.balcony
@@ -302,7 +305,7 @@ function buildFlat(tools,plan){
   fence(railLeft,front,railRight-railLeft,0)
   for(const u of [railLeft,railRight]){
    // Левый край плиты № 41 заходит под скос эркера.
-   const start=6.84+(plan.number===41?Math.max(0,plan.joint-u):0)
+   const start=6.84+(plan.number===41?Math.max(0,plan.joint-u)*.92/.88:0)
    fence(u,start,0,front-start)
    box(iron,u,.55,front,.044,1.1,.044)
   }

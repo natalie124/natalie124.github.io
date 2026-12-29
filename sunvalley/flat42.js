@@ -17,8 +17,8 @@ function furnish42({book,panel,box,cream,sage,oak,linen,walnut,pi,art,pot,pendan
  // У окна кресло с низкими подлокотниками, торшер и стопка книг.
  armchair(.57,5.956,0xdbac72,-pi/2)
  floorLamp(1.26,6.275)
- for(let i=0;i<3;i++)book(13+i,1.104,.766+i*.04,6.621,.04,.24,.17,pi+.094*i,pi/2)
- pot(.783,.746,6.626,.078)
+ for(let i=0;i<3;i++)book(13+i,1.06,.766+i*.04,6.621,.04,.24,.17,pi+.094*i,pi/2)
+ pot(1.378,.746,6.626,.078)
  // Завтрак у окна.
  kitchen(2.26,5,cream)
  fridge(5.085,5.595,linen,{body:oak,w:0.871,h:2.228,d:0.764,door:0.044,inset:0.022,offset:0.447,panels:[[0.375,0.63],[1.463,1.522]]})

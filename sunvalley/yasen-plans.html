@@ -124,25 +124,23 @@ function sheet(floor){
    txt(d/2,4.48,'Спальня')
    txt(d/2,4.92,fmt(d)+' × 4,24',.224,quiet)
   }
-  const bay=(a,b,rev=false)=>{
-   const outline='M'+a+' 6.84L'+(a+(rev?.82:0))+' 7.62H'+(b-(rev?0:.82))+'L'+b+' 6.84'
-   path(outline,line,.1,studio?shared:fill);pane(outline)
-   path('M'+(a+.08)+' 6.84H'+(b-.08),studio?shared:fill,.14)
+  const {left:sl,right:sr,depth:sd,doorAxis,opening}=f.balcony
+  rect(sl,6.84,sr-sl,sd,'#edf1ed',line,.041)
+  pane('M'+(doorAxis-opening/2)+' 6.84h'+opening)
+  path('M'+doorAxis+' 6.78v.12',line,.045)
+  const leaf=opening/2
+  path('M'+(doorAxis+leaf)+' 6.84v-'+leaf+'a'+leaf+' '+leaf+' 0 0 0 -'+leaf+' '+leaf,quiet,.026)
+  if(f.extraWindow){
+   const {center,width}=f.extraWindow
+   pane('M'+(center-width/2)+' 6.84h'+width)
   }
-  const balcony=(a,b)=>{
-   const {left,right,depth}=f.balcony
-   rect(left,6.84,right-left,depth,'#edf1ed',line,.041)
-   const openings=n===43?[[a,5.71]]:n===41?[[a,5.16],[5.16,b]]:[[a,b]]
-   for(const [l,r] of openings)pane('M'+(l+.12)+' 6.84H'+(r-.12))
-   if(f.officeWindow){
-    const {center,width}=f.officeWindow
-    pane('M'+(center-width/2)+' 6.84h'+width)
-   }
-   txt((left+right)/2,7.413,'Балкон',.242,quiet)
+  txt((sl+sr)/2,7.413,'Балкон',.242,quiet)
+  if(f.bay){
+   const outline=points=>'M'+points.map(p=>p.join(' ')).join('L')
+   path(outline(f.bay),line,.1,studio?shared:fill)
+   pane(outline(f.bayRight?f.bay.slice(0,3):f.bay.slice(1)))
+   path('M'+(f.bay[0][0]+.08)+' 6.84H'+(f.bay[3][0]-.08),studio?shared:fill,.14)
   }
-  if(n===47)balcony(0,w)
-  else if(f.bayRight){balcony(0,d);bay(f.joint,w,true)}
-  else{balcony(d,w);bay(0,f.joint)}
   svg+='</g>'
  }
 
