@@ -1,0 +1,21 @@
+name: Sunvalley geometry
+on:
+  push:
+    paths:
+      - 'sunvalley/**'
+      - '.github/workflows/sunvalley-geometry.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  yasen:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: sunvalley
+      - run: node sunvalley/check-geometry.cjs

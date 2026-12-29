@@ -68,9 +68,9 @@ function sheet(floor){
    door(0,-e,-90);pane('M'+w+' '+(f.sideWindow-f.sideWidth/2)+'v'+f.sideWidth)
    rect(2.33,-4.32,.61,.675,paper)
    txt(1.15,-2.94,'Кухня');txt(1.15,-2.52,'2,96 × 4,36',.227)
-   rect(.04,-4.29,2.27,.59,'#faf4e8')
+   rect(.008,-4.29,2.32,.59,'#faf4e8')
    rect(2.31,-2.96,.61,1.46,paper)
-   rect(.53,-4.2,.52,.42,water)
+   rect(.518,-4.2,.54,.42,water)
    wall('M0 0H1.68')
   }else door(e,0)
   rect(bx,0,1.68,2.6,water,line,.086)
@@ -112,9 +112,10 @@ function sheet(floor){
     }
     if(n===41){wall('M5.16 2.03V6.84');door(5.91,2.03)}
     if(n===43){wall('M5.71 6.84V4.56H7.88');path('M5.71 4.56H6.652',fill,.135)}
-    const start=({41:2.35,42:2.26,43:.97,44:2.615,45:2.591,46:2.72,48:1.729})[n]
-    rect(w-.69,start,.61,[42,45].includes(n)?2.9:n===43?3.48:2.32,paper)
-    rect(w-.62,start+.51,.47,.54,water)
+    const start=({41:2.141,42:2.26,43:.97,44:2.615,45:2.591,46:2.72,48:1.729})[n]
+    rect(w-.69,start,.61,n===41?2.978:[42,45].includes(n)?2.9:n===43?3.48:2.32,paper)
+    if(n===41)rect(w-.56,4.445,.44,.55,water)
+    else rect(w-.62,start+.51,.47,.54,water)
     if(f.laundry==='kitchen')machine(w-.385,start+1.45)
     const cx=(d+w-.61)/2
     if(n===41){txt(3.88,4.49,'Гостиная');txt(6.18,4.49,'Кухня')}
