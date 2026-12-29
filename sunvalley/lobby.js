@@ -14,7 +14,7 @@ function yasenSection(){
   {number:44,divider:3,tub:false,laundry:'bath',view:8,width:5.53,entry:2.69,street:true,accent:0x66704a},
   {number:45,divider:2.75,tub:true,laundry:'kitchen',view:9,width:5.72,entry:2.64,street:true,accent:0x986578},
   {number:46,divider:2.84,tub:false,laundry:'bath',view:10,width:6.07,entry:5.405,bathX:3.01,street:true,accent:0x326c69},
-  {number:47,divider:2.96,tub:false,laundry:'bath',view:11,width:2.96,entry:.86,extension:4.36,sideWindow:-2.23,endKitchen:true,accent:0xb77633},
+  {number:47,divider:2.96,tub:false,laundry:'bath',view:11,width:2.96,entry:.86,extension:4.36,sideWindow:-2.23,sideWidth:1.44,sideSill:.78,sideHeight:1.68,endKitchen:true,accent:0xb77633},
   {number:48,divider:2.802,tub:true,laundry:'bath',view:12,width:5.46,entry:2.59,accent:0x617591}
  ]
  // По оси фасада от середины дома к торцу. Локальная X уличных квартир обратная.
@@ -29,6 +29,8 @@ function yasenSection(){
    f.bayRight=[42,44,46].includes(f.number)
    f.joint=f.street?f.right-bayEdge[f.number]:bayEdge[f.number]-f.left
   }
+  if(f.number===43)f.officeWindow={center:f.right-1.18,width:1.31,height:1.55}
+  f.balcony=balconyBounds(f)
   f.doorX=f.extension?end:f.street?f.right-f.entry:f.left+f.entry
   f.x=f.extension?-25.75:-(f.left+f.width/2)
   if(f.street)street=f.right

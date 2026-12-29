@@ -2,7 +2,7 @@
 function furnish47({partition,kitchen,fridge,rug,doubleBed,box,soft,panel,pi,walnut,iron,brass,sage,milk,pine,balcony,
  chair,pendant,cup,pot,art,roundTable,wideLaptop,plate,sideDesk}){
  partition(0,2.96,2.321,2.6)
- balcony(0,2.96,.023,2.94,.704)
+ balcony(0,2.96,.704)
  rug(1.45,4.22,2.65,2.73)
  doubleBed(.931,sage)
  for(const d of [-1,1])pendant(.931+d*.71,2.99,1.72,.101)

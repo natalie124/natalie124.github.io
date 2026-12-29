@@ -1,6 +1,6 @@
 // Ясень, 41. Эскиз по мотивам двушки 48 м², координаты в метрах от входной стены.
 function furnish41({book,catBed,curtain,box,cylinder,lamp,rail,iron,brass,cream,oak,pine,
- rock,soft,pi,milk,sage,linen,walnut,partition,glassBlock,bayWindow,
+ soft,pi,milk,sage,linen,walnut,partition,glassBlock,bayWindow,
  art,rug,pot,pendant,cup,lookingGlass,litterTray,feedingMat,sofa,lowBed,
  sideWardrobe,laptop,windowDesk,deskChair,mediaUnit,stoneKitchen,flaredTable,
  plate,squareChair,ribbedTable}){
@@ -50,14 +50,6 @@ function furnish41({book,catBed,curtain,box,cylinder,lamp,rail,iron,brass,cream,
  }
  // Эркер. У основания, подоконника и потолка общий скошенный угол.
  bayWindow()
- box(rock,5.15,-.07,7.38,5.12,.14,1.08)
- for(let i=0;i<43;i++)box(iron,2.62+i*.12,.55,7.84,.022,1.1,.024)
- for(const y of [.11,1.1])box(iron,5.14,y,7.84,5.13,.049,.056)
- for(const x of [2.63,7.66]){
-  box(iron,x,1.1,7.34,.055,.05,1)
-  box(iron,x,.55,7.84,.059,1.1,.059)
-  for(let i=0;i<8;i++)box(iron,x,.55,6.91+i*.117,.022,1.1,.024)
- }
  // Гостиная.
  rug(3.91,4.35,1.96,3)
  sofa(4.63,4.28)

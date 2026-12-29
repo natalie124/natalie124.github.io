@@ -12,7 +12,7 @@ function furnish46({partition,fridge,kitchen,doubleBed,rug,cream,box,rail,cylind
  for(const d of [-1,1])pendant(.98+d*.71,2.99,1.72,.101)
  kitchen(2.72,4,sage)
  fridge(5.73,5.41,linen,{handles:true})
- balcony(0,2.84,.03,2.82,.74)
+ balcony(0,2.84,.74)
  bayWindow()
  // Диван с двумя сиденьями и пара задвигаемых табуретов.
  const z=5.24

@@ -8,7 +8,7 @@ function furnish45({box,cylinder,rail,lamp,iron,oak,walnut,sage,linen,milk,cream
  for(const d of [-1,1])box(walnut,2.75+d*.061,.059,4.31,.022,.118,5.06)
  wardrobe(3.306,4,sage)
  bayWindow()
- balcony(2.75,5.72,2.76,5.703,.634)
+ balcony(2.75,5.72,.634)
  // Спальня.
  rug(1.225,4.19,2.31,2.706)
  doubleBed(.852,sage)

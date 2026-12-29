@@ -7,7 +7,7 @@ function furnish43({room,box,lamp,sage,brass,iron,linen,milk,walnut,pi,panel,pot
  for(const d of [-1,1])box(walnut,2.7+d*.065,.062,4.71,.024,.124,4.22)
  wardrobe(4.33,3,sage)
  bayWindow()
- balcony(2.7,5.71,2.62,7.87,.42)
+ balcony(2.7,5.71,.42)
  windowWall(5.71,7.88,.78)
  // Ореховые рейки и подсветка за спинкой кровати.
  for(let j=0;j<26;j++)box(walnut,.053+j*.059,1.502,2.685,.046,2.992,.052)

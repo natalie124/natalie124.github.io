@@ -123,14 +123,15 @@ function buildFlat(tools,plan){
  }
  if(plan.sideWindow){
   // Окно в торце угловой кухни. Откосы оставляют сквозной проём.
-  const z=plan.sideWindow,x=width+.06
-  for(const [a,b] of [[-extension-.06,z-.77],[z+.77,6.9]])box(cream,x,1.5,(a+b)/2,.12,3,b-a)
-  box(cream,x,.48,z,.12,.96,1.54)
-  box(cream,x,2.8,z,.12,.4,1.54)
-  box(oak,width-.045,.96,z,.32,.05,1.54)
-  for(const y of [1,2.18,2.57])box(iron,x,y,z,.084,.063,1.54)
-  for(const u of [z-.74,z,z+.74])box(iron,x,1.79,u,.087,1.61,.062)
-  glassBlock(z,true)(x,z,1.54,1,2.57,pi/2)
+  const {sideWindow:z,sideWidth:w,sideSill:sill,sideHeight:h}=plan
+  const x=width+.06,top=sill+h
+  for(const [a,b] of [[-extension-.06,z-w/2],[z+w/2,6.9]])box(cream,x,1.5,(a+b)/2,.12,3,b-a)
+  box(cream,x,sill/2,z,.12,sill,w)
+  box(cream,x,(3+top)/2,z,.12,3-top,w)
+  box(oak,x,sill,z,.12,.022,w)
+  for(const y of [sill+.035,top-.035])box(iron,x,y,z,.084,.069,w)
+  for(const d of [-1,1])box(iron,x,sill+h/2,z+d*(w/2-.037),.087,h,.074)
+  glassBlock(z,true)(x,z,w,sill,top,pi/2)
  }else box(cream,width+.06,1.5,3.42,.12,3,6.96)
  if(extension)box(cream,.863,1.5,-.06,1.726,3,.12)
  else box(cream,width/2,1.5,-.06,width+.02,3,.12)
@@ -211,15 +212,16 @@ function buildFlat(tools,plan){
  }else items.bathroom()
  // Окна и балконы.
  function windowWall(a,b,sill){
-  const x=(a+b)/2,w=b-a
-  glassBlock(x)(x,6.79,w,sill,2.6)
+  const {center:x,width:w,height}=plan.officeWindow,top=sill+height
+  for(const [l,r] of [[a,x-w/2],[x+w/2,b]])box(cream,(l+r)/2,1.5,6.84,r-l,3,.15)
+  glassBlock(x)(x,6.79,w,sill,top)
   box(cream,x,sill/2,6.84,w,sill,.15)
-  box(cream,x,2.805,6.84,w,.39,.15)
-  box(oak,x,sill,6.694,w,.052,.35)
-  for(const y of [sill,2.13,2.602])box(iron,x,y,6.79,w,.066,.087)
-  for(const u of [a+.035,x,b-.035])box(iron,u,(2.6+sill)/2,6.79,.066,2.6-sill,.089)
+  box(cream,x,(3+top)/2,6.84,w,3-top,.15)
+  box(oak,x,sill,6.694,w+.08,.052,.35)
+  for(const y of [sill+.035,top-.035])box(iron,x,y,6.79,w,.069,.087)
+  for(const u of [x-w/2+.037,x+w/2-.037])box(iron,u,(top+sill)/2,6.79,.074,height,.089)
   rail(iron,[a,2.85,6.428],[b,2.85,6.428],.021)
-  for(const d of [-1,1])curtain(x+d*(w/2-.25),6.428,d,1,1.88)
+  for(const d of [-1,1])curtain(x+d*(w/2+.12),6.428,d,.82,1.88)
  }
  // Один скос со стороны балкона, глухая стенка на стыке соседних эркеров.
  function bayWindow(){
@@ -261,7 +263,7 @@ function buildFlat(tools,plan){
   for(const x of [start+.035,end-.035])rail(iron,[x,2.84,6.44],[x,3,6.44],.015)
  }
  // Балконный блок с узкой дверью справа от подоконника.
- function balcony(a,b,left,right,sill){
+ function balcony(a,b,sill){
   if(plan.bayRight)b=Math.min(b,plan.joint)
   else if(plan.joint)a=Math.max(a,plan.joint)
   const w=b-a,x=(a+b)/2,jamb=b-1.24,door=jamb+.94
@@ -286,19 +288,27 @@ function buildFlat(tools,plan){
   rail(brass,[jamb+.055,1.132,6.658],[jamb+.055,1.004,6.658],.012)
   rail(iron,[a,2.85,6.428],[b,2.85,6.428],.021)
   for(const d of [-1,1])curtain(x+d*(w/2-.25),6.428,d,1,[44,46].includes(plan.number)?1.88:2.72)
+ }
+ function balconyDeck(){
+  const {left,right,railLeft,railRight,depth}=plan.balcony
   const span=right-left,mid=(left+right)/2
-  for(const y of [-.07,3.05])box(rock,mid,y,7.38,span,.14,1.08)
+  for(const y of [-.07,3.07])box(rock,mid,y,6.84+depth/2,span,.14,depth)
   const fence=(x,z,dx,dz)=>{
    const n=Math.ceil(Math.hypot(dx,dz)/.15)
    for(const y of [.11,1.1])box(iron,x+dx/2,y,z+dz/2,dx||.045,.045,dz||.045)
    for(let i=0;i<n;i++)box(iron,x+dx*i/n,.55,z+dz*i/n,.023,1.1,.023)
   }
-  fence(left,7.84,span,0)
-  for(const u of [left,right]){
-   fence(u,6.84,0,1)
-   box(iron,u,.55,7.84,.044,1.1,.044)
+  const front=6.84+.975
+  fence(railLeft,front,railRight-railLeft,0)
+  for(const u of [railLeft,railRight]){
+   // Левый край плиты № 41 заходит под скос эркера.
+   const start=6.84+(plan.number===41?Math.max(0,plan.joint-u):0)
+   fence(u,start,0,front-start)
+   box(iron,u,.55,front,.044,1.1,.044)
   }
+  box(walnut,(railLeft+railRight)/2,1.133,front,railRight-railLeft+.04,.038,.075)
  }
+ balconyDeck()
  // Последние три квартиры имеют общую мокрую зону и спальню слева.
  function compactPlan(divider,bed,fridgeZ,front){
   const {wardrobe,fridge,kitchen,rug,doubleBed,pendant}=items

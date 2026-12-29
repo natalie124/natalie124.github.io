@@ -8,7 +8,7 @@ function furnish42({book,panel,box,cream,sage,oak,linen,walnut,pi,art,pot,pendan
  for(const d of [-1,1])box(oak,2.83+d*.06,.051,4.48,.025,.102,4.66)
  // Шахта лифта со стороны площадки.
  box(cream,4.77,1.5,1.075,1.56,3,2.15)
- balcony(0,2.83,.15,2.68,.72)
+ balcony(0,2.83,.72)
  bayWindow()
  // Спальня с мягким изголовьем и панно.
  rug(1.36,4.05,2.48,2.55)

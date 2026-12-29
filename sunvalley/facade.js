@@ -1,4 +1,24 @@
 // Размеры в локальных координатах House.glb, до разворота Ясеня.
+// Оси плит из model.py. Порядок квартир здесь идёт от центра к торцу.
+const yasenBalconies=[
+ {a:2.02,b:7.94,side:1,units:[41]},
+ {a:8.1,b:10.63,side:1,units:[42]},
+ {a:19.27,b:24.77,side:1,units:[48,47]},
+ {a:.08,b:5.33,side:-1,units:[43]},
+ {a:10.24,b:16.39,side:-1,units:[44,45]},
+ {a:21.59,b:24.77,side:-1,units:[46]}
+]
+function balconyBounds(flat){
+ const {a,b,units}=yasenBalconies.find(p=>p.units.includes(flat.number))
+ const step=(b-a)/units.length,start=a+step*units.indexOf(flat.number)
+ // Ось X у уличных квартир направлена к центру дома.
+ const left=flat.street?flat.right-start-step:start-flat.left
+ const right=left+step
+ const shared=units.length>1
+ const splitLeft=shared&&(flat.street?start===a:start!==a)
+ const railLeft=left+(splitLeft?0:.04),railRight=right-(shared&&!splitLeft?0:.04)
+ return {left,right,railLeft,railRight,depth:1.08}
+}
 function finishFacade(root){
  const base=root.getObjectByName('Base_Stone')
  const canvas=document.createElement('canvas')
@@ -78,8 +98,7 @@ function finishFacade(root){
      box(brass,s*end,y+1.04,side*8.725,.06,.04,.06)
     }
    }
-   for(const [a,b] of [[2.02,7.94],[8.1,10.63],[19.27,24.77]])balcony(a,b,1)
-   for(const [a,b] of [[.08,5.33],[10.24,16.39],[21.59,24.77]])balcony(a,b,-1)
+   for(const {a,b,side} of yasenBalconies)balcony(a,b,side)
    for(const [a,b,side] of [[0,1.6,1],[11.51,13.38,1],[16.54,18.39,1],[6.24,9.33,-1],[17.3,20.68,-1]]){
     box(trim,s*(a+b)/2,y+.69,side*8.95,b-a,.056,.105)
    }
