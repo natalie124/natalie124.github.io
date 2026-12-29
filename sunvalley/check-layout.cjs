@@ -33,7 +33,7 @@ function overlap(p,q) {
     u.b+v.a*s+v.b*c-Math.abs(dz*u.c-dx*u.s))
   return Math.min(y,axis(p,q),axis(q,p))
 }
-function collect(f) {
+function collect(f,onScene) {
   const tools=recorder(), groups=[],factory=context.createInterior
   let current
   function group(kind,args=[]) {
@@ -84,7 +84,10 @@ function collect(f) {
   tools.cylinder=(_,x,y,z,r,h,d,tilt=0,yaw=0,rx=0)=>{
     if(current&&!tilt&&!rx&&r>.01&&y<2.2)add(current,x,y,z,2*r,h,2*d,0,near(d,r)?r:0)
   }
-  try {context.buildFlat(tools,{...f,furnish:context['furnish'+f.number]})}
+  try {
+    const scene=context.buildFlat(tools,{...f,furnish:context['furnish'+f.number]})
+    onScene?.(scene,tools)
+  }
   finally {context.createInterior=factory}
   // Свободный проём балкона ограничен импостом и коробкой.
   const {doorAxis:x,opening:w}=f.balcony
@@ -278,4 +281,4 @@ function run() {
   if(total)process.exitCode=1
 }
 if(require.main===module)run()
-module.exports={collect,shape,overlap,collisions,routes,swings}
+module.exports={collect,gap,shape,overlap,collisions,routes,swings}
