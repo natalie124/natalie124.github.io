@@ -1,40 +1,12 @@
 // node sunvalley/check-geometry.cjs — без установки пакетов и запуска WebGL.
 const fs = require('node:fs')
 const path = require('node:path')
-const vm = require('node:vm')
-const assert = require('node:assert/strict')
-const T = require('./lib/three.min.js')
-const read = name => fs.readFileSync(path.join(__dirname, name), 'utf8')
-const near = (a,b) => Math.abs(a-b) < .001
-const same = (a,b) => a.length===b.length && a.every((v,i)=>v===b[i]||near(v,b[i]))
+const assert=require('node:assert/strict')
+const {balconies,context,flats,landing,recorder,read,same,near}=require('./geometry-scene.cjs')
 function expect(rows, values, label) {
   assert(rows.some(row=>same(row,values)), label+' — не найдено '+JSON.stringify(values.map(v=>typeof v==='number'?+v.toFixed(4):v)))
 }
 
-// Реальные функции построения комнат. Вместо отрисовки записываем размеры.
-const noop = ()=>{}
-const context = vm.createContext({T,innerWidth:1200,document:{
-  createElement:()=>({getContext:()=>new Proxy({
-    createLinearGradient:()=>({addColorStop:noop})
-  },{get:(o,k)=>o[k]||noop})})
-}})
-const numbers = Array.from({length:8},(_,i)=>41+i)
-for (const file of ['facade','lobby','landing','interior','flat',...numbers.map(n=>'flat'+n)]) {
-  vm.runInContext(read(file+'.js'), context, {filename:file+'.js'})
-}
-const html = read('yasen-plans.html')
-vm.runInContext(html.slice(html.indexOf('function sheet('),html.indexOf("document.querySelector('main').innerHTML")),context)
-const flats = context.yasenSection()
-const landing = context.yasenLanding(flats)
-assert.deepEqual(Array.from(flats,f=>f.number), numbers)
-function recorder() {
-  const boxes=[], panels=[], doors=[], room=new T.Group()
-  return {room,boxes,panels,doors,box:(_, ...args)=>boxes.push(args.slice(0,6)),
-    panel:(...args)=>{panels.push(args.slice(0,5));return new T.Mesh()},
-    door:(...args)=>doors.push(args),part:()=>noop,
-    cylinder:noop,lamp:noop,rail:noop,leaf:noop,cover:noop,shade:noop,glow:noop,
-    soft:noop,pillow:noop,catBed:noop,curtain:noop}
-}
 function interior(f) {
   const tools=recorder(), panes=[]
   context.buildFlat(tools,{...f,furnish:context['furnish'+f.number]})
@@ -110,7 +82,7 @@ function facade(level) {
     expect(straight,[(left+right)/2,base+1.77,s*8.8,right-left,2.08,.07],floor+'фронт эркера '+a)
   }
   if(level>1) expect(straight,[landing.axis,base+1.47,7.906,landing.windowWidth,1.38,.07],floor+'окно лестницы')
-  for(const {a,b,side,units} of vm.runInContext('yasenBalconies',context)) {
+  for(const {a,b,side,units} of balconies) {
     expect(metal,[(a+b)/2,base-.02,side*8.24,b-a,.18,1.08],floor+'плита '+units)
   }
   assert.equal(straight.filter(row=>near(row[4],2.23)).length,8,floor+'число балконных блоков')

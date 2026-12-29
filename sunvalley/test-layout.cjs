@@ -1,0 +1,30 @@
+const assert=require('node:assert/strict')
+const {flats}=require('./geometry-scene.cjs')
+const {collect,shape,overlap,collisions,routes,swings}=require('./check-layout.cjs')
+
+function obstacle(...args) {
+  const id={name:'тестовый блок',kind:'block'}
+  id.parts=[shape(id,...args)]
+  return id
+}
+const a=obstacle(1,.4,1,1,.8,1)
+const onTop=obstacle(1,.9,1,.2,.2,.2)
+assert.deepEqual(collisions([a,onTop]),[])
+assert.equal(collisions([a,obstacle(1,.79,1,.2,.2,.2)]).length,1)
+assert(overlap(a.parts[0],shape(null,1.6,.4,1.6,.1,.3,1,Math.PI/4))<0)
+assert(overlap(a.parts[0],shape(null,1.6,.4,1.6,.1,.3,1,-Math.PI/4))>0)
+assert(overlap(a.parts[0],shape(null,1.6,.4,1.6,.22,.3,.22,0,.11))<0)
+
+// Помеха только посередине дуги, обе крайние позиции свободны.
+const f=flats[1],g=collect(f)
+const hinge=f.balcony.doorAxis+f.balcony.opening/2-.04
+const swingTest=extra=>swings(f,[...g,extra]).issues.some(s=>s.startsWith('балкон'))
+assert(swingTest(obstacle(hinge-.4,1,6.339,.1,.4,.1)))
+assert(!swingTest(obstacle(hinge-.4,2.6,6.339,.1,.4,.1)))
+const width=groups=>new Map(routes(f,groups)).get('балкон')
+assert.equal(width(g),60)
+assert.equal(width([...g,obstacle(f.width/2,1,5.3,f.width,2,.1)]),0)
+const narrow=[...g,obstacle(.95,1,5.3,1.9,2,.1),obstacle(3,1,5.3,1.3,2,.1)]
+const gap=width(narrow)
+assert(gap>=40 && gap<=46)
+console.log('Контрольные примеры пересечений, проходов и дверей пройдены.')

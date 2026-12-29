@@ -19,3 +19,5 @@ jobs:
           persist-credentials: false
           sparse-checkout: sunvalley
       - run: node sunvalley/check-geometry.cjs
+      - run: node sunvalley/test-layout.cjs
+      - run: node sunvalley/check-layout.cjs
