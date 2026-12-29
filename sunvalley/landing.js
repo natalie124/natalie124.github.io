@@ -47,8 +47,8 @@ function buildLanding({flats,up,door,box,cylinder,lamp,rail,panel,text,iron,bras
   }
  }
  // Лифт открывается непосредственно в коридор.
- const lift=shaft+.78
- box(iron,lift,1.5,z(.999),1.56,3,.18)
+ const lift=shaft+.78,portalBack=1.089
+ box(iron,lift,1.5,z(portalBack-.09),1.56,3,.18)
  for(const s of [-1,1]){
   box(0x969993,lift+s*.257,1.11,z(.904),.506,2.22,.049)
   box(brass,lift+s*.535,1.12,z(.87),.023,2.24,.06)
@@ -67,7 +67,10 @@ function buildLanding({flats,up,door,box,cylinder,lamp,rail,panel,text,iron,bras
  box(cream,edge+.06,1.5,z(wall+span/2),.12,3,span)
  const endWall=wall+depth,midZ=wall+depth/2
  if(up)box(cream,core-.06,1.5,z((back+endWall)/2),.12,3,back-endWall)
- box(cream,core-.06,low+height/2,z(midZ),.12,height,depth)
+ // Боковая стена начинается за порталом, чтобы их торцы не накладывались.
+ box(cream,core-.06,low+height/2,z((portalBack+endWall)/2),.12,height,endWall-portalBack)
+ for(const y of up?[4.56,-1.56]:[4.56])
+  box(cream,core-.06,y,z((wall+portalBack)/2),.12,3.12,portalBack-wall)
  // На первом этаже за стеной тамбур. Выше открываем лестницу к свету.
  const top=up?0:6.12
  box(cream,split,(low+top)/2,z(midZ),.08,top-low,depth)
