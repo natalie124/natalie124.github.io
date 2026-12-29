@@ -41,7 +41,8 @@ function sheet(floor){
  label(12.6,18.12,'Д В О Р     /     25,20 × 15,50 м',.311,quiet,600)
  rect(0,6.84,22.24,1.82,shared,line,.1)
  label(8.53,7.84,'ОБЩИЙ КОРИДОР    ·    1,82 м',.31,quiet,600)
- const stair=25.2-flats.filter(f=>!f.street).reduce((sum,f)=>sum+f.width,0)
+ const {left:sx,right,split,run,depth,axis,windowWidth,bench}=yasenLanding(flats)
+ const stair=right-sx
  for(const f of [...flats.slice(0,6),flats[7],flats[6]]){
   const {number:n,street,width:w,divider:d,entry:e,bathX:bx=0}=f
   const x=f.left
@@ -109,7 +110,7 @@ function sheet(floor){
      door(({41:4.03,42:3.52,44:3.66,45:3.43,46:5.193})[n],hz)
     }
     if(n===41){wall('M5.16 2.03V6.84');door(5.91,2.03)}
-    if(n===43){wall('M5.71 6.84V4.56H7.88');door(6.18,4.56)}
+    if(n===43){wall('M5.71 6.84V4.56H7.88');path('M5.71 4.56H6.652',fill,.135)}
     const start=({41:2.35,42:2.26,43:.97,44:2.615,45:2.591,46:2.72,48:1.729})[n]
     rect(w-.69,start,.61,[42,45].includes(n)?2.9:n===43?3.48:2.32,paper)
     rect(w-.62,start+.51,.47,.54,water)
@@ -128,8 +129,9 @@ function sheet(floor){
    path('M'+(a+.08)+' 6.84H'+(b-.08),studio?shared:fill,.14)
   }
   const balcony=(a,b)=>{
-   rect(a,6.84,b-a,1.11,'#edf1ed',line,.041)
-   pane('M'+(a+.12)+' 6.84H'+(b-.12))
+   rect(a,6.84,b-a,1.08,'#edf1ed',line,.041)
+   const openings=n===43?[[a,5.71],[5.71,b]]:n===41?[[a,5.16],[5.16,b]]:[[a,b]]
+   for(const [l,r] of openings)pane('M'+(l+.12)+' 6.84H'+(r-.12))
    txt((a+b)/2,7.413,'Балкон',.242,quiet)
   }
   if(n===47)balcony(0,w)
@@ -137,12 +139,12 @@ function sheet(floor){
   else{bay(0,f.joint);balcony(d,w)}
   svg+='</g>'
  }
- const sx=13.25
+
  rect(sx,8.66,stair,6.84,shared,line,.11)
  path('M13.52 8.66H16.54',shared,.16)
- rect(13.25,8.66,2.39,3.64,shared)
- for(let j=1;j<11;j++)path('M13.25 '+(8.66+j*.252)+'h2.39',quiet,.019)
- path('M14.425 8.66V11.18')
+ rect(sx,8.66,split-sx,depth,shared,line,ground ? .09:.037)
+ for(let j=1;j<11;j++)path('M'+sx+' '+(8.66+j*run/10)+'h'+(split-sx),quiet,.019)
+ path('M'+((sx+split-.04)/2)+' 8.66v'+run)
  path('M13.825 11.06V8.81m-.13 .3l.13 -.3 .13 .3',ink,.044)
  if(ground){
   path('M13.25 12.41V15.22M'+(sx+stair)+' 12.41V15.22',shared,.23)
@@ -155,8 +157,10 @@ function sheet(floor){
   label(14.96,16.41,'↑ Вход',.315)
  }else{
   path('M15.04 8.81V11.06m-.13 -.3l.13 .3 .13 -.3',ink,.044)
-  path('M13.61 15.5H16.46','#84afb4',.11)
-  label(15,14.48,'Лестница',.31,ink,600)
+  path('M'+(axis-windowWidth/2)+' 15.5h'+windowWidth,'#84afb4',.11)
+  rect(bench.x-bench.width/2,7.75+bench.z-bench.length/2,bench.width,bench.length,wood,line,.03,.055)
+  label(15.32,14.04,'Площадка',.31,ink,600)
+  label(14.43,11.84,'Лестница',.274,ink,600)
  }
  dim(sx,17.13,stair)
  svg+='</g>'

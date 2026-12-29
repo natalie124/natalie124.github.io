@@ -1,4 +1,10 @@
 // Координаты от продольной оси здания. Наружная рама совпадает с entry.js.
+// Единые оси лестницы, окна и скамьи для модели и поэтажных схем.
+function yasenLanding(flats){
+ const axis=14.96,left=flats[1].right,right=flats[7].left
+ return {axis,left,right,split:left+2.39,run:2.52,depth:3.64,windowWidth:1.51,
+  bench:{x:left+.31,z:6.18,width:.51,length:1.64}}
+}
 const yasenVestibule={inside:6.88,outside:8.12,width:2}
 function yasenSection(){
  const flats=[
@@ -33,7 +39,7 @@ function yasenSection(){
 
 // Этажи Ясеня используют одну камеру и одну панель навигации.
 function createLobby(){
- const eye=new T.PerspectiveCamera(68,1,.025,32)
+ const eye=new T.PerspectiveCamera(68,1,.085,32)
  const controls=new T.OrbitControls(eye,ren.domElement)
  controls.enabled=false;controls.enablePan=false;controls.enableZoom=false
  controls.rotateSpeed=-.48;controls.minPolarAngle=.46;controls.maxPolarAngle=2.57
@@ -72,6 +78,7 @@ function createLobby(){
  let upper=null,current=null,flat=null
  function show(floor,i=0){
   current=floor
+  eye.near=floor.plan ? .055 : .085
   views=floor.views
   while(keys.length<floor.labels.length){
    const index=keys.length,key=document.createElement('button')
@@ -512,8 +519,8 @@ function createLobby(){
     diffuseColor.rgb*=.67+.33*smoothstep(0.,.44,abs(edge));
     vec3 cell=floor(p*160.);
     float grain=fract(sin(dot(cell,vec3(12.13,76.47,45.78)))*438.12);
-    diffuseColor.rgb+=diffuseColor.rgb*.07*(grain-.5)*(1.-smoothstep(.002,.009,length(fwidth(p))));
-    if(vColor.r>vColor.b*3.)diffuseColor.rgb*=.96+.04*sin((p.x+p.z)*114.+sin(p.y*5.));
+    diffuseColor.rgb+=diffuseColor.rgb*.052*(grain-.5)*(1.-smoothstep(.001,.005,length(fwidth(p))));
+    if(vColor.r>vColor.b*3.)diffuseColor.rgb*=.96+.04*sin((p.x+p.z)*114.+sin(p.y*5.))*(1.-smoothstep(.009,.026,length(fwidth(p))));
    `)
   }
   for(const [g,items] of batches){
