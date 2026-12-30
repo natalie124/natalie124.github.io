@@ -146,13 +146,25 @@ function buildFlat(tools,plan){
   for(const d of [-1,1])box(milk,bathX+x+d*.057,.055,z,.024,.11,len)
  }
  function partition(a,b,mid,z){
-  for(const [u,v] of [[a,mid-.46],[mid+.46,b]]){
+  const bedroom=plan.bedroom&&mid===plan.bedroom.axis
+  const half=bedroom?plan.bedroom.leaf/2+.031:.46
+  for(const [u,v] of [[a,mid-half],[mid+half,b]]){
    box(cream,(u+v)/2,1.5,z,v-u,3,.105)
    box(milk,(u+v)/2,.055,z-.056,v-u,.11,.027)
   }
-  box(cream,mid,2.64,z,.92,.72,.105)
-  for(const d of [-1,1])box(walnut,mid+d*.46,1.15,z,.056,2.3,.156)
-  box(walnut,mid,2.28,z,.976,.054,.156)
+  box(cream,mid,2.64,z,2*half,.72,.105)
+  // У стены санузла наличник огибает угол, а не уходит за штукатурку.
+  if(bedroom){
+   const clear=plan.bedroom.leaf+.01,frame=.052
+   const span=clear+2*frame
+   for(const d of [-1,1])
+    box(walnut,mid+d*(clear+frame)/2,1.1265,z,frame,2.253,.156)
+   box(walnut,mid,2.28,z,span,.054,.156)
+   box(walnut,1.743,1.1535,z-.106,.026,2.307,.056)
+  }else{
+   for(const d of [-1,1])box(walnut,mid+d*.46,1.15,z,.056,2.3,.156)
+   box(walnut,mid,2.28,z,.976,.054,.156)
+  }
  }
  box(cream,bathX+1.68,2.64,1.545,.1,.72,.96)
  // Две щеки наличника оставляют сквозной паз под полотно толщиной 45 мм.
@@ -258,7 +270,7 @@ function buildFlat(tools,plan){
   const side=reverse?1:-1
   box(cream,joint-side*.06,1.5,6.785,.14,3,.19)
   box(iron,joint+side*.035,1.705,6.875,.118,2.21,.118)
-  for(const d of [-1,1])curtain(mid+d*(wBay/2-.215),6.43,d,.79,plan.layout===45?1.89:2.72)
+  for(const d of [-1,1])curtain(mid+d*(wBay/2-.215),6.43,d,.79,plan.layout===45||plan.number===51?1.89:2.72)
   const start=reverse?divider+.05:0,end=reverse?width:divider-.05
   rail(iron,[start,2.84,6.44],[end,2.84,6.44],.023)
   for(const x of [start+.035,end-.035])rail(iron,[x,2.84,6.44],[x,3,6.44],.015)

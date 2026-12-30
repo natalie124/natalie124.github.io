@@ -1,6 +1,10 @@
 // Графит, кирпич и открытые металлические рамы.
 function furnish54({view,pi,iron,clay,sage,brass,rail,box,glow,print,
- doubleBed,rug,pendant,trestle,chair,plate,cup,recordCabinet,pot}){
+ sideWardrobe,hallRack,doubleBed,rug,pendant,trestle,chair,plate,cup,recordCabinet,pot}){
+ // Неглубокий шкаф с раздвижными дверцами и торцевой штангой.
+ sideWardrobe(5.914,1.98,sage,-1,.30)
+ hallRack(6.07,1.124)
+ view(7,'Вход',[4.624,1.34,1.58,5.87,1.19,1.162,88])
  doubleBed(.947,clay)
  rug(1.373,4.226,2.497,2.738)
  // Перевязка кирпича. Крайние половинки не выходят за наличник.

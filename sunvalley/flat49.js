@@ -1,6 +1,6 @@
-// Детская в эркере, гостиная с диваном-кроватью.
-function furnish49({view,fridge,houseBed,windowDesk,deskChair,paintBrushes,sideWardrobe,sofaBed,
- print,box,cylinder,rail,oak,walnut,pi,milk,sage,pine,clay,linen,brass,book,rug,
+// Детская в эркере, спальня родителей с выходом на балкон.
+function furnish49({view,fridge,houseBed,windowDesk,deskChair,paintBrushes,sideWardrobe,doubleBed,headboardShelf,
+ print,box,cylinder,rail,oak,walnut,pi,milk,sage,pine,clay,linen,brass,rug,
  pendant,paperLight,pot,banquette,pedestalTable,chair,plate,cup,landscape}){
  houseBed(.635,2.825)
  rug(1.31,4.62,2.31,2.927)
@@ -24,17 +24,18 @@ function furnish49({view,fridge,houseBed,windowDesk,deskChair,paintBrushes,sideW
  box(oak,1.548,.226,4.281,.122,.09,.085)
  view(3,'Детская',[2.118,1.376,5.906,.866,1.058,3.914,74])
  view(7,'Уроки',[1.966,1.283,4.85,1.353,.963,6.645,71])
- sofaBed(4.604,4.385)
- rug(3.994,4.416,1.95,2.917)
- landscape(5.098,1.922,4.39,1.39,.93,-pi/2,true)
- // Неглубокие навесные полки оставляют свободное место перед диваном.
- for(let j=0;j<2;j++){
-  const y=1.362+j*.512
-  box(oak,2.763,y,4.48,.224,.038,1.446)
-  for(let i=0;i<6;i++)book(i+13*j,2.754,y+.158,4.31+.052*i,.052,.278,.173,pi/2)
-  pot(2.766,y+.02,4.91,.087)
- }
- pendant(3.825,4.451,2.305,.28)
+ // Изголовье с полками отделяет спальное место от входа.
+ // Вдоль правой стены остаётся проход от двери до балкона.
+ const bedX=3.519,head=3.244
+ headboardShelf(bedX,head)
+ doubleBed(bedX,sage,head)
+ rug(3.862,4.797,2.245,2.452)
+ landscape(2.666,1.899,4.618,1.324,.884,pi/2,true)
+ paperLight(4.496,3.56,1.824,.142)
+ pendant(3.847,4.824,2.388,.264)
+ view(0,'Прихожая',[3.93,1.48,.88,4.52,1.22,3.10,78])
+ view(1,'Спальня',[4.067,1.44,6.185,3.57,1.15,3.414,71])
+ view(5,'У окна',[4.674,1.43,3.357,3.701,1.186,6.45,78])
  fridge(7.371,5.513,linen,{body:oak,w:.632,d:.648,door:.036})
  banquette(5.515,4.558)
  pedestalTable(6.047,4.558,.613,1.372)

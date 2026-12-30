@@ -8,9 +8,9 @@ function yasenLanding(flats){
 const yasenVestibule={inside:6.88,outside:8.12,width:2}
 function yasenSection(level=2){
  const flats=[
-  {layout:41,divider:2.6,tub:true,laundry:'bath',view:5,width:7.7,entry:4.43},
+  {layout:41,bedroom:{axis:2.14,leaf:.76},divider:2.6,tub:true,laundry:'bath',view:5,width:7.7,entry:4.43},
   {layout:42,divider:2.83,tub:false,laundry:'kitchen',view:6,width:5.55,entry:2.63},
-  {layout:43,divider:2.7,tub:true,laundry:'kitchen',view:7,width:7.88,entry:3.71,street:true},
+  {layout:43,bedroom:{axis:2.185,leaf:.82},divider:2.7,tub:true,laundry:'kitchen',view:7,width:7.88,entry:3.71,street:true},
   {layout:44,divider:3,tub:false,laundry:'bath',view:8,width:5.53,entry:2.69,street:true},
   {layout:45,divider:2.75,tub:true,laundry:'kitchen',view:9,width:5.72,entry:2.64,street:true},
   {layout:46,divider:2.84,tub:false,laundry:'bath',view:10,width:6.07,entry:5.405,bathX:3.01,street:true},
@@ -25,6 +25,8 @@ function yasenSection(level=2){
  for(const f of flats){
   f.level=level
   f.number=f.layout+8*(level-2)
+  if(f.layout===48)f.fridgeZ=f.number===56?4.399:1.379
+  f.glassOffice=f.layout===43&&f.number!==51
   f.left=f.street?street:f.extension?end:f.layout===48?end-f.width:yard
   f.right=f.left+f.width
   if(!f.extension){

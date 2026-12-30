@@ -8,7 +8,7 @@ function buildLayout({room,box,soft,pi,cream,oak,pine,walnut,milk,linen,iron,bra
     box(x===2.6?sage:cream,x,1.5,z,.1,3,len)
     for(const d of [-1,1])box(milk,x+d*.057,.055,z,.024,.11,len)
    }
-   partition(0,2.59,2.11,2.6)
+   partition(0,2.59,plan.bedroom.axis,2.6)
    partition(2.6,5.16,4.03,2.03)
    partition(5.16,7.7,5.91,2.03)
    // Встроенные шкафы и банкетка.
@@ -62,7 +62,7 @@ function buildLayout({room,box,soft,pi,cream,oak,pine,walnut,milk,linen,iron,bra
    }
   }
   case 43: {
-   partition(0,2.7,2.12,2.6)
+   partition(0,2.7,plan.bedroom.axis,2.6)
    box(sage,2.7,1.5,4.71,.115,3,4.22)
    for(const d of [-1,1])box(walnut,2.7+d*.065,.062,4.71,.024,.124,4.22)
    wardrobe(4.33,3,sage)
@@ -72,7 +72,7 @@ function buildLayout({room,box,soft,pi,cream,oak,pine,walnut,milk,linen,iron,bra
    kitchen(.97,6,sage)
    fridge(7.53,0.473,0x626567,{body:iron,w:0.692,h:2.212,d:0.829,door:0.031,inset:0.017,offset:0.357,panels:[[0.41,0.689],[1.487,1.431]]})
    // Остекление кабинета, свободный проём 94 см со стороны дивана.
-   for(const [x,z,w,d] of [[5.71,5.68,.033,2.24],[7.264,4.56,1.224,.033]]){
+   if(plan.glassOffice)for(const [x,z,w,d] of [[5.71,5.68,.033,2.24],[7.264,4.56,1.224,.033]]){
     for(const y of [.048,2.32,2.96])box(iron,x,y,z,w,.064,d)
     for(const f of [-.5,0,.5])box(iron,x+f*w,1.5,z+f*d,.034,3,.034)
     // Матовое заполнение до уровня глаз и светлая верхняя фрамуга.
@@ -168,7 +168,7 @@ function buildLayout({room,box,soft,pi,cream,oak,pine,walnut,milk,linen,iron,bra
    box(cream,divider,1.5,4.72,.1,3,4.24)
    for(const d of [-1,1])box(walnut,divider+d*.061,.055,4.72,.022,.11,4.23)
    wardrobe(3.25,Math.floor((width-3.25)/.56),linen)
-   fridge(width-.34,1.379,linen,{handles:true})
+   fridge(width-.34,plan.fridgeZ,linen,{handles:true})
    kitchen(1.729,4,sage)
    bayWindow()
    balcony(divider,width,.71)

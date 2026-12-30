@@ -123,7 +123,7 @@ const rooms=new Map(flats.map(f=>[f.number,checkInterior(f)]))
 // Читаем координаты из результата sheet(), включая локальный разворот уличных квартир.
 const numbersIn=str=>str.match(/-?(?:\d*\.)?\d+(?:e[+-]?\d+)?/gi)?.map(Number)||[]
 const rects=svg=>Array.from(svg.matchAll(/<rect x="([^"]+)" y="([^"]+)" width="([^"]+)" height="([^"]+)"/g),m=>m.slice(1).map(Number))
-const groups=svg=>Array.from(svg.matchAll(/<g transform="translate\(([^)]+)\) rotate\(([^)]+)\)"><path d="M-.48 /g),m=>[...numbersIn(m[1]),Number(m[2])])
+const groups=svg=>Array.from(svg.matchAll(/<g transform="translate\(([^)]+)\) rotate\(([^)]+)\)"><path d="M-[\d.]+ 0H/g),m=>[...numbersIn(m[1]),Number(m[2])])
 function checkPlan(level) {
   const svg=context.sheet(level)
   // Вложенные группы подписей и дверей остаются внутри своей квартиры.
@@ -200,7 +200,27 @@ function checkPlan(level) {
     assert(washer,label+'стиральная машина')
     assert(rects(unit).some(([x,z,w,d])=>near(w,.61)&&near(d,.62)&&
       Math.abs(x+.305-washer[0])<.1&&Math.abs(z+.31-washer[2])<.04),label+'место стиральной машины')
-    if(f.layout===43) {
+    if(f.bedroom){
+      const {axis,leaf}=f.bedroom
+      const clear=leaf+.01,frame=.052
+      for(const side of [-1,1])expect(boxes,[axis+side*(clear+frame)/2,1.1265,2.6,frame,2.253,.156],label+'стойка спальни')
+      expect(boxes,[axis,2.28,2.6,clear+2*frame,.054,.156],label+'перемычка спальни')
+      line('M-'+clear/2+' 0H'+clear/2,'ширина проёма спальни')
+    }
+    if(f.layout===48){
+      const z=n===56?4.399:1.379
+      rect([f.width-.68,z-.3375,.68,.675],'холодильник')
+      expect(boxes,[f.width-.34,1.14,z,.68,2.28,.675],label+'холодильник')
+    }
+    if(n===54){
+      rect([5.67,1.468,.4,1.024],'место шкафа')
+      expect(boxes,[5.914,1.477,1.98,.3,2.954,1.024],label+'шкаф в прихожей')
+    }
+    if(n===51){
+      assert(!paths.includes("M5.71 6.84V4.56H7.88")&&!boxes.some(([x,y,z])=>near(x,5.71)&&near(y,2.32)&&near(z,5.68)),label+"открытая гостиная")
+      rect([.513,5.906,1.594,.708],"стол в спальне")
+      expect(boxes,[1.31,.743,6.26,1.594,.052,.708],label+"рабочее место")
+    }else if(f.layout===43) {
       line('M5.71 6.84V4.56H7.88','кабинет')
       expect(boxes,[5.71,2.32,5.68,.033,.064,2.24],label+'боковая перегородка кабинета')
       expect(boxes,[7.264,2.32,4.56,1.224,.064,.033],label+'фронт кабинета')

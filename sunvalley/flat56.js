@@ -25,5 +25,6 @@ function furnish56({view,pi,sage,linen,pine,walnut,box,soft,platformBed,print,
  flowerVase(3.516,.802,4.543)
  print(2.871,1.685,4.543,.755,1.187,pi/2,'sun')
  pot(3.423,.737,6.631,.087)
+ view(1,'Кухня',[3.062,1.477,1.537,4.831,1.224,3.806,80])
  view(2,'За столом',[4.631,1.385,6.087,3.307,1.23,4.454,72])
 }

@@ -2,10 +2,10 @@
 const {context,flats,recorder,near,T}=require('./geometry-scene.cjs')
 const assert=require('node:assert/strict')
 const names={
-  houseBed:'детская кровать',sofaBed:'диван-кровать',platformBed:'подиум',credenza:'комод',plantStand:'этажерка',
+  houseBed:'детская кровать',headboardShelf:'изголовье с полками',sofaBed:'диван-кровать',platformBed:'подиум',credenza:'комод',plantStand:'этажерка',
   pedestalTable:'стол',trestle:'стол',workstation:'рабочее место',hangingPot:'кашпо',breakfast:'обеденная группа',cameraKit:'фотокамера',
   pocket:'полотно санузла',jamb:'стойка проёма',wall:'стена',curtain:'штора',pot:'горшок',catBed:'лежанка',litterTray:'лоток',feedingMat:'миски',
-  wardrobe:'шкаф',sideWardrobe:'шкаф-купе',bookcase:'стеллаж',shelf:'полка',vanity:'туалетный столик',
+  wardrobe:'шкаф',hallRack:'обувница с вешалкой',sideWardrobe:'шкаф-купе',bookcase:'стеллаж',shelf:'полка',vanity:'туалетный столик',
   doubleBed:'кровать',lowBed:'кровать',readingSeat:'сиденье',sofa:'диван',twoSeatSofa:'диван',
   diningSofa:'кухонный диван',banquette:'банкетка',armchair:'кресло',chair:'стул',squareChair:'стул',
   sideChair:'стул',deskChair:'рабочее кресло',tripodStool:'табурет',paddedStool:'пуф',
@@ -160,14 +160,15 @@ function swings(f,groups) {
   }
   // Межкомнатные двери пока показаны дугами на плане, без полотен в 3D.
   const svg=context.sheet(f.level).split(/(?=<g transform="translate\([^)]+\) scale\()/).find(s=>s.includes('>'+f.number+'</text>'))
-  const doors=svg.matchAll(/translate\(([^ ]+) ([^)]+)\) rotate\(([^)]+)\)"><path d="M-.48 /g)
+  const doors=svg.matchAll(/translate\(([^ ]+) ([^)]+)\) rotate\(([^)]+)\)"><path d="M-[\d.]+ 0H/g)
   for(const [,a,b,r] of doors) {
     const x=Number(a),z=Number(b)
     if(z<=0)continue
     const label='проём '+x+','+z
+    const width=z===2.6&&x===f.bedroom?.axis?f.bedroom.leaf:.82
     blocked.push(Number(r)===180?test(label,null,x+.41,z-.08,-.82,0,1,.025,2.18):
       Number(r)===90?test(label,null,x-.08,z-.41,0,.82,1,.025,2.18):
-      test(label,null,x-.41,z+.08,.82,0,1,.025,2.18))
+      test(label,null,x-width/2,z+.08,width,0,1,.025,2.18))
   }
   // Направляющие шкафа-купе и кассета санузла. Проверяем весь объём скольжения.
   function slide(label,owner,x,z,width,depth,y=1.52,height=2.848) {
@@ -177,8 +178,8 @@ function swings(f,groups) {
     for(const name of new Set(hits.map(p=>p.id.name)))blocked.push(label+' → '+name)
   }
   for(const g of groups)if(g.kind==='sideWardrobe') {
-    const [x,z]=g.args
-    slide(g.name,g,x+.337,z,.088,1.024)
+    const [x,z,,side=1,depth=.578]=g.args
+    slide(g.name,g,x+side*(depth/2+.048),z,.088,1.024)
   }
   const pocket=groups.find(g=>g.kind==='pocket')
   const leaf=pocket.parts[0],travel=.91
@@ -211,8 +212,13 @@ function routes(f,groups) {
     ['санузел',at((f.bathX||0)+1.14,1.56)],
     ['кухня',f.extension?at(1.36,-3.05):at(f.width-1.12,groups.find(g=>['stoneKitchen','kitchen'].includes(g.kind)).args[f.layout===41?1:0]+.8)]
   ]
-  const bed=groups.find(g=>['doubleBed','lowBed','houseBed','platformBed'].includes(g.kind))
-  goals.push(['кровать',at(bed.args[0]+1.16,(['lowBed','houseBed'].includes(bed.kind)?bed.args[1]:bed.args[2]||2.74)+1.15)])
+  const beds=groups.filter(g=>['doubleBed','lowBed','houseBed','platformBed'].includes(g.kind))
+  assert.equal(beds.length,f.number===49?2:1,'Число кроватей в № '+f.number)
+  for(const bed of beds){
+    const child=bed.kind==='houseBed'
+    const head=child||bed.kind==='lowBed'?bed.args[1]:bed.args[2]??2.74
+    goals.push([child?'детская кровать':'кровать',at(bed.args[0]+1.16,head+1.15)])
+  }
   for(const g of groups) {
     if(g.kind==='fridge') {
       const p=g.parts[1],across=g.args[3]?.across
@@ -222,14 +228,18 @@ function routes(f,groups) {
       const [x,n,,z=0]=g.args
       goals.push(['шкаф '+x,at(x+n*.28,z+1.05)])
     }
-    if(g.kind==='sideWardrobe')goals.push(['шкаф-купе',at(g.args[0]+.8,g.args[1])])
+    if(g.kind==='sideWardrobe'){
+      const [x,z,,side=1,depth=.578]=g.args
+      goals.push(['шкаф-купе',at(x+side*(depth/2+.511),z)])
+    }
   }
   if(f.number===49){
-    goals.push(['стол в детской',at(1.982,5.537)],['диван-кровать',at(3.729,4.31)])
+    goals.push(['стол в детской',at(1.982,5.537)])
   }
   if(f.number===55)goals.push(['фотостол',at(1.34,-2.19)])
   if(f.number===56)goals.push(['чайный столик',at(2.052,5.754)])
-  if(f.layout===43)goals.push(['кабинет',at(6.17,4.92)])
+  if(f.number===51)goals.push(['рабочее место',at(2.126,5.486)],['диван',at(6.387,4.871)])
+  if(f.glassOffice)goals.push(['кабинет',at(6.17,4.92)])
   // К ручке можно подойти чуть сбоку, фиксированная точка давала ложные сужения.
   const targets=goals.map(([name,k])=>{
     const options=[k]

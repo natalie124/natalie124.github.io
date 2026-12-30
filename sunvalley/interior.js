@@ -129,8 +129,8 @@ function createInterior({
   soft(accent,x,.735,z+.094,1.584,1.23,.18)
   soft(milk,x,.54,z+1.2,1.51,.23,2.08)
   soft(linen,x,.648,z+1.47,1.49,.132,1.54)
-  cover(x,z,milk,.695,1.55,.765,.27)
-  cover(x,z,accent,1.68,.43,.794,.34,.027)
+  cover(x,z,milk,.695,1.55,.765,.27,.021)
+  cover(x,z,accent,1.68,.43,.794,.34,.046)
   for(const d of [-1,1])pillow(milk,x+d*.37,z+.46,d)
  }
  function kitchen(start,count,color,width=plan.width){
@@ -361,17 +361,19 @@ function createInterior({
  }
 
  // Гостиная и спальня
- function sofa(x,z,color=sage){
-  box(walnut,x,.174,z,.86,.24,2.43)
-  soft(color,x+.01,.365,z,.92,.31,2.45)
-  soft(pine,x+.34,.674,z,.238,.764,2.39)
-  for(let j=-1;j<=1;j++){
-   soft(0x79968a,x-.1,.523,z+j*.708,.738,.17,.695)
-   soft(color,x+.17,.824,z+j*.708,.255,.61,.695,-.16)
+ function sofa(x,z,color=sage,seats=3){
+  const step=seats===2 ? .72 : .708,span=step*seats
+  box(walnut,x,.174,z,.86,.24,span+.306)
+  soft(color,x+.01,.365,z,.92,.31,span+.326)
+  soft(pine,x+.34,.674,z,.238,.764,span+.266)
+  for(let j=0;j<seats;j++){
+   const center=z+(j-(seats-1)/2)*step
+   soft(0x79968a,x-.1,.523,center,.738,.17,step-.013)
+   soft(color,x+.17,.824,center,.255,.61,step-.013,-.16)
   }
   for(const d of [-1,1]){
-   soft(color,x-.01,.572,z+d*1.16,.93,.49,.173)
-   soft(d>0?clay:linen,x-.1,.812,z+d*.83,.274,.46,.447,-.27)
+   soft(color,x-.01,.572,z+d*(span/2+.098),.93,.49,.173)
+   soft(d>0?clay:linen,x-.1,.812,z+d*(span/2-.232),.274,.46,.447,-.27)
   }
  }
  function twoSeatSofa(x,z,trim=0xc5af94){
@@ -420,15 +422,36 @@ function createInterior({
    pendant(bedX+d*.579,head+.22,1.74,.108)
   }
  }
- function sideWardrobe(x,z,color=sage){
-  box(walnut,x,1.477,z,.578,2.954,1.024)
-  box(iron,x+.291,.046,z,.021,.092,1.016)
+ function sideWardrobe(x,z,color=sage,side=1,depth=.578){
+  box(walnut,x,1.477,z,depth,2.954,1.024)
+  box(iron,x+side*(depth/2+.002),.046,z,.021,.092,1.016)
   for(const d of [-1,1]){
-   const face=x+.337+d*.025
+   const face=x+side*(depth/2+.048+d*.025)
    box(color,face,1.52,z+d*.243,.038,2.848,.536)
-   box(brass,face+.02,1.27,z+d*.42,.006,.32,.028)
-   box(iron,face+.024,1.27,z+d*.42,.005,.299,.018)
+   box(brass,face+side*.02,1.27,z+d*.42,.006,.32,.028)
+   box(iron,face+side*.024,1.27,z+d*.42,.005,.299,.018)
    for(const y of [.099,2.946])box(iron,face,y,z,.045,.016,1.024)
+  }
+ }
+ function hallRack(wall,z){
+  // Скамья с открытой полкой для обуви и три двойных крючка.
+  for(const d of [-1,1]){
+   for(const x of [wall-.04,wall-.279])box(iron,x,.211,z+d*.268,.026,.422,.026)
+   box(iron,wall-.159,.408,z+d*.268,.264,.028,.026)
+   box(iron,wall-.027,1.267,z+d*.268,.028,1.604,.026)
+  }
+  for(let j=0;j<5;j++)box(iron,wall-.067-j*.047,.132,z,.032,.016,.511)
+  box(oak,wall-.161,.446,z,.318,.048,.616)
+  box(walnut,wall-.056,1.62,z,.034,.189,.614)
+  box(oak,wall-.144,2.09,z,.284,.042,.616)
+  lamp(0xffdda4,wall-.218,2.063,z,.019,.012,.536)
+  for(const d of [-1,0,1]){
+   const v=z+d*.216
+   for(const y of [1.574,1.67]){
+    const x=wall-(y<1.6?.13:.175)
+    rail(iron,[wall-.071,y,v],[x,y,v],.011)
+    rail(brass,[x,y,v],[x-.014,y+.037,v],.012)
+   }
   }
  }
  function bookcase(x,z){
@@ -796,6 +819,23 @@ function createInterior({
    glow(0xffd483,x,h-.037,v,.046,.07,.046)
   }
  }
+ // Обратная сторона изголовья обращена к входу в спальню.
+ function headboardShelf(x,head){
+  const z=head-.136
+  box(walnut,x,.684,head-.019,1.604,1.368,.036)
+  for(const d of [-1,0,1])box(oak,x+d*.786,.684,z,.032,1.368,.251)
+  for(const y of [.072,.496,.921,1.362])box(oak,x,y,z,1.607,.033,.253)
+  for(const d of [-1,1]){
+   box(pine,x+d*.394,.282,z-.13,.762,.388,.026)
+   box(brass,x+d*.119,.337,z-.153,.129,.013,.021)
+  }
+  for(let i=0;i<8;i++)book(11+i,x-.698+i*.061,.679,z,.061,.333,.193,pi)
+  for(let i=0;i<4;i++)book(5+i,x+.401,.54+i*.052,z,.052,.321,.191,pi,pi/2)
+  for(let i=0;i<12;i++)box(oak,x-.763+i*.095,2.188,z-.06,.038,1.621,.071)
+  pot(x+.551,1.379,z,.087)
+  pot(x-.487,.938,z,.087)
+  box(brass,x,1.389,head-.039,1.598,.026,.029)
+ }
  function sofaBed(x,z){
   box(walnut,x,.18,z,.84,.3,2.12)
   box(iron,x-.428,.227,z,.022,.021,.22)
@@ -1074,10 +1114,10 @@ function createInterior({
   drinks.forEach((matrix,i)=>tea.setMatrixAt(i,matrix))
  }
  return {
-  houseBed,sofaBed,platformBed,credenza,paperLight,breakfast,pedestalTable,trestle,plantStand,
+  houseBed,headboardShelf,sofaBed,platformBed,credenza,paperLight,breakfast,pedestalTable,trestle,plantStand,
   hangingPot,flowerVase,teaSet,cameraKit,workstation,print,
   // Мебель
-  wardrobe,sideWardrobe,bookcase,shelf,vanity,doubleBed,lowBed,readingSeat,
+  wardrobe,sideWardrobe,hallRack,bookcase,shelf,vanity,doubleBed,lowBed,readingSeat,
   sofa,twoSeatSofa,diningSofa,banquette,armchair,chair,squareChair,sideChair,
   deskChair,tripodStool,paddedStool,roundTable,diningTable,slattedTable,
   flaredTable,coffeeTable,ribbedTable,artistDesk,windowDesk,officeDesk,sideDesk,
