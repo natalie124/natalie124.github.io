@@ -1,19 +1,10 @@
 // № 46. Бирюзовая кухня-гостиная и спальня с туалетным столиком.
-function furnish46({partition,fridge,kitchen,doubleBed,rug,cream,box,rail,cylinder,pi,oak,brass,iron,sage,linen,balcony,
- bayWindow,pendant,pot,cup,art,vanity,plate,diningSofa,paddedStool}){
- partition(0,6.07,5.193,2.6)
- box(cream,2.84,1.5,5.264,.1,3,3.152)
- box(cream,2.84,2.64,3.144,.1,.72,1.088)
- box(oak,2.84,1.14,3.688,.15,2.28,.05)
- box(oak,2.84,2.28,3.144,.15,.05,1.088)
+function furnish46({doubleBed,rug,box,rail,cylinder,pi,oak,brass,iron,sage,
+ linen,pendant,pot,cup,art,vanity,plate,diningSofa,paddedStool}){
  // Проход в спальню из кухни-гостиной.
  rug(1.42,4.22,2.6,2.73)
  doubleBed(.98,sage)
  for(const d of [-1,1])pendant(.98+d*.71,2.99,1.72,.101)
- kitchen(2.72,4,sage)
- fridge(5.73,5.41,linen,{handles:true})
- balcony(0,2.84,.74)
- bayWindow()
  // Диван с двумя сиденьями и пара задвигаемых табуретов.
  const z=5.24
  diningSofa(3.29,z)
@@ -39,10 +30,5 @@ function furnish46({partition,fridge,kitchen,doubleBed,rug,cream,box,rail,cylind
  // Низкая консоль у левой стены, отражение в латунной раме.
  art(.979,2.05,2.661,0,1.31,.758)
  const reflect=vanity(.255,5.85)
- return {reflect,labels:['Прихожая','Кухня','К ужину','Спальня','У зеркала','Санузел','Балкон','Вход'],
-  views:[[5.35,1.53,.49,5.14,1.172,4.15,77],[3.32,1.54,2.918,4.631,1.14,4.64,79],
-   [5.19,1.46,6.23,3.68,1.051,5.032,72],[2.183,1.48,6.18,1.019,1.14,2.98,71],
-   [2.11,1.378,5.47,.257,1.049,6.131,71],[4.61,1.412,1.91,3.34,.923,1.31,86],
-   [1.44,1.54,7.18,.12,1.12,9.32,73],[5.25,1.42,2.29,5.25,1.22,.14,75]],
-  lights:[[3.84,1.36],[5.35,1.38],[4.73,2.79],[3.97,5.12],[4.6,6.38],[1.37,4.03],[1.38,6.49]]}
+ return {reflect}
 }

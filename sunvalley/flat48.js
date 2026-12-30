@@ -1,9 +1,9 @@
 // № 48. Спальня-библиотека и кухня с полуостровом.
-function furnish48({compactPlan,panel,pi,sage,linen,clay,balcony,bayWindow,chair,pendant,
- cup,pot,art,bookcase,openBook,plate,readingSeat,slattedTable}){
- compactPlan(2.802,.962,1.379,linen)
- bayWindow()
- balcony(2.802,5.46,.71)
+function furnish48({rug,doubleBed,panel,pi,sage,clay,chair,pendant,cup,pot,art,bookcase,
+ openBook,plate,readingSeat,slattedTable}){
+ rug(1.401,4.22,2.802-.24,2.73)
+ doubleBed(.962,sage)
+ for(const d of [-1,1])pendant(.962+d*.71,2.99,1.72,.101)
  // Мягкий подоконник, лампа и открытая книга.
  readingSeat(1.058,7.058)
  openBook(1.064,.761,6.997)
@@ -38,10 +38,4 @@ function furnish48({compactPlan,panel,pi,sage,linen,clay,balcony,bayWindow,chair
   c.fillStyle='#1c3444'
   for(let i=0;i<90;i++)c.fillRect(.076+i*.008,.582-.178*(1-i/90)+.031*Math.sin(i*.127),.009,.233)
  })
- return {labels:['Прихожая','Кухня','За столом','Спальня','Библиотека','Санузел','Балкон','Вход'],
-  views:[[2.486,1.51,.628,3.5,1.228,3.86,77],[3.309,1.53,2.42,4.485,1.121,4.524,81],
-   [4.687,1.415,6.134,3.397,1.12,4.982,73],[2.159,1.423,6.151,.951,1.135,2.982,72],
-   [1.974,1.413,4.973,.756,1.119,6.451,77],[1.60,1.412,1.91,.33,.923,1.31,86],
-   [4.723,1.5,7.19,3.32,.904,9.86,73],[3.59,1.42,2.22,2.799,1.22,.16,75]],
-  lights:[[.84,1.32],[2.78,1.39],[4.47,2.48],[3.599,4.97],[4.1,6.44],[1.381,3.94],[1.35,6.75]]}
 }

@@ -2,7 +2,7 @@
 // Один комплект ресурсов на активную квартиру. Геометрия попадает в общие партии комнаты.
 // В flatNN.js выбираем модели в аргументах furnishNN и задаём их расстановку.
 // Например, bookcase(.17,5.712) ставит стеллаж вдоль левой стены.
-// Цвет sage берётся из plan.accent. Для отдельной квартиры можно передать другой цвет.
+// Цвет sage берётся из styles.js. Для отдельной квартиры можно передать другой цвет.
 // Для новой модели добавьте функцию и включите её в список в конце файла.
 function createInterior({
  room,part,leaf,cover,shade,glow,box,cylinder,lamp,rail,panel,soft,pillow,lookingGlass,
@@ -773,6 +773,297 @@ function createInterior({
   cylinder(walnut,x,.232,z,.17*scale,.406,.17)
   cylinder(oak,x,.465,z,radiusX,.062,.327)
  }
+ // Мебель и небольшие серии для разных хозяев.
+ function houseBed(x,head){
+  const z=head+.99
+  box(oak,x,.246,z,1.01,.36,1.98)
+  soft(milk,x,.498,z,.963,.18,1.94)
+  soft(sage,x,.587,z+.238,.994,.144,1.49)
+  pillow(milk,x,head+.33,1,.666)
+  for(const s of [-1,1]){
+   box(linen,x,.29+s*.081,z+.996,.938,.139,.02)
+   box(walnut,x,.29+s*.081,z+1.012,.134,.019,.021)
+   for(const v of [head+.036,head+1.944]){
+    box(oak,x+s*.479,.98,v,.055,1.26,.055)
+    box(oak,x+s*.24,1.79,v,.052,.605,.055,s*.92)
+   }
+   box(oak,x+s*.479,1.577,z,.056,.055,1.94)
+  }
+  box(oak,x,1.967,z,.055,.055,1.98)
+  for(let j=0;j<7;j++){
+   const v=head+.2+j*.26,h=1.89-.16*Math.sin(j*pi/6)
+   if(j)rail(iron,[x,1.89-.16*Math.sin((j-1)*pi/6),v-.26],[x,h,v],.004)
+   glow(0xffd483,x,h-.037,v,.046,.07,.046)
+  }
+ }
+ function sofaBed(x,z){
+  box(walnut,x,.18,z,.84,.3,2.12)
+  box(iron,x-.428,.227,z,.022,.021,.22)
+  soft(sage,x+.334,.687,z,.206,.98,2.11)
+  for(const d of [-1,1]){
+   soft(sage,x-.09,.427,z+d*.48,.77,.201,.953)
+   soft(sage,x,.523,z+d*1.046,.92,.465,.156)
+   soft(linen,x+.151,.805,z+d*.46,.24,.545,.891,-.19)
+   soft(d<0?clay:pine,x-.107,.724,z+d*.72,.274,.446,.421,-.29)
+  }
+ }
+ function platformBed(x,accent,z=2.74){
+  box(walnut,x,.081,z+1.19,1.36,.162,1.97)
+  box(oak,x,.18,z+1.19,1.65,.08,2.255)
+  for(let i=-4;i<=4;i++)box(linen,x+i*.18,.23,z+1.19,.176,.022,2.18)
+  soft(milk,x,.325,z+1.19,1.53,.194,2.06)
+  soft(linen,x,.44,z+1.455,1.49,.11,1.535)
+  cover(x,z,milk,.69,1.54,.524,.148)
+  cover(x,z,accent,1.61,.484,.55,.155,.024)
+  for(const d of [-1,1])pillow(milk,x+d*.37,z+.42,d,.517)
+ }
+ // Низкая тумба. Фасады обращены вдоль +X.
+ function credenza(x,z,w,color=oak){
+  for(const d of [-1,1])for(const s of [-1,1])box(walnut,x+s*.122,.093,z+d*(w/2-.083),.043,.186,.043)
+  box(walnut,x,.387,z,.36,.466,w)
+  for(const s of [-1,1]){
+   box(color,x+.184,.388,z+s*w/4,.023,.409,w/2-.02)
+   box(brass,x+.21,.442,z+s*.059,.026,.096,.013)
+  }
+  box(oak,x,.63,z,.39,.032,w+.025)
+ }
+ function paperLight(x,z,y,r){
+  rail(iron,[x,3,z],[x,y+r,z],.005)
+  const profile=[]
+  for(let j=-12;j<=12;j++){
+   const a=j*pi/24
+   profile.push(new T.Vector2(Math.cos(a)*(j%2 ? .967:1),Math.sin(a)))
+  }
+  part(new T.LatheGeometry(profile,32))(0xffe7bc,x,y,z,r,r,r)
+  cylinder(walnut,x,y+r,z,r*.21,.036,r*.21)
+  glow(0xffe5ad,x,y-r,z,r*.28,.014,r*.28)
+ }
+ function breakfast(x,z,r,color=sage,side=false){
+  roundTable(x,z,r)
+  for(const d of [-1,1]){
+   const seat=d*(r+.195),p=d*r*.55
+   if(side)sideChair(x+seat,z,d,color)
+   else chair(x,z+seat,d,color)
+   plate(x+(side?p:0),.81,z+(side?0:p),r*.285,.018)
+   cup(color,x+(side?p*.78:r*.5),.802,z+(side?r*.5:p*.78),.044,.09)
+  }
+ }
+ function pedestalTable(x,z,w,d){
+  box(oak,x,.753,z,w,.054,d)
+  for(const s of [-1,1]){
+   const v=z+s*(d/2-.259)
+   cylinder(iron,x,.026,v,.184,.052,.184)
+   cylinder(iron,x,.389,v,.047,.674,.047)
+  }
+ }
+ function trestle(x,z,w,d,h=.78){
+  box(oak,x,h-.027,z,w,.054,d)
+  for(const s of [-1,1]){
+   const v=z+s*(d/2-.132)
+   for(const a of [-1,1])box(iron,x+a*(w/2-.082),(h-.054)/2,v,.042,h-.054,.042)
+   box(iron,x,.038,v,w-.122,.053,.047)
+  }
+ }
+ function plantStand(x,z){
+  for(const d of [-1,1])for(const s of [-1,1])box(pine,x+d*.178,.91,z+s*.481,.026,1.82,.026)
+  for(const y of [.161,.696,1.231,1.766])box(oak,x,y,z,.397,.028,1.038)
+ }
+ function hangingPot(x,z,y,r){
+  pot(x,y,z,r)
+  for(let j=0;j<3;j++){
+   const a=j*2*pi/3
+   rail(linen,[x+r*Math.cos(a),y+.019,z+r*Math.sin(a)],[x,2.975,z],.006)
+  }
+  cylinder(walnut,x,2.98,z,.03,.04,.03)
+  cylinder(linen,x,y,z,r+.012,.017,r+.012)
+ }
+ function flowerVase(x,y,z){
+  const vase=part(new T.LatheGeometry([[0,0],[.063,0],[.081,.1],[.041,.16],[.041,.211],[.034,.211],[.033,.149]].map(p=>new T.Vector2(...p)),20))
+  vase(milk,x,y,z,1,1,1)
+  const petal=part(new T.SphereGeometry(1,10,6))
+  for(let j=0;j<7;j++){
+   const a=j*2.4,u=x+.117*Math.cos(a),v=z+.117*Math.sin(a),h=y+.461+.076*Math.cos(j*5)
+   rail(pine,[x,y+.181,z],[u,h,v],.004)
+   for(let k=0;k<8;k++){
+    const b=k*pi/4+j*.45
+    petal(j%3?milk:clay,u+.024*Math.sin(b),h+.009,v+.024*Math.cos(b),.014,.008,.027,0,b,-.42)
+   }
+   petal(0xe3ad49,u,h+.008,v,.016,.012,.016)
+   for(const d of [-1,1])petal(pine,(x+u)/2+d*.025,(y+h)/2+.109,(z+v)/2,.012,.052,.017,d*-.75)
+  }
+ }
+ function teaSet(x,y,z){
+  box(walnut,x,y+.012,z,.548,.024,.351)
+  for(const d of [-1,1])cup(pine,x+d*.162,y+.024,z-.071,.054,.072)
+  const v=z+.043
+  part(new T.SphereGeometry(1,24,16))(iron,x,y+.103,v,.109,.084,.109)
+  cylinder(walnut,x,y+.187,v,.066,.015,.066)
+  cylinder(iron,x,y+.204,v,.015,.021,.015)
+  cylinder(iron,x-.104,y+.134,v,.026,.118,.026,.931)
+  part(new T.TorusGeometry(.117,.009,6,28,pi))(walnut,x,y+.133,v,1,1,1)
+ }
+ function cameraKit(x,y,z){
+  box(iron,x,y+.069,z,.207,.122,.087)
+  box(rock,x,y+.123,z,.212,.031,.093)
+  box(coal,x,y+.143,z,.081,.043,.08)
+  for(const d of [-1,1])cylinder(iron,x+d*.079,y+.148,z,.019,.023,.019)
+  for(let i=0;i<6;i++)cylinder(i===2?brass:coal,x,y+.074,z+.048+i*.016,.06-i*.002,.014,.06-i*.002,0,0,pi/2)
+  cylinder(0x254754,x,y+.074,z+.136,.039,.008,.039,0,0,pi/2)
+  cylinder(iron,x+.036,y+.088,z-.174,.054,.176,.054)
+  for(const h of [.052,.062,.072,.148])cylinder(h>.1?brass:coal,x+.036,y+h,z-.174,.057,.006,.057)
+ }
+ function workstation(x,z){
+  officeDesk(x,z)
+  for(const d of [-1,1]){
+   const u=x+d*.318,v=z+.156
+   box(iron,u,.78,v,.276,.021,.189)
+   box(iron,u,.94,v+.059,.054,.338,.045)
+   box(coal,u,1.121,v,.632,.386,.036)
+   panel(u,1.126,v-.019,.603,.345,pi,c=>{
+    c.scale(.603,.345)
+    c.fillStyle='#101d2b';c.fillRect(0,0,1,1)
+    c.fillStyle='#253a50';c.fillRect(0,0,1,.085)
+    for(let j=0;j<3;j++){
+     c.fillStyle=['#fc8662','#ffd774','#71b8a7'][j];c.beginPath();c.arc(.026+j*.029,.04,.01,0,2*pi);c.fill()
+    }
+    if(d>0){
+     for(let i=0;i<23;i++)for(let k=0;k<4;k++){
+      c.fillStyle=['#df926f','#7dcdc4','#5e7b9d','#e2c48e'][(i+k)%4]
+      c.fillRect(.044+k*.131+(i%5)*.065,.14+i*.035,.05+.062*Math.abs(Math.sin(i+k)),.014)
+     }
+    }else{
+     c.fillStyle='#223648';c.fillRect(.044,.157,.906,.751)
+     for(let i=0;i<3;i++){
+      c.strokeStyle=['#72cec8','#86a3e0','#e09d75'][i];c.lineWidth=.009;c.beginPath()
+      for(let j=0;j<105;j++)c.lineTo(.071+j*.0082,.69-.17*i+.079*Math.sin(j*.125+i)+.036*Math.cos(j*.43+i))
+      c.stroke()
+     }
+    }
+   })
+  }
+  box(iron,x,.784,z-.162,.473,.029,.165)
+  for(let i=0;i<5;i++)for(let j=0;j<15;j++)
+   box(j===0&&i===0?clay:rock,x+(j-7)*.03,.805,z-.22+i*.029,.026,.014,.025)
+  soft(coal,x-.343,.795,z-.17,.071,.049,.117)
+ }
+ // Рисуем в координатах рамки, без загрузки внешних изображений.
+ function print(x,y,z,w,h,angle,theme,index=0){
+  panel(x,y,z,w,h,angle,c=>{
+   c.scale(w,h)
+   const fill=(color,a,b,u,v)=>{c.fillStyle=color;c.fillRect(a,b,u,v)}
+   const disk=(color,a,b,r)=>{
+    c.fillStyle=color;c.beginPath();c.ellipse(a,b,r,r*w/h,0,0,2*pi);c.fill()
+   }
+   fill(theme==='photo'?'#242729':'#72503b',0,0,1,1)
+   fill('#f8efde',.018,.018,.964,.964)
+   c.beginPath();c.rect(.076,.076,.848,.848);c.clip()
+   if(theme==='leaf'){
+    for(let j=0;j<3;j++){
+     c.save();c.translate(.5,.965);c.rotate((j-1)*.45)
+     const color=['#315445','#a0aa70','#be7346'][(j+index)%3]
+     fill(color,0,-.785,.007,.785)
+     for(let k=0;k<8;k++){
+      const d=k%2?1:-1
+      c.fillStyle=color;c.beginPath();c.ellipse(.061*d,-.19-.076*k,.036,.108,d*.667,0,pi*2);c.fill()
+     }
+     c.restore()
+    }
+    return
+   }
+   if(theme==='kite'){
+    fill('#89bbb9',0,0,1,1)
+    for(let i=0;i<7;i++)disk('#ffecc4',.17*i,.858+.07*Math.sin(i),.156)
+    for(let j=0;j<3;j++){
+     const a=.21+j*.29,b=j===1?.32:.51
+     fill('#694535',a-.026,b+.144,.052,.049)
+     for(const d of [-1,1])fill('#694535',a+d*.021,b,.004,.158)
+     for(let k=0;k<3;k++){
+      c.fillStyle=['#be5943','#f4b14f','#fff3d8'][(j+k)%3]
+      c.beginPath();c.ellipse(a,b,.114-k*.041,.121,0,0,2*pi);c.fill()
+     }
+    }
+    return
+   }
+   if(theme==='line'){
+    fill(['#253444','#984830','#c4a178'][index],0,0,1,1)
+    disk('#e5c184',.315+index*.184,.324,.127)
+    for(let k=0;k<16;k++){
+     c.strokeStyle='#f9e9cb';c.lineWidth=.006;c.beginPath()
+     const a=.41+.027*k
+     c.moveTo(0,a);c.bezierCurveTo(.23,.97,.72,.17+index*.133,1,a);c.stroke()
+    }
+    return
+   }
+   const mono=theme==='photo'
+   if(mono&&index===3){
+    fill('#eae7dc',0,0,1,1)
+    disk('#aeb6b9',.344,.318,.173)
+    for(let j=0;j<4;j++)for(let i=0;i<200;i++){
+     const a=i/200,b=.508+.105*j+.095*Math.sin(a*5+2*j)
+     fill(['#c5c5be','#8f999d','#485356','#202c30'][j],a,b,.008,1)
+    }
+    return
+   }
+   if(mono&&index===4){
+    fill('#e4e0d5',0,0,1,1);fill('#5b666e',0,.597,1,.41)
+    for(let j=0;j<79;j++)fill('#d5d4cd',.42+.467*Math.sin(j*13),.609+.004*j,.122,.003)
+    fill('#26383d',0,.67,.56,.33)
+    for(let i=0;i<90;i++)fill('#26383d',.54+i*.005,.67+i*.004+.022*Math.sin(i*4),.011,.37)
+    for(let i=0;i<4;i++)fill(i%2?'#fffaf2':'#293840',.354+i*.006,.593-i*.075,.117-.012*i,.075)
+    fill('#293840',.344,.336,.135,.039);fill('#293840',.364,.24,.095,.108)
+    fill('#f7e3bd',.377,.264,.069,.06)
+    return
+   }
+   if(mono&&index===5){
+    fill('#b1bec3',0,0,1,1);disk('#fffcef',.66,.307,.131)
+    for(let j=0;j<12;j++){
+     const a=j*.096-.04,b=.672-.201*Math.sin(j*7),r=.112+.04*Math.cos(j*4)
+     fill('#253131',a-.006,b,.012,.57)
+     for(let k=0;k<55;k++)fill(j%2?'#324245':'#172427',a-r*k/55,b-.29+k*.009,2*r*k/55,.032)
+    }
+    return
+   }
+   if(mono&&index%3===1){
+    // Ночная набережная.
+    fill('#48515b',0,0,1,1);disk('#ede7d6',.676,.281,.116)
+    for(let j=0;j<22;j++){
+     const a=j*.05,b=.621-.239*Math.abs(Math.sin(j*23+index))
+     fill(j%2?'#151c25':'#272e36',a,b,.049,.74-b)
+     for(let k=0;k<13;k++)if((k+j)%3&&b+.026*k<.716){
+      fill('#c1bdb6',a+.007,b+.009+.026*k,.009,.012)
+      if(k%2)fill('#dfd7c8',a+.032,b+.009+.026*k,.009,.012)
+     }
+    }
+    for(let j=0;j<90;j++)fill('#b9bdbe',.5+.361*Math.sin(j*13),.745+.002*j,.06,.003)
+    return
+   }
+   if(mono&&index%3===2){
+    // Яхты в утреннем тумане.
+    fill('#e2dfd8',0,0,1,1)
+    for(let j=0;j<2;j++)for(let i=0;i<160;i++)
+     fill(j?'#9ea8ab':'#c3c6c3',i/160,.382+j*.11+.059*Math.sin(i*.051+j*3+index),.008,.51)
+    fill('#6e7d83',0,.589,1,.411)
+    for(let i=0;i<2;i++){
+     const a=.35+i*.324,b=.714-i*.063,h=.365-i*.136
+     fill('#233039',a,b-h,.008,h)
+     fill('#233039',a-h*.29,b,h*.65,.017)
+     c.fillStyle='#fffdf5';c.beginPath();c.moveTo(a-.01,b-.034)
+     c.lineTo(a-.01,b-h);c.lineTo(a-h*.29,b-.034);c.fill()
+     for(let j=0;j<18;j++)fill('#cdd0c7',a-.05+.018*Math.sin(j*7),b+.029+.01*j,.068-j*.003,.004)
+    }
+    return
+   }
+   const colors=mono?['#c6cbcd','#a2a6a4','#787d7b','#474f52','#21272a']:['#efe0bf','#c2baa2','#949783','#626959','#313c38']
+   fill(colors[0],0,0,1,1)
+   disk(mono?'#fffaed':'#b84227',.32+.19*(index%3),.347,mono?.095:.147)
+   for(let i=1;i<=4;i++)for(let j=0;j<261;j++){
+    const a=j/260,u=a+index
+    const b=.307+.109*i+.116*Math.cos(u*6+i)+.016*Math.sin(u*37+i)+.007*Math.sin(j*4)
+    fill(colors[i],a,b,.005,1)
+    if(i===4&&j%4===0)for(let k=0;k<9;k++)fill(colors[4],a-k*.001,b-.08*(1+Math.cos(j*7))*(1-k/9),.002*k,.2)
+   }
+  })
+ }
  // Заполняем буферы по фактическому числу предметов.
  function finishItems(){
   printSpines()
@@ -783,6 +1074,8 @@ function createInterior({
   drinks.forEach((matrix,i)=>tea.setMatrixAt(i,matrix))
  }
  return {
+  houseBed,sofaBed,platformBed,credenza,paperLight,breakfast,pedestalTable,trestle,plantStand,
+  hangingPot,flowerVase,teaSet,cameraKit,workstation,print,
   // Мебель
   wardrobe,sideWardrobe,bookcase,shelf,vanity,doubleBed,lowBed,readingSeat,
   sofa,twoSeatSofa,diningSofa,banquette,armchair,chair,squareChair,sideChair,

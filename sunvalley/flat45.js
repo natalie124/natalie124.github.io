@@ -1,14 +1,6 @@
 // № 45. Мастерская у окна, сливовые фасады, кухня с мягкой скамьёй.
-function furnish45({box,cylinder,rail,lamp,iron,oak,walnut,sage,linen,milk,cream,brass,
- partition,wardrobe,doubleBed,rug,pot,pendant,cup,kitchen,balcony,bayWindow,
- fridge,landscape,easel,paintBrushes,banquette,plate,artistDesk,tripodStool}){
- partition(0,2.75,2.178,2.6)
- partition(2.75,5.72,3.43,1.78)
- box(cream,2.75,1.5,4.31,.106,3,5.06)
- for(const d of [-1,1])box(walnut,2.75+d*.061,.059,4.31,.022,.118,5.06)
- wardrobe(3.306,4,sage)
- bayWindow()
- balcony(2.75,5.72,.634)
+function furnish45({box,cylinder,rail,lamp,iron,oak,sage,milk,cream,brass,
+ doubleBed,rug,pot,pendant,cup,landscape,easel,paintBrushes,banquette,plate,artistDesk,tripodStool}){
  // Спальня.
  rug(1.225,4.19,2.31,2.706)
  doubleBed(.852,sage)
@@ -30,8 +22,6 @@ function furnish45({box,cylinder,rail,lamp,iron,oak,walnut,sage,linen,milk,cream
  paints.forEach((color,i)=>cylinder(color,1.553+(i%3-1)*.078,.812,6.468+.07*Math.floor(i/3),.029,.008,.029))
  pot(2.18,.6,7.015,.094)
  // Кухня. Скамья вдоль стены оставляет проход к балкону.
- kitchen(2.591,5,linen)
- fridge(5.352,2.199,sage,{body:iron,w:0.703,h:2.238,d:0.705,door:0.038,inset:0.018,offset:0.367,panels:[[0.4,0.692],[1.488,1.466]]})
  banquette(3.101,4.093)
  landscape(2.822,1.814,4.093,1.244,.817,Math.PI/2,false)
  box(oak,3.717,.746,4.093,.74,.063,1.33)
@@ -44,12 +34,4 @@ function furnish45({box,cylinder,rail,lamp,iron,oak,walnut,sage,linen,milk,cream
  pendant(3.703,4.093,1.843,.239)
  pot(3.761,.778,4.093,.08)
  pot(3.86,.66,6.626,.081)
- return {
-  labels:['Прихожая','Спальня','Мастерская','Кухня','У стола','Санузел','Балкон','Вход'],
-  views:[[2.604,1.466,.629,3.04,1.278,3.325,81],[2.069,1.433,5.984,.976,1.094,3.197,73],
-   [1.933,1.367,5.329,1.103,1.084,6.712,67],[3.501,1.472,2.231,4.026,1.142,4.49,76],
-   [4.61,1.384,5.566,3.221,1.122,4.013,72],[1.60,1.412,1.91,.33,.923,1.31,86],
-   [4.926,1.473,7.193,6.324,.93,9.12,73],[3.87,1.403,1.61,2.692,1.091,.092,78]],
-  lights:[[.78,1.223],[2.954,1.234],[1.336,4.124],[1.124,6.471],[4.31,2.712],[3.81,4.139],[4.341,6.34]]
- }
 }

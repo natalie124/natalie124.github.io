@@ -9,8 +9,8 @@ const yasenBalconies=[
  {a:21.59,b:24.77,side:-1,units:[46]}
 ]
 function balconyBounds(flat){
- const {a,b,units}=yasenBalconies.find(p=>p.units.includes(flat.number))
- const step=(b-a)/units.length,start=a+step*units.indexOf(flat.number)
+ const {a,b,units}=yasenBalconies.find(p=>p.units.includes(flat.layout))
+ const step=(b-a)/units.length,start=a+step*units.indexOf(flat.layout)
  // Ось X у уличных квартир направлена к центру дома.
  const left=flat.street?flat.right-start-step:start-flat.left
  const right=left+step
@@ -18,7 +18,7 @@ function balconyBounds(flat){
  const splitLeft=shared&&(flat.street?start===a:start!==a)
  const railLeft=left+(splitLeft?0:.04),railRight=right-(shared&&!splitLeft?0:.04)
  // Ось блока по model.py. Дверная створка справа по локальной X.
- const doorAxis=flat.number===41?3.93:flat.number===46?1.93:(left+right)/2+(flat.number===43?-.62:0)
+ const doorAxis=flat.layout===41?3.93:flat.layout===46?1.93:(left+right)/2+(flat.layout===43?-.62:0)
  const opening=shared?1.67:1.68
  return {left,right,railLeft,railRight,depth:1.08,doorAxis,opening}
 }

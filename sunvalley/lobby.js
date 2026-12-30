@@ -6,16 +6,16 @@ function yasenLanding(flats){
   bench:{x:left+.31,z:6.18,width:.51,length:1.64}}
 }
 const yasenVestibule={inside:6.88,outside:8.12,width:2}
-function yasenSection(){
+function yasenSection(level=2){
  const flats=[
-  {number:41,divider:2.6,tub:true,laundry:'bath',view:5,width:7.7,entry:4.43},
-  {number:42,divider:2.83,tub:false,laundry:'kitchen',view:6,width:5.55,entry:2.63,accent:0xb57254},
-  {number:43,divider:2.7,tub:true,laundry:'kitchen',view:7,width:7.88,entry:3.71,street:true,accent:0x496579},
-  {number:44,divider:3,tub:false,laundry:'bath',view:8,width:5.53,entry:2.69,street:true,accent:0x66704a},
-  {number:45,divider:2.75,tub:true,laundry:'kitchen',view:9,width:5.72,entry:2.64,street:true,accent:0x986578},
-  {number:46,divider:2.84,tub:false,laundry:'bath',view:10,width:6.07,entry:5.405,bathX:3.01,street:true,accent:0x326c69},
-  {number:47,divider:2.96,tub:false,laundry:'bath',view:11,width:2.96,entry:.86,extension:4.36,sideWindow:-2.23,sideWidth:1.44,sideSill:.78,sideHeight:1.68,endKitchen:true,accent:0xb77633},
-  {number:48,divider:2.802,tub:true,laundry:'bath',view:12,width:5.46,entry:2.59,accent:0x617591}
+  {layout:41,divider:2.6,tub:true,laundry:'bath',view:5,width:7.7,entry:4.43},
+  {layout:42,divider:2.83,tub:false,laundry:'kitchen',view:6,width:5.55,entry:2.63},
+  {layout:43,divider:2.7,tub:true,laundry:'kitchen',view:7,width:7.88,entry:3.71,street:true},
+  {layout:44,divider:3,tub:false,laundry:'bath',view:8,width:5.53,entry:2.69,street:true},
+  {layout:45,divider:2.75,tub:true,laundry:'kitchen',view:9,width:5.72,entry:2.64,street:true},
+  {layout:46,divider:2.84,tub:false,laundry:'bath',view:10,width:6.07,entry:5.405,bathX:3.01,street:true},
+  {layout:47,divider:2.96,tub:false,laundry:'bath',view:11,width:2.96,entry:.86,extension:4.36,sideWindow:-2.23,sideWidth:1.44,sideSill:.78,sideHeight:1.68,endKitchen:true},
+  {layout:48,divider:2.802,tub:true,laundry:'bath',view:12,width:5.46,entry:2.59}
  ]
  // По оси фасада от середины дома к торцу. Локальная X уличных квартир обратная.
  let street=0,yard=0
@@ -23,13 +23,15 @@ function yasenSection(){
  // Граница эркера и балкона на внешней стене из model.py.
  const bayEdge={41:2.48,42:10.63,43:5.33,44:10.24,45:16.39,46:21.59,48:19.27}
  for(const f of flats){
-  f.left=f.street?street:f.extension?end:f.number===48?end-f.width:yard
+  f.level=level
+  f.number=f.layout+8*(level-2)
+  f.left=f.street?street:f.extension?end:f.layout===48?end-f.width:yard
   f.right=f.left+f.width
   if(!f.extension){
-   f.bayRight=[42,44,46].includes(f.number)
-   f.joint=f.street?f.right-bayEdge[f.number]:bayEdge[f.number]-f.left
+   f.bayRight=[42,44,46].includes(f.layout)
+   f.joint=f.street?f.right-bayEdge[f.layout]:bayEdge[f.layout]-f.left
   }
-  if(f.number===43||f.number===41)
+  if(f.layout===43||f.layout===41)
    f.extraWindow={center:f.street?f.right-1.18:6.43,width:1.31,height:1.55}
   if(!f.extension)f.bay=bayOutline(f)
   f.balcony=balconyBounds(f)
@@ -62,7 +64,7 @@ function createLobby(){
  const keys=[...hallNav.querySelectorAll('[data-hall]')]
  function select(i){
   if(current===upper){
-   const door=apartments.find(a=>a.view===i)
+   const door=i===1?upper.flats[0]:i===2?upper.flats[5]:upper.flats.find(a=>a.view===i)
    if(door)chosen=door
    enterFlat.textContent='Войти в № '+chosen.number+' →'
   }
@@ -77,9 +79,9 @@ function createLobby(){
 
  const labels=keys.map(k=>k.textContent),changeFloor=$('.hall-level')
  const enterFlat=$('.flat-enter')
- const apartments=yasenSection()
- let chosen=apartments[0]
- let upper=null,current=null,flat=null
+ const ascend=$('.hall-up')
+ const landings=new Map()
+ let chosen,upper=null,current=null,flat=null
  function show(floor,i=0){
   current=floor
   eye.near=floor.plan ? .055 : .085
@@ -93,7 +95,8 @@ function createLobby(){
   }
   keys.forEach((key,j)=>{key.hidden=!floor.labels[j];key.textContent=floor.labels[j]||''})
   enterFlat.hidden=floor!==upper
-  changeFloor.textContent=floor===flat?'← На этаж':floor===upper?'↓ 1 этаж':'↑ 2 этаж'
+  ascend.hidden=floor!==upper||floor.level!==2
+  changeFloor.textContent=floor===flat?'← На этаж':floor===ground?'↑ 2 этаж':'↓ '+(floor.level-1)+' этаж'
   if(floor===flat){
    for(const light of floor.daylights)light.intensity=.98-.91*lamps.value
    floor.outlook();floor.refresh()
@@ -102,19 +105,20 @@ function createLobby(){
   if(floor.bayGlass)floor.bayGlass.color.copy(floor.window.color).multiplyScalar(1.36)
   select(i)
  }
- changeFloor.onclick=async()=>{
-  if(current===flat){show(upper,flat.plan.view);return}
-  if(current===upper){show(ground);return}
-  changeFloor.disabled=true
-  changeFloor.textContent='Загрузка…'
-  try{
-   if(!inLobby)return
-   upper??=buildRoom(true)
-   show(upper)
-  }catch(e){
-   console.error(e);changeFloor.textContent='Повторить ↑'
-  }finally{changeFloor.disabled=false}
+ function visitLevel(level){
+  if(level===1){show(ground);return}
+  if(!landings.has(level))landings.set(level,buildRoom(level))
+  // У лифта остаёмся у лифта, с лестницы выходим на площадку.
+  const lift=current===upper&&keys[4].getAttribute('aria-pressed')==='true'
+  upper=landings.get(level)
+  chosen=upper.flats[0]
+  show(upper,lift?4:0)
  }
+ changeFloor.onclick=()=>{
+  if(current===flat)show(upper,flat.plan.view)
+  else visitLevel(current===ground?2:current.level-1)
+ }
+ ascend.onclick=()=>visitLevel(3)
  // Кэшируем код, но держим в видеопамяти только одну квартиру.
  function loadScript(name,file){
   if(window[name])return Promise.resolve()
@@ -141,30 +145,33 @@ function createLobby(){
  }
  enterFlat.onclick=async()=>{
   const plan=chosen,name='furnish'+plan.number
-  enterFlat.disabled=changeFloor.disabled=true
+  enterFlat.disabled=ascend.disabled=changeFloor.disabled=true
   enterFlat.textContent='Открываем…'
   try{
    await Promise.all([
     loadScript('buildFlat','flat.js'),
+    loadScript('buildLayout','layouts.js'),
+    loadScript('flatStyle','styles.js'),
     loadScript('createInterior','interior.js'),
     loadScript(name,'flat'+plan.number+'.js')
    ])
    if(!inLobby||current!==upper||chosen!==plan)return
    if(flat?.plan!==plan){
     releaseFlat()
-    flat=buildRoom(true,plan)
+    flat=buildRoom(plan.level,plan)
    }
    show(flat)
   }catch(e){
    console.error(e)
-   if(inLobby&&current!==ground)show(upper,plan.view)
+   if(inLobby&&current===upper&&chosen===plan)show(upper,plan.view)
   }finally{
-   enterFlat.disabled=changeFloor.disabled=false
+   enterFlat.disabled=ascend.disabled=changeFloor.disabled=false
    enterFlat.textContent='Войти в № '+chosen.number+' →'
   }
  }
- const ground=buildRoom(false)
- function buildRoom(upstairs,plan=null){
+ const ground=buildRoom(1)
+ function buildRoom(level,plan=null){
+  const upstairs=level>1
   const inside=!!plan
   const room=new T.Scene()
   room.background=new T.Color(0xdcd4c4).convertSRGBToLinear()
@@ -296,20 +303,24 @@ function createLobby(){
    }
   }
   let floor
-  const landing=up=>buildLanding({flats:apartments,up,door:apartmentDoors(up?41:33,up?0:-3.24),box,cylinder,lamp,rail,panel,text,iron,brass,cream,oak,pine,coal,rock})
+  function landing(){
+   const flats=yasenSection(level)
+   return buildLanding({flats,door:apartmentDoors(flats[0].number,upstairs?0:-3.24),
+    box,cylinder,lamp,rail,panel,text,iron,brass,cream,oak,pine,coal,rock})
+  }
   if(inside){
    const decor=flatDecor(room)
    floor=buildFlat({room,part,...decor,shade:part(new T.CylinderGeometry(.39,1,1,32)),glow:part(globe),box,cylinder,lamp,rail,panel,text,iron,brass,cream,oak,pine,coal,rock},{...plan,furnish:window['furnish'+plan.number]})
    floor.plan=plan
-   const setup=flatFinish(room,batches,cube,decor.occluders,plan.extension)
+   const setup=flatFinish(room,batches,cube,decor.occluders,plan.extension,floor.wood)
    floor.textures=setup.textures
    floor.refresh=setup.refresh
    floor.surface=setup.material('hard')
    decor.finish(setup.material)
   }else if(upstairs){
-   floor=landing(true)
+   floor=landing()
   }else{
-  const common=landing(false)
+  const common=landing()
   box(cream,0,3.09,2.91,6.9,.18,3.29)
   box(rock,0,-.036,center,3.16,.072,depth)
   box(cream,0,-.042,(inner+2.35)/2,3.16,.08,inner-2.35)

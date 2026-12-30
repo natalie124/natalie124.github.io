@@ -76,11 +76,12 @@ header>div:first-child{text-shadow:0 0 5px var(--panel),0 0 14px var(--panel)}
 .intro.is-ready{opacity:0;pointer-events:none}
 @media(prefers-reduced-motion:reduce){.intro,.intro img{transition:none}.intro-status:before{animation:none}}
 .in-hall :is(header,footer,.floors,#hint){display:none!important}
-.hall-exit,.hall-level{position:absolute;top:4%}.hall-exit{left:4%}.hall-level{right:4%}
+.hall-exit,.hall-levels{position:absolute;top:4%}.hall-exit{left:4%}
+.hall-levels{right:4%;display:flex;gap:5px}
 .flat-enter{position:absolute;top:4%;left:50%;transform:translateX(-50%)}
 .hall-nav button{white-space:nowrap}
 .hall-nav .panel{width:max-content;max-width:98%;flex-wrap:wrap;justify-content:center;position:absolute;bottom:4%;left:50%;transform:translateX(-50%)}
-@media(max-width:420px){.flat-enter{top:calc(4% + 44px)}}
+@media(max-width:620px){.flat-enter{top:calc(4% + 44px)}}
 @media(max-width:560px){.hall-nav .panel:has([data-hall="6"]:not([hidden])){max-width:min(98%,306px)}.hall-nav button{font-size:12px;padding:10px 6px}.hall-nav .panel{max-width:98%;flex-wrap:wrap;justify-content:center;width:max-content}}
 @media(max-width:560px){
  .hall-nav .panel:has([data-hall="12"]:not([hidden])){
@@ -105,7 +106,10 @@ header>div:first-child{text-shadow:0 0 5px var(--panel),0 0 14px var(--panel)}
 <div class="hall-nav" hidden>
  <button class="gate-control hall-exit">← Во двор</button>
  <button class="gate-control flat-enter" hidden>Войти в № 41 →</button>
- <button class="gate-control hall-level">↑ 2 этаж</button>
+ <div class="hall-levels">
+  <button class="gate-control hall-level">↑ 2 этаж</button>
+  <button class="gate-control hall-up" hidden>↑ 3 этаж</button>
+ </div>
  <div class="panel" aria-label="Ракурсы подъезда">
   <button data-hall="0">Холл</button><button data-hall="1">Почта</button>
   <button data-hall="2">Лестница</button><button data-hall="3">Тамбур</button><button data-hall="4">Скамья</button><button data-hall="5">Эркер</button>

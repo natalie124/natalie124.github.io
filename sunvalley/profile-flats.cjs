@@ -24,7 +24,12 @@ async function profile() {
       return [ext?gl.getParameter(ext.UNMASKED_RENDERER_WEBGL):gl.getParameter(gl.RENDERER),
         gl.drawingBufferWidth,gl.drawingBufferHeight]
     }))
+    let level=2
     for(const f of process.argv.includes('--reverse')?[...flats].reverse():flats) {
+      if(f.level!==level){
+        await page.locator(f.level===3?'.hall-up':'.hall-level').click()
+        level=f.level
+      }
       await page.locator('[data-hall]').nth(f.view).click()
       if(!(await page.locator('.flat-enter').textContent()).includes(f.number))throw Error('№ '+f.number)
       await page.locator('.flat-enter').click()
@@ -53,6 +58,9 @@ async function profile() {
       console.log(JSON.stringify({flat:f.number,ms:median(data.flatMap(r=>r.ms)),
         triangles:median(data.map(r=>r.triangles)),calls:median(data.map(r=>r.calls)),data}))
       await page.locator('.hall-level').click()
+      const door=page.locator('[data-hall]').nth(f.view)
+      if(await door.getAttribute('aria-pressed')!=='true'||await door.textContent()!=='№ '+f.number)
+        throw Error('Возврат на площадку № '+f.number)
     }
     if(errors.length)throw Error(errors.join('\n'))
   } finally {await browser.close()}

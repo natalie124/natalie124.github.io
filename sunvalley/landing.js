@@ -1,6 +1,7 @@
 // Коридор и лестничный узел общие для вестибюля и жилого этажа.
 // Начало X под осью окна лестницы. Положительная Z направлена во двор.
-function buildLanding({flats,up,door,box,cylinder,lamp,rail,panel,text,iron,brass,cream,oak,pine,coal,rock}){
+function buildLanding({flats,door,box,cylinder,lamp,rail,panel,text,iron,brass,cream,oak,pine,coal,rock}){
+ const {level,number:first}=flats[0],up=level>1
  const {axis,split:divider,depth,run,windowWidth,bench}=yasenLanding(flats)
  const pi=Math.PI,base=up?0:-3.24,wall=.91
  const left=-axis,right=flats.find(f=>f.extension).left-axis
@@ -10,7 +11,7 @@ function buildLanding({flats,up,door,box,cylinder,lamp,rail,panel,text,iron,bras
   [-1.12,1.5,.05,-10.52,1.41,0,74],
   [.71,1.5,.07,6.62,1.46,0,74],
   [1.29,1.53,4.78,-.42,1.08,6.84,80],
-  [-2.87,1.52,-.75,shaft+.78,1.37,.91,76]
+  [-2.87,1.52,-.75,shaft+.78,1.721,.91,76]
  ]
  const lights=[-12.62,-8.54,-4.39,-.52,3.1,6.39].map(x=>[x,base])
  const z=v=>base+v
@@ -37,13 +38,13 @@ function buildLanding({flats,up,door,box,cylinder,lamp,rail,panel,text,iron,bras
   }
  })
  for(const f of flats){
-  const s=f.street?-1:1,x=f.doorX-axis,n=f.number-(up?0:8)
+  const s=f.street?-1:1,x=f.doorX-axis,n=f.number
   if(f.extension){
    door(n,f.entry-wall,1,right,true)
-   views[f.view]=[right-1.63,1.36,0,right,1.21,wall-f.entry,72]
+   views[f.view]=[right-1.63,1.36,0,right,1.21,wall-f.entry-.43,72]
   }else{
    door(n,x,s,wall)
-   views[f.view]=[x-s*.31,1.33,-s*.54,x-s*.13,1.18,s*.89,91]
+   views[f.view]=[x-s*.31,1.33,-s*.54,x-s*.458,1.18,s*.89,91]
   }
  }
  // Лифт открывается непосредственно в коридор.
@@ -56,7 +57,7 @@ function buildLanding({flats,up,door,box,cylinder,lamp,rail,panel,text,iron,bras
  }
  box(brass,lift,2.24,z(.869),1.09,.025,.062)
  box(coal,lift,2.53,z(.88),.55,.226,.075)
- panel(lift,2.53,z(.837),.5,.2,pi,c=>text(c,up?'▲  2':'▲  1',.25,.102,.134,'#fff0b2','Arial'))
+ panel(lift,2.53,z(.837),.5,.2,pi,c=>text(c,'▲  '+level,.25,.102,.134,'#fff0b2','Arial'))
  box(iron,lift+.665,1.22,z(.808),.152,.355,.04)
  lamp(0xffdc92,lift+.665,1.22,z(.784),.072,.074,.012)
  // Два встречных марша. Справа остаётся проход к входной двери и окну.
@@ -120,8 +121,8 @@ function buildLanding({flats,up,door,box,cylinder,lamp,rail,panel,text,iron,bras
  box(pine,aisle+.009,up ? .54 : 1.61,z(1.34),.018,up ? .9 : 1.21,.438)
  panel(aisle+.023,up ? .54 : 1.61,z(1.34),.438,up ? .9 : 1.21,pi/2,c=>{
   if(up)c.scale(1,.9/1.21)
-  text(c,up?'02':'01',.219,.4,.282)
-  text(c,up?'41 – 48':'33 – 40',.219,.81,.102)
+  text(c,'0'+level,.219,.4,.282)
+  text(c,first+' – '+(first+7),.219,.81,.102)
  })
  for(let i=0;i<11;i++){
   const x=left+length*(i+.5)/11
@@ -164,5 +165,5 @@ function buildLanding({flats,up,door,box,cylinder,lamp,rail,panel,text,iron,bras
   c.fillStyle=sky;c.fillRect(0,0,1.54,1.4)
   for(let j=0;j<115;j++){c.fillStyle='#fff8e366';c.fillRect(0,j*.012,1.54,.006)}
  })
- return {window:pane.material,lights,views,labels:['Площадка','41–45','46–48','Окно','Лифт',...flats.map(f=>'№ '+f.number)]}
+ return {flats,level,window:pane.material,lights,views,labels:['Площадка',first+'–'+(first+4),(first+5)+'–'+(first+7),'Окно','Лифт',...flats.map(f=>'№ '+f.number)]}
 }

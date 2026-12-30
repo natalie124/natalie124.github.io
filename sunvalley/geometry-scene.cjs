@@ -14,14 +14,15 @@ const context = vm.createContext({T,innerWidth:1200,document:{
     createLinearGradient:()=>({addColorStop:noop})
   },{get:(o,k)=>o[k]||noop})})
 }})
-const numbers = Array.from({length:8},(_,i)=>41+i)
-for (const file of ['facade','lobby','landing','interior','flat',...numbers.map(n=>'flat'+n)]) {
+const numbers = Array.from({length:16},(_,i)=>41+i)
+for (const file of ['facade','lobby','landing','styles','layouts','interior','flat',...numbers.map(n=>'flat'+n)]) {
   vm.runInContext(read(file+'.js'), context, {filename:file+'.js'})
 }
 const html = read('yasen-plans.html')
 vm.runInContext(html.slice(html.indexOf('function sheet('),html.indexOf("document.querySelector('main').innerHTML")),context)
-const flats = context.yasenSection()
-const landing = context.yasenLanding(flats)
+const templates = context.yasenSection()
+const flats = [...templates,...context.yasenSection(3)]
+const landing = context.yasenLanding(templates)
 assert.deepEqual(Array.from(flats,f=>f.number), numbers)
 function recorder() {
   const boxes=[], panels=[], doors=[], room=new T.Group()

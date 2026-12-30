@@ -1,13 +1,9 @@
 // № 47. Угловая квартира путешественника с рабочим окном в торце.
-function furnish47({partition,kitchen,fridge,rug,doubleBed,box,soft,panel,pi,walnut,iron,brass,sage,milk,pine,balcony,
- chair,pendant,cup,pot,art,roundTable,wideLaptop,plate,sideDesk}){
- partition(0,2.96,2.321,2.6)
- balcony(0,2.96,.704)
+function furnish47({rug,doubleBed,box,soft,panel,pi,walnut,iron,brass,sage,
+ milk,pine,chair,pendant,cup,pot,art,roundTable,wideLaptop,plate,sideDesk}){
  rug(1.45,4.22,2.65,2.73)
  doubleBed(.931,sage)
  for(const d of [-1,1])pendant(.931+d*.71,2.99,1.72,.101)
- kitchen(.008,4,sage)
- fridge(2.641,-4.011,walnut,{handles:true,w:.65,d:.61,across:true})
  sideDesk(2.626,-2.23)
  wideLaptop(2.57,.769,-2.23)
  cup(milk,2.528,.769,-2.59,.049,.105)
@@ -48,10 +44,4 @@ function furnish47({partition,kitchen,fridge,rug,doubleBed,box,soft,panel,pi,wal
   box(iron,x,.16+j*.287,z+.266,.168,.028,.041)
  }
  pot(.73,.731,6.626,.084)
- return {labels:['Прихожая','За ноутбуком','Кухня','Завтрак','Спальня','Санузел','Балкон','Вход'],
-  views:[[.39,1.48,-.811,2.16,1.12,-2.72,78],[1.2,1.47,-1.47,2.66,1.123,-2.23,71],
-   [1.39,1.52,-.66,1.45,1.18,-3.98,78],[1.95,1.406,-1.309,.68,1.108,-2.68,71],
-   [2.16,1.47,6.21,.98,1.09,3.113,72],[1.60,1.412,1.91,.33,.923,1.31,86],
-   [2.019,1.47,7.143,.89,.95,9.94,71],[1.81,1.48,-1.36,.11,1.166,-.853,79]],
-  lights:[[.84,1.32],[2.36,1.42],[1.46,-1.05],[1.62,-3.36],[1.32,4.003],[1.4,6.348]]}
 }

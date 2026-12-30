@@ -1,12 +1,12 @@
-// Общая отделка и инженерия второго этажа. Мебель выбирается при входе.
+// Общая отделка и инженерия жилых этажей. Мебель выбирается при входе.
 function buildFlat(tools,plan){
- const {room,part,curtain,box,rail,iron,brass,cream,oak,coal,rock}=tools
- const pi=Math.PI,milk=0xfff6e4,sage=plan.accent||0x779184,linen=0xdbcbb5,clay=0xbb6543,walnut=0x875739
+ tools={...tools,pi:Math.PI,...flatStyle(plan)}
+ const {room,part,curtain,box,rail,iron,brass,cream,oak,coal,rock,pi,milk,walnut,plank}=tools
  const {width,entry,bathX=0,extension=0}=plan
  // Снимаем двор во всех направлениях: у самого стекла видны и небо, и боковые корпуса.
  const target=new T.WebGLCubeRenderTarget(innerWidth<720?512:896)
  const outside=new T.CubeCamera(.15,5000,target) // Небесная сфера квартала имеет радиус 4200 м.
- outside.position.set(plan.x,5.72,plan.street?10.5:-10.5)
+ outside.position.set(plan.x,5.72+3.12*(plan.level-2),plan.street?10.5:-10.5)
  // Ось окна в квартире +Z, во внешней сцене двор расположен по -Z.
  outside.rotation.y=plan.street?0:pi
  room.background=target.texture
@@ -103,7 +103,6 @@ function buildFlat(tools,plan){
   }
  }
  const mirror=lookingGlass(bathX+.068,1.64,1.57,.808,1.116,0xcddad6,384)
- const plank=[0xb9875d,0xbf9269,0xb88960,0xc39770,0xc19165]
  box(walnut,width/2,-.056,3.42,width+.1,.08,6.94)
  for(let i=0;i<Math.ceil(width/.193);i++){
   const start=1.12+(i*7%9)*.107
@@ -202,12 +201,11 @@ function buildFlat(tools,plan){
   entrance((c,x,y,z,w,h,d,rz=0)=>box(c,z,y,-x,d,h,w,0,0,-rz),
    (c,a,b,r)=>rail(c,turn(a),turn(b),r))
  }else entrance(box,rail)
- const palette={pi,milk,sage,linen,clay,walnut}
- const items=createInterior({...tools,...palette,lookingGlass},plan)
+ const items=createInterior({...tools,lookingGlass},plan)
  if(bathX){
   const shift=fn=>(c,x,...rest)=>fn(c,x+bathX,...rest)
   const point=([x,y,z])=>[x+bathX,y,z]
-  createInterior({...tools,...palette,box:shift(box),lamp:shift(tools.lamp),
+  createInterior({...tools,box:shift(box),lamp:shift(tools.lamp),
    cylinder:shift(tools.cylinder),soft:shift(tools.soft),
    rail:(c,a,b,r)=>rail(c,point(a),point(b),r)},plan).bathroom()
  }else items.bathroom()
@@ -260,7 +258,7 @@ function buildFlat(tools,plan){
   const side=reverse?1:-1
   box(cream,joint-side*.06,1.5,6.785,.14,3,.19)
   box(iron,joint+side*.035,1.705,6.875,.118,2.21,.118)
-  for(const d of [-1,1])curtain(mid+d*(wBay/2-.215),6.43,d,.79,plan.number===45?1.89:2.72)
+  for(const d of [-1,1])curtain(mid+d*(wBay/2-.215),6.43,d,.79,plan.layout===45?1.89:2.72)
   const start=reverse?divider+.05:0,end=reverse?width:divider-.05
   rail(iron,[start,2.84,6.44],[end,2.84,6.44],.023)
   for(const x of [start+.035,end-.035])rail(iron,[x,2.84,6.44],[x,3,6.44],.015)
@@ -290,7 +288,7 @@ function buildFlat(tools,plan){
   rail(iron,[a,2.85,6.428],[b,2.85,6.428],.021)
   for(const d of [-1,1]){
    const u=d<0?a+.211:b-r<.4?a+.574:b-.211
-   curtain(u,6.428,d,.77,[44,46].includes(plan.number)?1.88:2.72)
+   curtain(u,6.428,d,.77,[44,46].includes(plan.layout)?1.88:2.72)
   }
  }
  function balconyDeck(){
@@ -306,37 +304,30 @@ function buildFlat(tools,plan){
   fence(railLeft,front,railRight-railLeft,0)
   for(const u of [railLeft,railRight]){
    // Левый край плиты № 41 заходит под скос эркера.
-   const start=6.84+(plan.number===41?Math.max(0,plan.joint-u)*.92/.88:0)
+   const start=6.84+(plan.layout===41?Math.max(0,plan.joint-u)*.92/.88:0)
    fence(u,start,0,front-start)
    box(iron,u,.55,front,.044,1.1,.044)
   }
   box(walnut,(railLeft+railRight)/2,1.133,front,railRight-railLeft+.04,.038,.075)
  }
  balconyDeck()
- // Последние три квартиры имеют общую мокрую зону и спальню слева.
- function compactPlan(divider,bed,fridgeZ,front){
-  const {wardrobe,fridge,kitchen,rug,doubleBed,pendant}=items
-  partition(0,divider,divider-.588,2.6)
-  box(cream,divider,1.5,4.72,.1,3,4.24)
-  for(const d of [-1,1])box(walnut,divider+d*.061,.055,4.72,.022,.11,4.23)
-  wardrobe(3.25,Math.floor((width-3.25)/.56),front)
-  fridge(width-.34,fridgeZ,front,{handles:true})
-  kitchen(fridgeZ+.35,4,sage)
-  rug(divider/2,4.22,divider-.24,2.73)
-  doubleBed(bed,sage)
-  for(const d of [-1,1])pendant(bed+d*.71,2.99,1.72,.101)
+ const base=buildLayout({...tools,...items,bayWindow,balcony,windowWall,partition},plan)
+ const {labels,views,lights}=base
+ function view(i,label,pose){
+  labels[i]=label
+  if(pose)views[i]=pose
  }
- const interior=plan.furnish({...tools,...palette,...items,compactPlan,glassBlock,bayWindow,balcony,windowWall,partition,lookingGlass})
+ const interior=plan.furnish({...tools,...items,lookingGlass,view,lights})||{}
  items.finishItems()
- return {...interior,outlook,targets,reflect(pos){mirror(pos);interior.reflect?.(pos)}}
+ return {...base,...interior,outside,wood:[oak,walnut,...plank],outlook,targets,reflect(pos){mirror(pos);interior.reflect?.(pos)}}
 }
 
 // Материалы и освещение только для квартиры. Воксели хранят плотность
 // ближайших поверхностей на двух масштабах, в том числе за пределами кадра.
-function flatFinish(room,batches,cube,occluders,extension=0){
+function flatFinish(room,batches,cube,occluders,extension=0,woodColors=[]){
  const depth=8+extension
  // Вид отделки задаём для каждого экземпляра, включая предметы в общей партии.
- const wood=new Set([0xb77e50,0x875739,0x986740,0x815337,0x77492e,0x483328,0x382518,0xb9875d,0xbf9269,0xb88960,0xc39770,0xc19165])
+ const wood=new Set([...woodColors,0xb77e50,0x875739,0x986740,0x815337,0x77492e,0x483328,0x382518,0xb9875d,0xbf9269,0xb88960,0xc39770,0xc19165])
  for(const [g,items] of batches){
   const kinds=items.map(([,color])=>{
    const hex=color.clone().convertLinearToSRGB().getHex()
@@ -487,8 +478,7 @@ function flatDecor(room){
   geo.computeVertexNormals();list.push(geo)
  }
  // Две стороны наволочки сходятся в тонкий кант. Уголки остаются плоскими.
- function pillow(color,x,z,d){
-  const y=.756
+ function pillow(color,x,z,d,y=.756){
   for(const side of [-1,1])grid(cloth,color,32,24,(u,v)=>{
    const a=2*u-1,b=2*v-1
    const fill=Math.max(0,(1-a*a)*(1-b*b))**.54

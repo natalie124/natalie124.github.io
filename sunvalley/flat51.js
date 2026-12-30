@@ -1,0 +1,30 @@
+// За рифлёным стеклом кабинет с двумя дисплеями.
+function furnish51({view,pi,sage,linen,milk,clay,iron,box,rail,lamp,workstation,
+ deskChair,cup,pot,rug,wardrobe,doubleBed,pendant,armchair,coffeeTable,print,breakfast,book}){
+ wardrobe(1.91,2,linen)
+ doubleBed(.849,sage)
+ rug(1.327,4.366,2.424,2.818)
+ print(.863,1.981,2.664,1.367,.856,0,'line',2)
+ pendant(1.983,3.026,1.706,.153)
+ pot(.603,.601,7.118,.15)
+ // Пара кресел у низкого столика вместо длинного дивана.
+ rug(4.051,4.779,2.33,2.83)
+ armchair(3.343,3.907,clay,-2.288)
+ armchair(3.367,5.669,sage,-.915)
+ coffeeTable(4.032,4.767)
+ cup(milk,4.031,.438,4.592,.05,.087)
+ for(let j=0;j<2;j++)book(11+j,4.054,.459+j*.043,4.894,.043,.26,.166,.14*j,pi/2)
+ for(let j=0;j<3;j++)print(2.773,1.937,4.173+j*.607,.554,.824,pi/2,'line',j)
+ breakfast(5.545,2.44,.534,clay)
+ pendant(5.545,2.44,1.897,.248)
+ pot(5.56,.802,2.44,.075)
+ workstation(6.788,6.023)
+ deskChair(6.788,5.324,sage)
+ cup(milk,6.181,.769,5.841,.046,.098)
+ pot(7.429,.77,5.928,.079)
+ for(const d of [-1,1])rail(iron,[6.788+d*.49,3,5.811],[6.788+d*.49,2.091,5.811],.004)
+ box(iron,6.788,2.067,5.811,1.244,.053,.062)
+ lamp(0xffedcc,6.788,2.035,5.811,1.203,.012,.051)
+ view(4,'Кабинет',[6.512,1.377,4.845,6.799,1.068,6.174,67])
+ view(1,'Гостиная',[5.441,1.437,3.659,3.531,1.213,4.851,75])
+}

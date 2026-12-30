@@ -1,44 +1,9 @@
 // Ясень, 41. Эскиз по мотивам двушки 48 м², координаты в метрах от входной стены.
-function furnish41({book,catBed,balcony,box,cylinder,lamp,windowWall,iron,brass,cream,oak,pine,
- soft,pi,milk,sage,linen,walnut,partition,bayWindow,
- art,rug,pot,pendant,cup,lookingGlass,litterTray,feedingMat,sofa,lowBed,
- sideWardrobe,laptop,windowDesk,deskChair,mediaUnit,stoneKitchen,flaredTable,
- plate,squareChair,ribbedTable}){
- const views=[
-  [4.43,1.48,.88,3.84,1.28,4,78],
-  [4.17,1.43,2.21,3.77,1.19,5.23,75],
-  [5.6,1.44,2.38,6.58,1.2,5.41,76],
-  [1.86,1.44,6.21,1.03,1.11,3.62,72],
-  [1.60,1.412,1.91,.33,.923,1.31,86],
-  [3.99,1.47,6.24,3.94,1.22,2.23,76],
-  [4.04,1.35,2.09,4.42,1.08,.14,78],
-  [1.72,1.37,4.39,1.35,1.05,6.48,69],
-  [4.35,1.49,7.185,5.85,.94,9.72,76]
- ]
+function furnish41({book,catBed,box,cylinder,lamp,iron,brass,cream,oak,pine,
+ pi,milk,sage,walnut,art,rug,pot,pendant,cup,lookingGlass,litterTray,feedingMat,sofa,lowBed,sideWardrobe,laptop,windowDesk,deskChair,mediaUnit,flaredTable,plate,squareChair,ribbedTable}){
  const tv=lookingGlass(2.773,1.37,4.32,1.783,.967,0x191e23,512)
- for(const [x,z,len] of [[2.6,4.435,4.81],[5.16,4.435,4.81]]){
-  box(x===2.6?sage:cream,x,1.5,z,.1,3,len)
-  for(const d of [-1,1])box(milk,x+d*.057,.055,z,.024,.11,len)
- }
- partition(0,2.59,2.11,2.6)
- partition(2.6,5.16,4.03,2.03)
- partition(5.16,7.7,5.91,2.03)
- // Встроенные шкафы и банкетка.
- for(let j=0;j<4;j++){
-  const x=5.58+j*.6
-  box(sage,x,1.46,.31,.594,2.92,.62)
-  box(brass,x+(j%2?-.23:.23),1.24,.643,.018,.65,.035)
- }
- for(let i=0;i<21;i++)box(oak,2.01+i*.078,1.5,.084,.057,3,.12)
- soft(pine,3.145,.31,.358,.71,.58,.54)
- soft(linen,3.145,.618,.358,.73,.12,.57)
- for(let j=0;j<2;j++)box(brass,2.97+.35*j,1.74,.194,.042,.1,.12)
  // Открытый лоток у торца банкетки. Низкий вход со стороны прихожей.
  litterTray(2.32,.431)
- // Из гостиной выходим на балкон, на кухне отдельное окно.
- balcony(2.6,5.16,0)
- windowWall(5.16,7.7,.78)
- bayWindow()
  // Гостиная.
  rug(3.91,4.35,1.96,3)
  sofa(4.63,4.28)
@@ -60,7 +25,6 @@ function furnish41({book,catBed,balcony,box,cylinder,lamp,windowWall,iron,brass,
  // У стены между торцом гарнитура и шторой, вне прохода к балкону.
  feedingMat(7.47,5.79)
  // Кухня с обеденным столом у балкона.
- stoneKitchen(7.7,2.155)
  flaredTable(5.89,5.18)
  for(const d of [-1,1]){
   const z=5.18+d*.666
@@ -98,6 +62,5 @@ function furnish41({book,catBed,balcony,box,cylinder,lamp,windowWall,iron,brass,
   cylinder(iron,x,2.968,z,.078,.062,.078)
   lamp(0xfff5d5,x,2.934,z,.109,.014,.109)
  }
- return {views,reflect:tv,labels:['Прихожая','Гостиная','Кухня','Спальня','Санузел','У окна','Вход','Эркер','Балкон'],
-  lights:[[2.6,1.26],[5.65,1.11],[.8,1.35],[1.43,4.23],[3.8,4],[6.57,3.5],[1.25,6.25],[3.92,6.36],[6.2,6.16]]}
+ return {reflect:tv}
 }

@@ -23,7 +23,7 @@ main{overflow:auto}
 <script src="lobby.js"></script>
 <script>
 function sheet(floor){
- const ground=floor===1,flats=yasenSection(),offset=8*(floor-2)
+ const ground=floor===1,flats=yasenSection(floor),offset=8*(floor-2)
  const ink='#20423b',line='#37534c',quiet='#536961',paper='#fffef9',water='#c3dfde',shared='#e7ece5',wood='#ce8651'
  const colors=['#efe1c8','#e0ead8','#e6e5d5','#f4dfcc','#e5e9d4','#f1decf','#e8e1ed','#f2e6c8']
  let svg='<svg viewBox="0 0 35 24.75" xmlns="http://www.w3.org/2000/svg" font-family="Arial" text-anchor="middle">'
@@ -45,7 +45,7 @@ function sheet(floor){
  const {left:sx,right,split,run,depth,axis,windowWidth,bench}=yasenLanding(flats)
  const stair=right-sx
  for(const f of [...flats.slice(0,6),flats[7],flats[6]]){
-  const {number:n,street,width:w,divider:d,entry:e,bathX:bx=0}=f
+  const {layout:n,street,width:w,divider:d,entry:e,bathX:bx=0}=f
   const x=f.left
   dim(x,street?-1.69:17.13,w)
   svg+='<g transform="translate('+(street?x+w:x)+' '+(street?6.84:8.66)+') scale('+(street?'-1 -1':'1 1')+')">'
@@ -84,7 +84,7 @@ function sheet(floor){
   if(f.laundry==='bath')machine(bx+.37,1.555)
   const tag=n===47?[2.32,1.59]:n===46?[5.38,1.3]:[e,1.39]
   rect(tag[0]-.428,tag[1]-.285,.856,.57,paper,'none',0,.13)
-  txt(...tag,n+offset,.372,ink,700)
+  txt(...tag,f.number,.372,ink,700)
   if(n===42){
    rect(3.99,0,1.56,2.15,shared,line,.098)
    path('M4.19 0h1.16',paper,.14)
@@ -122,7 +122,7 @@ function sheet(floor){
     else if(n===43){txt(4.22,4.98,'Гостиная');txt(6.77,5.69,'Кабинет');txt(5.86,2.87,'Кухня')}
     else txt(cx,4.48,'Кухня')
    }
-   txt(d/2,4.48,'Спальня')
+   txt(d/2,4.48,f.number===49?'Детская':'Спальня')
    txt(d/2,4.92,fmt(d)+' × 4,24',.224,quiet)
   }
   const {left:sl,right:sr,depth:sd,doorAxis,opening}=f.balcony
@@ -177,7 +177,7 @@ function sheet(floor){
  flats.forEach((f,i)=>{
   const y=5.52+i*.751
   path('M27.66 '+(y-.47)+'H34','#becac2',.017)
-  left(x,y,f.number+offset,.35,ink,700)
+  left(x,y,f.number,.35,ink,700)
   left(x+.96,y,f.tub?'Ванна':'Душ',.336)
   left(x+3.75,y,f.laundry==='bath'?'Санузел':'Кухня',.336)
  })

@@ -2,6 +2,8 @@
 const {context,flats,recorder,near,T}=require('./geometry-scene.cjs')
 const assert=require('node:assert/strict')
 const names={
+  houseBed:'детская кровать',sofaBed:'диван-кровать',platformBed:'подиум',credenza:'комод',plantStand:'этажерка',
+  pedestalTable:'стол',trestle:'стол',workstation:'рабочее место',hangingPot:'кашпо',breakfast:'обеденная группа',cameraKit:'фотокамера',
   pocket:'полотно санузла',jamb:'стойка проёма',wall:'стена',curtain:'штора',pot:'горшок',catBed:'лежанка',litterTray:'лоток',feedingMat:'миски',
   wardrobe:'шкаф',sideWardrobe:'шкаф-купе',bookcase:'стеллаж',shelf:'полка',vanity:'туалетный столик',
   doubleBed:'кровать',lowBed:'кровать',readingSeat:'сиденье',sofa:'диван',twoSeatSofa:'диван',
@@ -68,11 +70,11 @@ function collect(f,onScene) {
       if(near(w,.046)&&near(d,.052)||near(w,.057)&&near(d,.12))return
       if(near(w,.045)&&near(z,.595)&&h>2)id=pocket
       else if((near(w,.146)||near(w,.04))&&near(h,2.28))id=jamb
-      else if(f.number===41&&near(h,2.92))id=closet
-      else if(f.number===41&&w>.7&&h<.7&&z<.5&&y>.2&&y<.7)id=bench
-      else if(f.number===47&&near(h,.28))id=chest
-      else if([45,46].includes(f.number)&&near(h,.063)&&w>.7)id=table
-      else if((h>=2.27&&y<1.6)||(f.number===43&&near(h,.064)&&near(y,.048)))id=wall
+      else if(f.layout===41&&near(h,2.92))id=closet
+      else if(f.layout===41&&w>.7&&h<.7&&z<.5&&y>.2&&y<.7)id=bench
+      else if(f.layout===47&&near(h,.28))id=chest
+      else if([45,46].includes(f.layout)&&near(h,.063)&&w>.7)id=table
+      else if((h>=2.27&&y<1.6)||(f.layout===43&&near(h,.064)&&near(y,.048)))id=wall
       else return
     }
     if(id.kind==='bathroom'&&((h<.55&&d<.08&&w<.2)||near(w,.019)))return
@@ -136,7 +138,7 @@ function swings(f,groups) {
   for(const g of groups) {
     if(g.kind==='wardrobe') {
       const [left,n,,z=0]=g.args
-      const pitch=f.number===41 ? .6 : .56,face=f.number===41 ? .62 : .593
+      const pitch=f.layout===41 ? .6 : .56,face=f.layout===41 ? .62 : .593
       for(let i=0;i<n;i++) {
         const sign=i%2?-1:1
         blocked.push(test('шкаф '+left+' №'+(i+1),g,left+(i+(i%2))*pitch,z+face,sign*(pitch-.01),0,sign,.05,2.92,.036))
@@ -157,7 +159,7 @@ function swings(f,groups) {
     }
   }
   // Межкомнатные двери пока показаны дугами на плане, без полотен в 3D.
-  const svg=context.sheet(2).split(/(?=<g transform="translate\([^)]+\) scale\()/).find(s=>s.includes('>'+f.number+'</text>'))
+  const svg=context.sheet(f.level).split(/(?=<g transform="translate\([^)]+\) scale\()/).find(s=>s.includes('>'+f.number+'</text>'))
   const doors=svg.matchAll(/translate\(([^ ]+) ([^)]+)\) rotate\(([^)]+)\)"><path d="M-.48 /g)
   for(const [,a,b,r] of doors) {
     const x=Number(a),z=Number(b)
@@ -207,10 +209,10 @@ function routes(f,groups) {
   const goals=[
     ['балкон',at(doorAxis+opening/4,6.8)],
     ['санузел',at((f.bathX||0)+1.14,1.56)],
-    ['кухня',f.extension?at(1.36,-3.05):at(f.width-1.12,groups.find(g=>['stoneKitchen','kitchen'].includes(g.kind)).args[f.number===41?1:0]+.8)]
+    ['кухня',f.extension?at(1.36,-3.05):at(f.width-1.12,groups.find(g=>['stoneKitchen','kitchen'].includes(g.kind)).args[f.layout===41?1:0]+.8)]
   ]
-  const bed=groups.find(g=>['doubleBed','lowBed'].includes(g.kind))
-  goals.push(['кровать',at(bed.args[0]+1.16,(bed.kind==='lowBed'?bed.args[1]:bed.args[2]||2.74)+1.15)])
+  const bed=groups.find(g=>['doubleBed','lowBed','houseBed','platformBed'].includes(g.kind))
+  goals.push(['кровать',at(bed.args[0]+1.16,(['lowBed','houseBed'].includes(bed.kind)?bed.args[1]:bed.args[2]||2.74)+1.15)])
   for(const g of groups) {
     if(g.kind==='fridge') {
       const p=g.parts[1],across=g.args[3]?.across
@@ -222,7 +224,12 @@ function routes(f,groups) {
     }
     if(g.kind==='sideWardrobe')goals.push(['шкаф-купе',at(g.args[0]+.8,g.args[1])])
   }
-  if(f.number===43)goals.push(['кабинет',at(6.17,4.92)])
+  if(f.number===49){
+    goals.push(['стол в детской',at(1.982,5.537)],['диван-кровать',at(3.729,4.31)])
+  }
+  if(f.number===55)goals.push(['фотостол',at(1.34,-2.19)])
+  if(f.number===56)goals.push(['чайный столик',at(2.052,5.754)])
+  if(f.layout===43)goals.push(['кабинет',at(6.17,4.92)])
   // К ручке можно подойти чуть сбоку, фиксированная точка давала ложные сужения.
   const targets=goals.map(([name,k])=>{
     const options=[k]

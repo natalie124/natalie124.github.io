@@ -9,7 +9,10 @@ function expect(rows, values, label) {
 
 function interior(f) {
   const tools=recorder(), panes=[]
-  context.buildFlat(tools,{...f,furnish:context['furnish'+f.number]})
+  const {outside,views,labels}=context.buildFlat(tools,{...f,furnish:context['furnish'+f.number]})
+  assert.equal(views.length,labels.length)
+  assert(near(outside.position.y,1.08+3.12*(f.level-1)+1.52),'№ '+f.number+' — высота вида из окна')
+  assert(near(outside.position.x,f.x)&&near(outside.position.z,f.street?10.5:-10.5),'№ '+f.number+' — сторона фасада')
   tools.room.traverse(mesh=>{
     if (!mesh.material?.isShaderMaterial) return
     const {width,height}=mesh.geometry.parameters
@@ -49,8 +52,8 @@ function facade(level) {
   const base=1.08+3.12*(level-1), floor='Этаж '+level+' / '
   const straight=glass.map(row=>row.slice(0,6))
   const front=[]
-  for(const f of flats) {
-    const label=floor+'№ '+(f.number+8*(level-2))+' / '
+  for(const f of context.yasenSection(level)) {
+    const label=floor+'№ '+f.number+' / '
     const s=f.street?-1:1, world=x=>f.street?f.right-x:f.left+x
     const {doorAxis,opening}=f.balcony
     expect(straight,[world(doorAxis),base+1.205,s*7.906,opening,2.23,.07],label+'балконная дверь GLB')
@@ -122,7 +125,7 @@ const numbersIn=str=>str.match(/-?(?:\d*\.)?\d+(?:e[+-]?\d+)?/gi)?.map(Number)||
 const rects=svg=>Array.from(svg.matchAll(/<rect x="([^"]+)" y="([^"]+)" width="([^"]+)" height="([^"]+)"/g),m=>m.slice(1).map(Number))
 const groups=svg=>Array.from(svg.matchAll(/<g transform="translate\(([^)]+)\) rotate\(([^)]+)\)"><path d="M-.48 /g),m=>[...numbersIn(m[1]),Number(m[2])])
 function checkPlan(level) {
-  const svg=context.sheet(level), offset=8*(level-2)
+  const svg=context.sheet(level)
   // Вложенные группы подписей и дверей остаются внутри своей квартиры.
   const units=svg.split(/(?=<g transform="translate\([^)]+\) scale\()/).slice(1)
   assert.equal(units.length,8,'Число квартир на этаже '+level)
@@ -131,8 +134,20 @@ function checkPlan(level) {
   expect(rects(svg),[landing.left,8.66,landing.split-landing.left,landing.depth],'Лестница')
   if(level>1) assert(svg.includes('M'+(landing.axis-landing.windowWidth/2)+' 15.5h'+landing.windowWidth),'Окно лестницы на плане')
   const hall=recorder()
-  if(level<=2) context.buildLanding({...hall,flats,up:level===2})
-  if(level<=2) {
+  const section=context.yasenSection(level)
+  if(level<=3) {
+    const built=context.buildLanding({...hall,flats:section})
+    if(level>1) {
+      const first=33+(level-1)*8
+      assert.equal(built.level,level)
+      assert.equal(built.labels[1],first+'–'+(first+4))
+      assert.equal(built.labels[2],(first+5)+'–'+(first+7))
+      for(const [i,f] of section.entries()){
+        assert.equal(built.labels[f.view],'№ '+(first+i))
+        assert(built.views[f.view]?.every(Number.isFinite),'Камера у № '+f.number)
+      }
+      expect(hall.panels,[0,1.47,7.726,landing.windowWidth,1.38],'Окно площадки')
+    }
     const span=landing.split-landing.left-.04, width=(span-.05)/2
     const center=landing.left-landing.axis+span/2, base=level===1?-3.24:0
     for(let i=0;i<20;i++) {
@@ -141,10 +156,9 @@ function checkPlan(level) {
     }
     expect(hall.boxes,[landing.left-landing.axis-.78,1.5,.999+base,1.56,3,.18],'Лифт')
   }
-  if(level===2) expect(hall.panels,[0,1.47,7.726,landing.windowWidth,1.38],'Окно площадки')
-  for(const f of flats) {
-    const n=f.number+offset,s=f.street?-1:1
-    const label='План № '+n+(level===2?'':' (шаблон № '+f.number+')')+' / '
+  for(const f of section) {
+    const n=f.number,s=f.street?-1:1
+    const label='План № '+n+(rooms.has(n)?'':' (шаблон № '+f.layout+')')+' / '
     const unit=units.find(u=>u.includes('>'+n+'</text>'))
     assert(unit,label+'номер')
     assert(same(numbersIn(unit.split('>')[0]),[f.street?f.right:f.left,7.75+s*.91,s,s]),label+'положение квартиры')
@@ -162,10 +176,10 @@ function checkPlan(level) {
     rect([f.bathX||0,0,1.68,2.6],'санузел')
     const doors=groups(unit)
     expect(doors,f.extension?[0,-f.entry,-90]:[f.entry,0,0],label+'вход')
-    if(level<=2) expect(hall.doors,f.extension?[n,f.entry-.91,1,f.left-landing.axis,true]:
+    if(level<=3) expect(hall.doors,f.extension?[n,f.entry-.91,1,f.left-landing.axis,true]:
       [n,(f.street?f.right-f.entry:f.left+f.entry)-landing.axis,s,.91],label+'вход со стороны площадки')
-    const boxes=rooms.get(f.number)
-    if(f.number===42) {
+    const boxes=rooms.get(n)??rooms.get(f.layout)
+    if(f.layout===42) {
       rect([3.99,0,1.56,2.15],'лифт')
       expect(boxes,[4.77,1.5,1.075,1.56,3,2.15],label+'шахта в 3D')
     }
@@ -176,8 +190,8 @@ function checkPlan(level) {
     // Глубина мебели условная. Сравниваем длину ряда и ось мойки.
     const end=!!f.extension
     const fixtures=rects(unit).map(([x,z,w,d])=>end?[x,w]:[z,d])
-    for(const [what,y,h] of [['ряд',f.number===41 ? .935 : .916,f.number===41 ? .078 : .061],
-                            ['мойка',f.number===41 ? .98 : .95,f.number===41 ? .024 : .018]]) {
+    for(const [what,y,h] of [['ряд',f.layout===41 ? .935 : .916,f.layout===41 ? .078 : .061],
+                            ['мойка',f.layout===41 ? .98 : .95,f.layout===41 ? .024 : .018]]) {
       const item=boxes.find(([,cy,,,ch])=>near(y,cy)&&near(h,ch))
       assert(item,label+what)
       expect(fixtures,[item[end?0:2]-item[5]/2,item[5]],label+what)
@@ -186,7 +200,7 @@ function checkPlan(level) {
     assert(washer,label+'стиральная машина')
     assert(rects(unit).some(([x,z,w,d])=>near(w,.61)&&near(d,.62)&&
       Math.abs(x+.305-washer[0])<.1&&Math.abs(z+.31-washer[2])<.04),label+'место стиральной машины')
-    if(f.number===43) {
+    if(f.layout===43) {
       line('M5.71 6.84V4.56H7.88','кабинет')
       expect(boxes,[5.71,2.32,5.68,.033,.064,2.24],label+'боковая перегородка кабинета')
       expect(boxes,[7.264,2.32,4.56,1.224,.064,.033],label+'фронт кабинета')
@@ -194,22 +208,22 @@ function checkPlan(level) {
     const lintels=boxes.filter(([,y,,,h,d])=>near(y,2.64)&&near(h,.72)&&near(d,.105))
     const inside=doors.filter(([,z,r])=>z>0&&(r===0||r===180))
     assert.equal(inside.length,lintels.length,label+'число межкомнатных дверей')
-    for(const [x,,z] of lintels) expect(inside,[x,z,f.number===46?180:0],label+'проём в перегородке')
+    for(const [x,,z] of lintels) expect(inside,[x,z,f.layout===46?180:0],label+'проём в перегородке')
     if(f.extension) continue
     const walls=paths.filter(d=>/^M[\d.]+ [\d.]+V6\.84$/.test(d)).map(numbersIn)
     const dividers=boxes.filter(([,y,,w,h,d])=>near(y,1.5)&&near(h,3)&&w<.12&&d>3)
     for(const [x,,z,,,d] of dividers) {
-      const start=f.number===46?2.6:z-d/2
+      const start=f.layout===46?2.6:z-d/2
       expect(walls,[x,start,6.84],label+'продольная перегородка')
       assert(z+d/2>=6.84-.075 && z+d/2<=6.84+.075,label+'стык с фасадом')
     }
     assert.equal(walls.length,dividers.length,label+'число перегородок')
-    if(f.number===46) {
+    if(f.layout===46) {
       expect(doors,[f.divider,3.15,90],label+'вход в спальню')
       expect(boxes,[f.divider,2.64,3.144,.1,.72,1.088],label+'проём спальни')
     }
   }
 }
-// Сначала проверяем этаж, для которого уже реализованы все интерьеры.
-for(const level of [2,1,3,4]) checkPlan(level)
-console.log('Ясень ✓ 4 этажа фасада, 32 квартиры на планах, 2 площадки, 8 интерьеров.')
+// Для этажей без интерьеров сверяем план с образцом той же планировки.
+for(const level of [2,3,1,4]) checkPlan(level)
+console.log('Ясень ✓ 4 этажа фасада, 32 квартиры на планах, 3 площадки, 16 интерьеров.')
