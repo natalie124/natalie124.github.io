@@ -13,9 +13,18 @@ const flatFinishes={
  garden:{sage:0x436952,pine:0x2c4c40,linen:0xd8cd9e,clay:0xbd6747,oak:0xbf9065,plank:timber.birch},
  loft:{sage:0x3d4143,pine:0x292c2b,linen:0x978674,clay:0xb45e38,brass:0xb07548,oak:0x9c6038,plank:timber.smoked},
  gallery:{sage:0x41484b,pine:0x414748,clay:0xa85737,linen:0xc7bfb2,walnut:0x654432,plank:timber.classic},
+ seashore:{sage:0x377986,pine:0x22556a,linen:0xe7cfa9,clay:0xdb8648,walnut:0x94623f,plank:timber.honey},
+ riviera:{sage:0x52748b,pine:0x26577d,linen:0xf2e6cc,clay:0xc05a3a,walnut:0xb17d51,plank:timber.birch},
+ cinema:{sage:0x32534f,pine:0x1b3635,linen:0xd8c1a5,clay:0xbc6643,walnut:0x704834,plank:timber.smoked},
+ classic:{sage:0x7d8a89,pine:0x365254,linen:0xe8d7be,clay:0x934851,walnut:0x805137,plank:timber.honey},
+ paris:{sage:0x704052,pine:0x495e52,linen:0xe6c9af,clay:0xc4806e,walnut:0x78432e,plank:timber.honey},
+ foundry:{sage:0x395058,pine:0x1e3437,linen:0xa59786,clay:0xbc6034,walnut:0x714132,plank:timber.smoked},
+ journey:{sage:0x536751,pine:0x273d3b,linen:0xe5cda3,clay:0xa45730,walnut:0x855b3b,plank:timber.honey},
+ meadow:{sage:0x819a73,pine:0x385f54,linen:0xeaddc1,clay:0xc78946,walnut:0xa87548,plank:timber.birch},
  tea:{sage:0x8b8865,pine:0x595844,clay:0xa7553b,linen:0xe7d7b8,walnut:0x784a31,oak:0xc49763,plank:timber.honey}
 }
-const flatStyles={49:'family',50:'nordic',51:'studio',52:'cottage',53:'garden',54:'loft',55:'gallery',56:'tea'}
+const flatStyles={49:'family',50:'nordic',51:'studio',52:'cottage',53:'garden',54:'loft',55:'gallery',56:'tea',
+ 57:'seashore',58:'riviera',59:'cinema',60:'classic',61:'paris',62:'foundry',63:'journey',64:'meadow'}
 function flatStyle({number}){
  const defaultAccent=[0x779184,0xb57254,0x496579,0x66704a,0x986578,0x326c69,0xb77633,0x617591][number-41]
  return {milk:0xfff6e4,sage:defaultAccent??0x779184,linen:0xdbcbb5,clay:0xbb6543,walnut:0x875739,oak:0xb77e50,

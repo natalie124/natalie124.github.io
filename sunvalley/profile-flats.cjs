@@ -26,9 +26,10 @@ async function profile() {
     }))
     let level=2
     for(const f of process.argv.includes('--reverse')?[...flats].reverse():flats) {
-      if(f.level!==level){
-        await page.locator(f.level===3?'.hall-up':'.hall-level').click()
-        level=f.level
+      while(f.level!==level){
+        const step=Math.sign(f.level-level)
+        await page.locator(step>0?'.hall-up':'.hall-level').click()
+        level+=step
       }
       await page.locator('[data-hall]').nth(f.view).click()
       if(!(await page.locator('.flat-enter').textContent()).includes(f.number))throw Error('№ '+f.number)

@@ -135,7 +135,7 @@ function checkPlan(level) {
   if(level>1) assert(svg.includes('M'+(landing.axis-landing.windowWidth/2)+' 15.5h'+landing.windowWidth),'Окно лестницы на плане')
   const hall=recorder()
   const section=context.yasenSection(level)
-  if(level<=3) {
+  {
     const built=context.buildLanding({...hall,flats:section})
     if(level>1) {
       const first=33+(level-1)*8
@@ -150,9 +150,15 @@ function checkPlan(level) {
     }
     const span=landing.split-landing.left-.04, width=(span-.05)/2
     const center=landing.left-landing.axis+span/2, base=level===1?-3.24:0
+    const direction=level===4?-1:1
+    if(level===4){
+      expect(hall.boxes,[center,.52,.91,.032,1.04,.032],'Стойка у спуска')
+      assert(!hall.boxes.some(([,y,,,h,d])=>y>0&&near(h,.044)&&near(d,landing.run/10)),'Лестница выше крыши')
+      expect(hall.boxes,[center+.04,3.06,.91+landing.depth/2,span+.08,.12,landing.depth],'Потолок над лестницей')
+    }
     for(let i=0;i<20;i++) {
       const side=i<10?-1:1, z=base+.91+((i<10?i:19-i)+.5)*landing.run/10
-      expect(hall.boxes,[center+side*(width+.05)/2,.156*(i+1)-.022,z,width,.044,landing.run/10],'Ступень '+(i+1))
+      expect(hall.boxes,[center+direction*side*(width+.05)/2,direction*.156*(i+1)-.022,z,width,.044,landing.run/10],'Ступень '+(i+1))
     }
     expect(hall.boxes,[landing.left-landing.axis-.78,1.5,.999+base,1.56,3,.18],'Лифт')
   }
@@ -176,7 +182,7 @@ function checkPlan(level) {
     rect([f.bathX||0,0,1.68,2.6],'санузел')
     const doors=groups(unit)
     expect(doors,f.extension?[0,-f.entry,-90]:[f.entry,0,0],label+'вход')
-    if(level<=3) expect(hall.doors,f.extension?[n,f.entry-.91,1,f.left-landing.axis,true]:
+    expect(hall.doors,f.extension?[n,f.entry-.91,1,f.left-landing.axis,true]:
       [n,(f.street?f.right-f.entry:f.left+f.entry)-landing.axis,s,.91],label+'вход со стороны площадки')
     const boxes=rooms.get(n)??rooms.get(f.layout)
     if(f.layout===42) {
@@ -208,18 +214,25 @@ function checkPlan(level) {
       line('M-'+clear/2+' 0H'+clear/2,'ширина проёма спальни')
     }
     if(f.layout===48){
-      const z=n===56?4.399:1.379
+      const z=n>=56?4.399:1.379
       rect([f.width-.68,z-.3375,.68,.675],'холодильник')
       expect(boxes,[f.width-.34,1.14,z,.68,2.28,.675],label+'холодильник')
     }
-    if(n===54){
+    if(n===54||n===62){
       rect([5.67,1.468,.4,1.024],'место шкафа')
       expect(boxes,[5.914,1.477,1.98,.3,2.954,1.024],label+'шкаф в прихожей')
     }
-    if(n===51){
+    if(f.childBed){
+      const {x,z,w,d}=f.childBed
+      rect([x-w/2,z-d/2,w,d],'детское спальное место')
+      assert(boxes.some(([u,,v,a,,b])=>near(u,x)&&near(v,z)&&near(a,w)&&near(b,d)),label+'детская кровать')
+    }
+    if(n===51||n===59){
       assert(!paths.includes("M5.71 6.84V4.56H7.88")&&!boxes.some(([x,y,z])=>near(x,5.71)&&near(y,2.32)&&near(z,5.68)),label+"открытая гостиная")
-      rect([.513,5.906,1.594,.708],"стол в спальне")
-      expect(boxes,[1.31,.743,6.26,1.594,.052,.708],label+"рабочее место")
+      if(n===51){
+        rect([.513,5.906,1.594,.708],"стол в спальне")
+        expect(boxes,[1.31,.743,6.26,1.594,.052,.708],label+"рабочее место")
+      }
     }else if(f.layout===43) {
       line('M5.71 6.84V4.56H7.88','кабинет')
       expect(boxes,[5.71,2.32,5.68,.033,.064,2.24],label+'боковая перегородка кабинета')
@@ -246,4 +259,4 @@ function checkPlan(level) {
 }
 // Для этажей без интерьеров сверяем план с образцом той же планировки.
 for(const level of [2,3,1,4]) checkPlan(level)
-console.log('Ясень ✓ 4 этажа фасада, 32 квартиры на планах, 3 площадки, 16 интерьеров.')
+console.log('Ясень ✓ 4 этажа фасада, 32 квартиры на планах, 4 площадки, 24 интерьера.')

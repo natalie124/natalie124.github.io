@@ -797,6 +797,154 @@ function createInterior({
   cylinder(oak,x,.465,z,radiusX,.062,.327)
  }
  // Мебель и небольшие серии для разных хозяев.
+ // Детские зоны. Габариты спальных мест общие с поэтажным планом.
+ function bunkBed({x,z,w,d}){
+  for(const s of [-1,1])for(const t of [-1,1])
+   box(oak,x+s*(w/2-.03),.965,z+t*(d/2-.03),.06,1.93,.06)
+  for(const [y,color] of [[.29,sage],[1.38,clay]]){
+   box(oak,x,y,z,w,.121,d)
+   soft(milk,x,y+.139,z,.91,.162,1.878)
+   soft(color,x,y+.232,z+.209,.927,.11,1.441)
+   soft(linen,x,y+.258,z-.698,.661,.132,.362)
+   for(const t of [-1,1])box(pine,x,y+.274,z+t*.974,.918,.416,.046)
+   lamp(0xffe0a6,x-.431,y+.74,z-.623,.032,.027,.432)
+   box(oak,x-.473,y+.766,z-.623,.145,.036,.464)
+  }
+  // Два ящика в цоколе и борта верхнего яруса с проёмом для лестницы.
+  // Под лестницей глухой цоколь, ящики выдвигаются перед ней.
+  box(oak,x,.123,z+.702,.921,.208,.503)
+  for(const s of [-1,1]){
+   const drawerZ=z-.264+s*.35
+   box(pine,x,.123,drawerZ,.919,.208,.684)
+   box(brass,x+.463,.14,drawerZ,.021,.026,.171)
+   for(const y of [1.745,1.886])
+    box(oak,x+s*.471,y,z-(s>0?.241:0),.045,.096,s>0?1.405:1.904)
+   box(oak,x+.526,.961,z+.715+s*.225,.054,1.922,.053)
+  }
+  for(let i=0;i<6;i++)box(oak,x+.53,.211+i*.262,z+.714,.081,.035,.415)
+ }
+ function cot({x,z,w,d}){
+  box(oak,x,.246,z,w,.119,d)
+  soft(milk,x,.367,z,w-.072,.129,d-.08)
+  for(const s of [-1,1]){
+   box(oak,x,.531,z+s*(d/2-.019),w,1.013,.038)
+   box(oak,x+s*.335,1.015,z,.037,.047,d)
+   for(let i=-8;i<=8;i++)box(linen,x+s*.335,.638,z+.071*i,.026,.739,.027)
+  }
+  box(pine,x,.122,z,w-.045,.167,d-.115)
+  box(brass,x+.333,.116,z,.026,.018,.14)
+ }
+ function juniorBed({x,z,w,d}){
+  box(oak,x,.308,z,w,.113,d)
+  soft(milk,x,.438,z,w-.034,.158,d-.027)
+  soft(sage,x+.171,.54,z,w-.354,.111,d-.014)
+  soft(linen,x-.602,.583,z,.348,.143,.527)
+  box(oak,x,.512,z+.379,w,.398,.042)
+  box(oak,x-.838,.557,z,.038,.492,d)
+  for(const s of [-1,1]){
+   box(pine,x+s*.416,.138,z,.811,.212,.761)
+   box(brass,x+s*.416,.145,z-.391,.132,.025,.018)
+  }
+ }
+ function blocks(x,z,base=.029){
+  const bricks=[clay,pine,oak,sage,linen]
+  for(let row=0;row<3;row++)for(let i=0;i<3-row;i++)
+   box(bricks[(i+2*row)%5],x+(i-1+row*.5)*.09,base+.045+row*.09,z,.089,.089,.089)
+  for(let j=0;j<3;j++)
+   cylinder(bricks[j+1],x+.199,base+.0285+.057*j,z-.13,.074-.014*j,.057,.074-.014*j)
+ }
+ // Панорама с парусниками. Один холст для разных пропорций и времени суток.
+ function coast(x,y,z,w,h,angle,night=false){
+  panel(x,y,z,w,h,angle,c=>{
+   c.scale(w,h)
+   const sky=c.createLinearGradient(0,0,0,1)
+   const palette=night?['#112237','#704d6b','#f5ac76','#45667a','#102939']:['#7ab9c6','#fee0ba','#fdd495','#3d9fa5','#125568']
+   ;[0,.48,.6,.61,1].forEach((t,i)=>sky.addColorStop(t,palette[i]))
+   c.fillStyle=sky;c.fillRect(0,0,1,1)
+   c.fillStyle='#ffedbf';c.beginPath();c.ellipse(.68,.405,.115*h/w,.115,0,0,2*pi);c.fill()
+   if(night)for(let i=0;i<56;i++)c.fillRect((i*.737)%1,(i*i*.0271)%.34,.0016,.003)
+   for(let k=0;k<3;k++){
+    c.fillStyle=(night?['#796078','#46435f','#242842']:['#799da4','#44717b','#235564'])[k]
+    c.beginPath();c.moveTo(0,.607)
+    for(let i=0;i<=160;i++){
+     const t=i/160,height=Math.max(0,Math.abs(t-.687)-.057*k)
+     c.lineTo(t,.607-height*(.61-.154*k+.113*Math.sin(t*17+k*2)+.041*Math.cos(t*53-k)))
+    }
+    c.lineTo(1,.607);c.fill()
+   }
+   for(let i=0;i<75;i++){
+    c.fillStyle=i%3?'#ffe8b96e':'#f9d089'
+    c.fillRect(.68+(.026+i*.00096)*Math.sin(i*17),.617+i*.005,.009+.025*Math.cos(i*6),.003)
+   }
+   for(const [u,v,k] of [[.304,.789,1],[.493,.694,.48],[.848,.86,.7]]){
+    c.fillStyle='#182e38';c.fillRect(u-.036*k,v,.075*k,.016*k)
+    c.fillRect(u,v-.175*k,.002,k*.175)
+    for(const s of [-1,1]){
+     c.beginPath();c.moveTo(u+.004*s,v-.152*k);c.lineTo(u+.004*s,v-.009)
+     c.lineTo(u+.034*k*s,v-.009);c.fillStyle=s<0?'#ffeaca':'#d89360';c.fill()
+    }
+   }
+  })
+ }
+ function familySofa(x,z){
+  // Модуль у окна вытянут вперёд, остальная глубина свободна для прохода.
+  box(walnut,x,.164,z,.858,.198,1.732)
+  box(walnut,x-.715,.164,z+.436,.607,.198,.853)
+  soft(pine,x+.344,.634,z,.223,.83,1.771)
+  for(const s of [-1,1]){
+   soft(sage,x-.09-(s>0?.304:0),.384,z+s*.407,s>0?1.447:.831,.298,.788)
+   soft(sage,x+.182,.783,z+s*.407,.258,.592,.789,-.156)
+   soft(pine,x,.53,z+s*.838,.934,.531,.127)
+   soft(s<0?clay:linen,x-.054,.742,z+s*.607,.246,.433,.396,-.23)
+  }
+ }
+ function suitcases(){
+ for(let i=0;i<2;i++){
+  const x=2.626,y=.177+i*.354,z=-1.56,w=.499-i*.075,d=.766-.129*i
+  soft(i?clay:walnut,x,y,z,w,.354,d)
+  box(iron,x-w/2,y+.048,z,.009,.01,d-.041)
+  for(const s of [-1,1]){
+   box(pine,x,y+.173,z+s*.237,w,.018,.046)
+   box(pine,x-w/2,y,z+s*.237,.021,.344,.046)
+   box(brass,x-w/2-.012,y+.028,z+s*.237,.018,.069,.058)
+   for(const t of [-1,1])box(brass,x-w/2+.017,y+t*.145,z+s*(d/2-.038),.052,.043,.071)
+   rail(brass,[x-w/2,y,z+s*.088],[x-w/2-.056,y,z+s*.088],.009)
+  }
+  rail(iron,[x-w/2-.056,y,z-.088],[x-w/2-.056,y,z+.088],.014)
+ }
+ }
+ function dollhouse(x,z){
+  // Открытый к комнате фасад. У домика два этажа и крошечная мебель.
+  const base=.6
+  box(linen,x,base+.194,z+.094,.496,.384,.012)
+  for(const s of [-1,1]){
+   box(oak,x+s*.245,base+.188,z,.017,.376,.206)
+   box(clay,x+s*.128,base+.463,z,.328,.024,.233,-s*.567)
+   for(const y of [.083,.262]){
+    box(sage,x+s*.127,base+y,z+.083,.068,.094,.012)
+    box(milk,x+s*.127,base+y,z+.074,.006,.094,.005)
+    box(milk,x+s*.127,base+y,z+.074,.068,.006,.005)
+   }
+  }
+  for(const y of [.008,.188,.371])box(oak,x,base+y,z,.49,.016,.206)
+  box(oak,x,base+.191,z,.011,.368,.186)
+  box(pine,x-.116,base+.039,z,.155,.051,.098)
+  soft(sage,x-.116,base+.079,z+.035,.155,.045,.029)
+  box(clay,x+.12,base+.043,z,.027,.061,.027)
+  box(oak,x+.12,base+.08,z,.114,.021,.087)
+  for(const d of [-1,1]){
+   box(pine,x+d*.113,base+.213,z,.166,.033,.087)
+   soft(milk,x+d*.113,base+.243,z,.169,.034,.086)
+  }
+ }
+ function brickWall(){
+ // Перевязка кирпича. Крайние половинки не выходят за наличник.
+ for(let i=0;i<34;i++)for(let j=0;j<=10;j++){
+  const a=j*.274-(i%2)*.137,l=Math.max(0,a),r=Math.min(2.787,a+.268)
+  if(l<r)box([0x994e37,0x995941,0xad6446,0xb36b4a,0x92513a][(i*7+j*3+i*j)%5],
+   (l+r)/2,.045+i*.088,2.663,r-l,.081,.019)
+ }
+ }
  function houseBed(x,head){
   const z=head+.99
   box(oak,x,.246,z,1.01,.36,1.98)
@@ -1114,6 +1262,7 @@ function createInterior({
   drinks.forEach((matrix,i)=>tea.setMatrixAt(i,matrix))
  }
  return {
+  suitcases,dollhouse,brickWall,familySofa,coast,cot,bunkBed,juniorBed,blocks,
   houseBed,headboardShelf,sofaBed,platformBed,credenza,paperLight,breakfast,pedestalTable,trestle,plantStand,
   hangingPot,flowerVase,teaSet,cameraKit,workstation,print,
   // Мебель

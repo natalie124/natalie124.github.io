@@ -1,18 +1,13 @@
 // Графит, кирпич и открытые металлические рамы.
 function furnish54({view,pi,iron,clay,sage,brass,rail,box,glow,print,
- sideWardrobe,hallRack,doubleBed,rug,pendant,trestle,chair,plate,cup,recordCabinet,pot}){
+ brickWall,sideWardrobe,hallRack,doubleBed,rug,pendant,trestle,chair,plate,cup,recordCabinet,pot}){
  // Неглубокий шкаф с раздвижными дверцами и торцевой штангой.
  sideWardrobe(5.914,1.98,sage,-1,.30)
  hallRack(6.07,1.124)
  view(7,'Вход',[4.624,1.34,1.58,5.87,1.19,1.162,88])
  doubleBed(.947,clay)
  rug(1.373,4.226,2.497,2.738)
- // Перевязка кирпича. Крайние половинки не выходят за наличник.
- for(let i=0;i<34;i++)for(let j=0;j<=10;j++){
-  const a=j*.274-(i%2)*.137,l=Math.max(0,a),r=Math.min(2.787,a+.268)
-  if(l<r)box([0x994e37,0x995941,0xad6446,0xb36b4a,0x92513a][(i*7+j*3+i*j)%5],
-   (l+r)/2,.045+i*.088,2.663,r-l,.081,.019)
- }
+ brickWall()
  print(.954,2.031,2.677,1.167,.83,0,'line',1)
  for(const d of [-1,1])pendant(.947+d*.736,3.043,1.746,.111)
  recordCabinet(.249,5.766)

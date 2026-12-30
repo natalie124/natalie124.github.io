@@ -109,7 +109,7 @@ function sheet(floor){
     const hz=({41:2.03,42:2.15,44:1.8,45:1.78,46:2.6})[n]
     wall('M'+d+' '+(hz||2.6)+'V6.84')
     if(n===46)door(d,3.15,90)
-    if(f.number===54){rect(5.67,1.468,.4,1.024,paper);rect(5.75,.816,.32,.616,paper)}
+    if([54,62].includes(f.number)){rect(5.67,1.468,.4,1.024,paper);rect(5.75,.816,.32,.616,paper)}
     if(hz){
      wall('M'+d+' '+hz+'H'+w)
      door(({41:4.03,42:3.52,44:3.66,45:3.43,46:5.193})[n],hz,n===46?180:0)
@@ -123,12 +123,17 @@ function sheet(floor){
     else rect(w-.62,start+.51,.47,.54,water)
     if(f.laundry==='kitchen')machine(w-.385,start+1.45)
     const cx=(d+w-.61)/2
-    if(n===41){txt(3.88,4.49,f.number===49?'Спальня':'Гостиная');txt(6.18,4.49,'Кухня')}
+    if(n===41){txt(3.88,4.49,[49,57].includes(f.number)?'Спальня':'Гостиная');txt(6.18,4.49,'Кухня')}
     else if(n===43){txt(f.glassOffice?4.22:5.29,4.98,'Гостиная');if(f.glassOffice)txt(6.77,5.69,'Кабинет');txt(5.86,2.87,'Кухня')}
     else txt(cx,4.48,'Кухня')
    }
-   txt(d/2,4.48,f.number===49?'Детская':'Спальня')
+   txt(d/2,4.48,[49,57].includes(f.number)?'Детская':'Спальня')
    txt(d/2,4.92,fmt(d)+' × 4,24',.224,quiet)
+   if(f.childBed){
+    const {x,z,w,d,kind}=f.childBed
+    rect(x-w/2,z-d/2,w,d,paper)
+    if(kind==='bunkBed')txt(x,z,'×2',.223)
+   }
    if(f.number===51){rect(.513,5.906,1.594,.708,paper);txt(1.31,6.28,'Стол',.218)}
   }
   const {left:sl,right:sr,depth:sd,doorAxis,opening}=f.balcony
@@ -156,7 +161,8 @@ function sheet(floor){
  rect(sx,8.66,split-sx,depth,shared,line,ground ? .09:.037)
  for(let j=1;j<11;j++)path('M'+sx+' '+(8.66+j*run/10)+'h'+(split-sx),quiet,.019)
  path('M'+((sx+split-.04)/2)+' 8.66v'+run)
- path('M13.825 11.06V8.81m-.13 .3l.13 -.3 .13 .3',ink,.044)
+ if(floor===4)path('M'+sx+' 8.66h'+((split-sx-.04)/2),ink,.061)
+ else path('M13.825 11.06V8.81m-.13 .3l.13 -.3 .13 .3',ink,.044)
  if(ground){
   path('M13.25 12.41V15.22M'+(sx+stair)+' 12.41V15.22',shared,.23)
   const {inside,outside,width}=yasenVestibule

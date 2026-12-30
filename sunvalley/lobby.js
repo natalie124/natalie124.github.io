@@ -25,8 +25,12 @@ function yasenSection(level=2){
  for(const f of flats){
   f.level=level
   f.number=f.layout+8*(level-2)
-  if(f.layout===48)f.fridgeZ=f.number===56?4.399:1.379
-  f.glassOffice=f.layout===43&&f.number!==51
+  if(f.layout===48)f.fridgeZ=f.number>=56?4.399:1.379
+  f.glassOffice=f.layout===43&&level<=2
+  // Спальные места в детских зонах и их габариты на плане.
+  if(f.number===57)f.childBed={kind:'bunkBed',x:.607,z:3.83,w:1,d:2}
+  if(f.number===59)f.childBed={kind:'cot',x:.445,z:5.737,w:.708,d:1.268}
+  if(f.number===64)f.childBed={kind:'juniorBed',x:.932,z:5.973,w:1.714,d:.8}
   f.left=f.street?street:f.extension?end:f.layout===48?end-f.width:yard
   f.right=f.left+f.width
   if(!f.extension){
@@ -97,7 +101,8 @@ function createLobby(){
   }
   keys.forEach((key,j)=>{key.hidden=!floor.labels[j];key.textContent=floor.labels[j]||''})
   enterFlat.hidden=floor!==upper
-  ascend.hidden=floor!==upper||floor.level!==2
+  ascend.hidden=floor!==upper||floor.level>=4
+  if(!ascend.hidden)ascend.textContent='↑ '+(floor.level+1)+' этаж'
   changeFloor.textContent=floor===flat?'← На этаж':floor===ground?'↑ 2 этаж':'↓ '+(floor.level-1)+' этаж'
   if(floor===flat){
    for(const light of floor.daylights)light.intensity=.98-.91*lamps.value
@@ -120,7 +125,7 @@ function createLobby(){
   if(current===flat)show(upper,flat.plan.view)
   else visitLevel(current===ground?2:current.level-1)
  }
- ascend.onclick=()=>visitLevel(3)
+ ascend.onclick=()=>visitLevel(current.level+1)
  // Кэшируем код, но держим в видеопамяти только одну квартиру.
  function loadScript(name,file){
   if(window[name])return Promise.resolve()

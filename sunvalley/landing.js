@@ -1,7 +1,7 @@
 // Коридор и лестничный узел общие для вестибюля и жилого этажа.
 // Начало X под осью окна лестницы. Положительная Z направлена во двор.
 function buildLanding({flats,door,box,cylinder,lamp,rail,panel,text,iron,brass,cream,oak,pine,coal,rock}){
- const {level,number:first}=flats[0],up=level>1
+ const {level,number:first}=flats[0],up=level>1,last=level===4
  const {axis,split:divider,depth,run,windowWidth,bench}=yasenLanding(flats)
  const pi=Math.PI,base=up?0:-3.24,wall=.91
  const left=-axis,right=flats.find(f=>f.extension).left-axis
@@ -57,20 +57,20 @@ function buildLanding({flats,door,box,cylinder,lamp,rail,panel,text,iron,brass,c
  }
  box(brass,lift,2.24,z(.869),1.09,.025,.062)
  box(coal,lift,2.53,z(.88),.55,.226,.075)
- panel(lift,2.53,z(.837),.5,.2,pi,c=>text(c,'▲  '+level,.25,.102,.134,'#fff0b2','Arial'))
+ panel(lift,2.53,z(.837),.5,.2,pi,c=>text(c,(last?'▼  ':'▲  ')+level,.25,.102,.134,'#fff0b2','Arial'))
  box(iron,lift+.665,1.22,z(.808),.152,.355,.04)
  lamp(0xffdc92,lift+.665,1.22,z(.784),.072,.074,.012)
  // Два встречных марша. Справа остаётся проход к входной двери и окну.
  const back=up?7.75:4.55,span=back-wall
  const split=divider-axis,aisle=split+.04,spanX=split-.04-core
  const flight=(spanX-.05)/2,center=core+spanX/2
- const low=up?-3.12:0,height=6.12-low
+ const low=up?-3.12:0,height=(last?3:6.12)-low
  box(cream,edge+.06,1.5,z(wall+span/2),.12,3,span)
  const endWall=wall+depth,midZ=wall+depth/2
  if(up)box(cream,core-.06,1.5,z((back+endWall)/2),.12,3,back-endWall)
  // Боковая стена начинается за порталом, чтобы их торцы не накладывались.
  box(cream,core-.06,low+height/2,z((portalBack+endWall)/2),.12,height,endWall-portalBack)
- for(const y of up?[4.56,-1.56]:[4.56])
+ for(const y of last?[-1.56]:up?[4.56,-1.56]:[4.56])
   box(cream,core-.06,y,z((wall+portalBack)/2),.12,3.12,portalBack-wall)
  // На первом этаже за стеной тамбур. Выше открываем лестницу к свету.
  const top=up?0:6.12
@@ -84,14 +84,20 @@ function buildLanding({flats,door,box,cylinder,lamp,rail,panel,text,iron,brass,c
   }
   guard(split,wall,split,endWall,0)
   guard(split,endWall,core,endWall,0)
-  guard(core,endWall-.15,split-.066,endWall-.15,1.56)
-  guard(split-.066,endWall-.15,split-.066,wall+run,1.56)
+  if(last){
+   // На верхнем этаже остаются только спуск и ограждение открытого торца.
+   guard(core,wall,center,wall,0)
+   box(iron,center,.52,wall,.032,1.04,.032)
+  }else{
+   guard(core,endWall-.15,split-.066,endWall-.15,1.56)
+   guard(split-.066,endWall-.15,split-.066,wall+run,1.56)
+  }
  }
- box(cream,center,6.18,z(midZ),spanX,.12,depth)
+ box(cream,center+(last?.04:0),last?3.06:6.18,z(midZ),spanX+(last?.08:0),.12,depth)
  const passage=edge-aisle
  box(cream,aisle+passage/2,up ? -.072 : -.055,z(wall+span/2),passage,.11,span)
  box(cream,aisle+passage/2,3.064,z(wall+span/2),passage,.128,span)
- for(const s of up?[1,-1]:[1]){
+ for(const s of last?[-1]:up?[1,-1]:[1]){
   const turn=depth-run-.12
   box(rock,center,s*1.56-.089,z(wall+run+turn/2),spanX,.178,turn)
   const ends=[]

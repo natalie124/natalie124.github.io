@@ -2,6 +2,7 @@
 const {context,flats,recorder,near,T}=require('./geometry-scene.cjs')
 const assert=require('node:assert/strict')
 const names={
+  suitcases:'чемоданы',dollhouse:'кукольный домик',familySofa:'угловой диван',bunkBed:'двухъярусная кровать',cot:'кроватка',juniorBed:'детская кровать',
   houseBed:'детская кровать',headboardShelf:'изголовье с полками',sofaBed:'диван-кровать',platformBed:'подиум',credenza:'комод',plantStand:'этажерка',
   pedestalTable:'стол',trestle:'стол',workstation:'рабочее место',hangingPot:'кашпо',breakfast:'обеденная группа',cameraKit:'фотокамера',
   pocket:'полотно санузла',jamb:'стойка проёма',wall:'стена',curtain:'штора',pot:'горшок',catBed:'лежанка',litterTray:'лоток',feedingMat:'миски',
@@ -112,6 +113,30 @@ function collisions(groups) {
 }
 
 
+// На текущих планах вдоль кроватей проходят со стороны +X.
+// У поперечной детской в № 64 проход перед ящиками по оси −Z.
+function bedsides(f,groups) {
+  const issues=[]
+  for(const bed of groups){
+    if(!['doubleBed','lowBed','platformBed','houseBed','bunkBed','cot','juniorBed'].includes(bed.kind))continue
+    const horizontal=bed.kind==='juniorBed'
+    const bounds=bed.parts.map(p=>{
+      const dx=Math.abs(p.c)*p.a+Math.abs(p.s)*p.b, dz=Math.abs(p.s)*p.a+Math.abs(p.c)*p.b
+      return {right:p.x+dx,front:p.z-dz,low:horizontal?p.x-dx:p.z-dz,high:horizontal?p.x+dx:p.z+dz}
+    })
+    const edge=horizontal?Math.min(...bounds.map(b=>b.front)):Math.max(...bounds.map(b=>b.right))
+    const a=Math.min(...bounds.map(b=>b.low)),b=Math.max(...bounds.map(b=>b.high))
+    const center=(a+b)/2,length=b-a-.26
+    const width=.6
+    const strip=horizontal?shape(null,center,.95,edge-width/2,length,1.8,width):
+      shape(null,edge+width/2,.95,center,width,1.8,length)
+    const hits=groups.filter(g=>g!==bed&&g.parts.some(p=>overlap(strip,p)>.002))
+    if(hits.length||(!horizontal&&edge+width>f.width))
+      issues.push(bed.name+' — проход у кровати уже 60 см ('+(hits.map(g=>g.name).join(', ')||'стена')+')')
+  }
+  return issues
+}
+
 // Отрезок от петли до свободной кромки поворачивается на 90 градусов.
 // Объём створки проверяется с шагом 1°. У холодильника без ручки пробуем обе стороны.
 function swings(f,groups) {
@@ -181,6 +206,16 @@ function swings(f,groups) {
     const [x,z,,side=1,depth=.578]=g.args
     slide(g.name,g,x+side*(depth/2+.048),z,.088,1.024)
   }
+  for(const unit of groups){
+    if(unit.kind==='juniorBed'){
+      const [{x,z}]=unit.args
+      slide('ящики детской кровати',unit,x,z-.566,1.644,.396,.142,.217)
+    }
+    if(unit.kind==='bunkBed'){
+      const [{x,z}]=unit.args
+      slide('ящики нижнего яруса',unit,x+.642,z-.264,.39,1.384,.123,.208)
+    }
+  }
   const pocket=groups.find(g=>g.kind==='pocket')
   const leaf=pocket.parts[0],travel=.91
   slide('санузел',pocket,leaf.x,leaf.z+travel/2,leaf.a*2,leaf.b*2+travel,(leaf.lo+leaf.hi)/2,leaf.hi-leaf.lo)
@@ -214,6 +249,15 @@ function routes(f,groups) {
   ]
   const beds=groups.filter(g=>['doubleBed','lowBed','houseBed','platformBed'].includes(g.kind))
   assert.equal(beds.length,f.number===49?2:1,'Число кроватей в № '+f.number)
+  if(f.level===4)assert(groups.some(g=>g.parts.length&&['wardrobe','sideWardrobe'].includes(g.kind)),'Нет шкафа в № '+f.number)
+  if(f.childBed){
+    const {kind,x,z,w,d}=f.childBed
+    assert.equal(groups.filter(g=>g.kind===kind).length,1,'Детское место в № '+f.number)
+    if(kind==='bunkBed'){
+      goals.push(['лестница кровати',at(x+w/2+.435,z+.72)],['левое место за столом',at(.755,5.321)],['правое место за столом',at(1.797,5.321)])
+    }else if(kind==='cot')goals.push(['кроватка',at(x+w/2+.407,z)])
+    else goals.push(['детская кровать',at(x,z-d/2-.32)])
+  }
   for(const bed of beds){
     const child=bed.kind==='houseBed'
     const head=child||bed.kind==='lowBed'?bed.args[1]:bed.args[2]??2.74
@@ -238,6 +282,8 @@ function routes(f,groups) {
   }
   if(f.number===55)goals.push(['фотостол',at(1.34,-2.19)])
   if(f.number===56)goals.push(['чайный столик',at(2.052,5.754)])
+  if(f.number===62)goals.push(['место за верстаком',at(1.603,5.751)])
+  if(f.number===59)goals.push(['диван',at(6.391,4.891)])
   if(f.number===51)goals.push(['рабочее место',at(2.126,5.486)],['диван',at(6.387,4.871)])
   if(f.glassOffice)goals.push(['кабинет',at(6.17,4.92)])
   // К ручке можно подойти чуть сбоку, фиксированная точка давала ложные сужения.
@@ -277,7 +323,7 @@ function run() {
     const groups=collect(f),moving=swings(f,groups),ways=routes(f,groups)
     doors+=moving.count
     paths+=ways.length
-    const issues=[...collisions(groups),...moving.issues].map(msg=>[msg,0])
+    const issues=[...collisions(groups),...bedsides(f,groups),...moving.issues].map(msg=>[msg,0])
     for(const [name,w] of ways)if(w<60)issues.push(['путь: '+name,w])
     for(const [msg,w] of issues) {
       const key=f.number+' '+msg
@@ -298,4 +344,4 @@ function run() {
   if(total)process.exitCode=1
 }
 if(require.main===module)run()
-module.exports={collect,gap,shape,overlap,collisions,routes,swings}
+module.exports={collect,gap,shape,overlap,collisions,bedsides,routes,swings}

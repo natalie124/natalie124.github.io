@@ -270,7 +270,7 @@ function buildFlat(tools,plan){
   const side=reverse?1:-1
   box(cream,joint-side*.06,1.5,6.785,.14,3,.19)
   box(iron,joint+side*.035,1.705,6.875,.118,2.21,.118)
-  for(const d of [-1,1])curtain(mid+d*(wBay/2-.215),6.43,d,.79,plan.layout===45||plan.number===51?1.89:2.72)
+  for(const d of [-1,1])curtain(mid+d*(wBay/2-.215),6.43,d,.79,plan.layout===45||plan.number===51||plan.number===57?1.89:2.72)
   const start=reverse?divider+.05:0,end=reverse?width:divider-.05
   rail(iron,[start,2.84,6.44],[end,2.84,6.44],.023)
   for(const x of [start+.035,end-.035])rail(iron,[x,2.84,6.44],[x,3,6.44],.015)
@@ -329,7 +329,7 @@ function buildFlat(tools,plan){
   labels[i]=label
   if(pose)views[i]=pose
  }
- const interior=plan.furnish({...tools,...items,lookingGlass,view,lights})||{}
+ const interior=plan.furnish({...tools,...items,lookingGlass,view,lights,childBed:plan.childBed})||{}
  items.finishItems()
  return {...base,...interior,outside,wood:[oak,walnut,...plank],outlook,targets,reflect(pos){mirror(pos);interior.reflect?.(pos)}}
 }
