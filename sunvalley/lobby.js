@@ -140,14 +140,6 @@ function createLobby(){
  }
  ascend.onclick=()=>visitLevel(current.level+1)
  // Кэшируем код, но держим в видеопамяти только одну квартиру.
- function loadScript(name,file){
-  if(window[name])return Promise.resolve()
-  return new Promise((resolve,reject)=>{
-   const script=document.createElement('script')
-   script.src=file;script.onload=resolve;script.onerror=reject
-   document.head.append(script)
-  })
- }
  function releaseFlat(){
   if(!flat)return
   const resources=new Set([...flat.targets,...flat.textures])
@@ -163,24 +155,28 @@ function createLobby(){
   for(const r of resources)r.dispose()
   flat=null
  }
+ async function openFlat(plan,label,valid){
+  await Promise.all(['flat','layouts','styles','interior','flat'+plan.number].map(loadHallScript))
+  if(!valid())return
+  if(flat?.plan!==plan){
+   // Перейти на площадку перед освобождением текущей сцены.
+   if(current===flat)show(upper,flat.plan.view)
+   releaseFlat()
+   flat=buildRoom(plan.level,plan)
+  }
+  const i=label===undefined?0:flat.labels.indexOf(label)
+  if(i<0)throw Error('Нет ракурса '+label+' в № '+plan.number)
+  upper=landings.get(plan.level)
+  chosen=plan
+  if(current===flat)select(i)
+  else show(flat,i)
+ }
  enterFlat.onclick=async()=>{
-  const plan=chosen,name='furnish'+plan.number
+  const plan=chosen
   enterFlat.disabled=ascend.disabled=changeFloor.disabled=true
   enterFlat.textContent='Открываем…'
   try{
-   await Promise.all([
-    loadScript('buildFlat','flat.js'),
-    loadScript('buildLayout','layouts.js'),
-    loadScript('flatStyle','styles.js'),
-    loadScript('createInterior','interior.js'),
-    loadScript(name,'flat'+plan.number+'.js')
-   ])
-   if(!inLobby||current!==upper||chosen!==plan)return
-   if(flat?.plan!==plan){
-    releaseFlat()
-    flat=buildRoom(plan.level,plan)
-   }
-   show(flat)
+   await openFlat(plan,undefined,()=>inLobby&&current===upper&&chosen===plan)
   }catch(e){
    console.error(e)
    if(inLobby&&current===upper&&chosen===plan)show(upper,plan.view)
@@ -583,6 +579,28 @@ function createLobby(){
   enter(){
    controls.enabled=true;eye.aspect=cam.aspect;visitLevel(1)},
   leave(){controls.enabled=false},
+  apartment(){return current.plan&&{number:current.plan.number,labels:current.labels}},
+  async visit(stop,valid){
+   if(!landings.has(stop.level))landings.set(stop.level,buildRoom(stop.level))
+   const floor=landings.get(stop.level)
+   if(stop.number){
+    const plan=floor.flats.find(f=>f.number===stop.number)
+    await openFlat(plan,stop.label,valid)
+   }else{
+    upper=floor
+    chosen=upper.flats[0]
+    show(upper,upper.labels.indexOf(stop.label))
+   }
+  },
+  // Поворот на месте оставляет камеру в проверенной точке, даже в тесной студии.
+  panorama(){
+   const start=eye.position.clone(),dir=controls.target.clone().sub(start)
+   const axis=new T.Vector3(0,1,0)
+   return t=>{
+    controls.target.copy(dir).applyAxisAngle(axis,.063*(1-t)).add(start)
+    controls.update()
+   }
+  },
   draw(){current.reflect?.(eye.position);ren.render(current.room,eye)},resize
  }
 }

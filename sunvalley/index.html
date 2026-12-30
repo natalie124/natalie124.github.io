@@ -94,7 +94,8 @@ header>div:first-child{text-shadow:0 0 5px var(--panel),0 0 14px var(--panel)}
  .hall-nav .panel:has([data-hall="15"]:not([hidden])){grid-template-columns:repeat(4,1fr)}
  .hall-nav .panel:has([data-hall="15"]:not([hidden])) button:nth-child(n){grid-column:span 1}
 }
-</style></head>
+</style>
+<link rel="stylesheet" href="tour.css"></head>
 <body>
 <div class="intro js-intro">
  <picture>
@@ -106,7 +107,10 @@ header>div:first-child{text-shadow:0 0 5px var(--panel),0 0 14px var(--panel)}
 </div>
 <main inert>
 <div class="hall-nav" hidden>
- <button class="gate-control hall-exit">← Во двор</button>
+ <div class="hall-actions">
+  <button class="gate-control hall-exit">← Во двор</button>
+  <button class="gate-control tour-start" aria-label="Автотур" title="Автотур" hidden><span aria-hidden="true">▶</span><span> Автотур</span></button>
+ </div>
  <button class="gate-control flat-enter" hidden>Войти в № 41 →</button>
  <div class="hall-levels">
   <button class="gate-control hall-level">↑ 2 этаж</button>
@@ -118,7 +122,7 @@ header>div:first-child{text-shadow:0 0 5px var(--panel),0 0 14px var(--panel)}
   <button data-hall="6">33–37</button><button data-hall="7">38–40</button>
  </div>
 </div>
-<header><div><small>Солнечная долина &nbsp; / &nbsp; Эскиз 15</small><h1>02 · Ясень</h1><button class="gate-control js-lobby" hidden>Войти →</button><button class="gate-control js-gate" hidden>Открыть калитку</button><div class="dog-controls js-dog-controls" hidden><button class="gate-control js-outer">Открыть внешнюю</button> <button class="gate-control js-inner">Открыть внутреннюю</button></div><div class="js-parking" hidden><button class="gate-control js-side">Западная</button> <button class="gate-control js-barrier">Поднять шлагбаум</button></div><div class="js-shops" hidden><button class="gate-control js-shop-prev" aria-label="Предыдущий ракурс">←</button> <button class="gate-control js-shop-next">Кофейня →</button></div><button class="gate-control js-stop" hidden>К магазинам</button><div class="js-houses" hidden>01 Клён　02 Ясень　03 Липа　04 Дуб</div><button class="gate-control js-office" hidden>Офис продаж →</button></div><div class="panel cycle">
+<header><div><small>Солнечная долина &nbsp; / &nbsp; Эскиз 15</small><h1>02 · Ясень</h1><button class="gate-control js-lobby" hidden>Войти →</button><button class="gate-control js-gate" hidden>Открыть калитку</button><div class="dog-controls js-dog-controls" hidden><button class="gate-control js-outer">Открыть внешнюю</button> <button class="gate-control js-inner">Открыть внутреннюю</button></div><div class="js-parking" hidden><button class="gate-control js-side">Западная</button> <button class="gate-control js-barrier">Поднять шлагбаум</button></div><div class="js-shops" hidden><button class="gate-control js-shop-prev" aria-label="Предыдущий ракурс">←</button> <button class="gate-control js-shop-next">Кофейня →</button></div><button class="gate-control js-stop" hidden>К магазинам</button><div class="js-houses" hidden>01 Клён　02 Ясень　03 Липа　04 Дуб</div><button class="gate-control js-office" hidden>Офис продаж →</button> <button class="gate-control tour-start" hidden>▶ Автотур</button></div><div class="panel cycle">
 <button class="js-play" aria-label="Запустить смену суток">▶</button>
 <label><span><b class="js-phase"></b><time class="js-time"></time></span>
 <input class="js-clock" aria-label="Время суток" type="range" min="0" max="1439" value="840"></label><button class="js-wind" aria-label="Ветер" title="Ветер"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" style="vertical-align:middle"><path d="M3 8h9a3 3 0 1 0-3-3M2 12h17a3 3 0 1 0-3-3M5 16h9a3 3 0 1 1-3 3"/></svg></button>
@@ -126,6 +130,37 @@ header>div:first-child{text-shadow:0 0 5px var(--panel),0 0 14px var(--panel)}
 <div class="panel floors" aria-label="Выделить этаж"></div>
 <div id="hint">Загружаю модель…</div>
 <footer><div class="panel" id="finishes"></div><div class="panel" id="angles"><button data-angle="0">Входы</button><button data-angle="1">Двор</button><button data-angle="2">Сверху</button><button data-angle="3">Скамья</button><button data-angle="4">Подъезд</button><button data-angle="5">Квартал</button><button data-angle="7">Терраса</button><button data-angle="8">Игровая</button><button data-angle="9">Парк</button><button data-angle="10">Пруд</button><button data-angle="11">Барбекю</button><button data-angle="12">Спорт</button><button data-angle="13">Выгул</button><button data-angle="14">Парковка</button><button data-angle="15">Витрины</button><button data-angle="16">Остановки</button></div></footer>
+ <dialog class="tour-menu" aria-labelledby="tour-heading">
+  <button class="tour-dismiss" aria-label="Закрыть">×</button>
+  <small>Ясень · Подъезд 2</small>
+  <h2 id="tour-heading">Выберите экскурсию</h2>
+  <div class="tour-routes"></div>
+  <label class="tour-option"><input type="checkbox"> Голос гида</label>
+  <p class="tour-help">Поверните камеру, чтобы остановиться и осмотреться.</p>
+ </dialog>
+ <section class="tour-player" aria-label="Автотур" hidden>
+  <div class="tour-shade"></div>
+  <div class="tour-top">
+   <button class="tour-back">‹ Маршруты</button>
+   <button class="tour-end">Завершить ×</button>
+  </div>
+  <div class="tour-bottom">
+   <div class="tour-copy" aria-live="polite" aria-atomic="true">
+    <div class="tour-heading"><span class="tour-count"></span><strong></strong></div>
+    <div class="tour-caption"></div>
+   </div>
+   <div class="tour-progress"><div></div></div>
+   <div class="tour-controls">
+    <button class="tour-speed" aria-label="Скорость" title="Скорость">1×</button>
+    <button class="tour-prev" aria-label="Предыдущая остановка">←</button>
+    <button class="tour-play" aria-label="Пауза"></button>
+    <button class="tour-next" aria-label="Следующая остановка">→</button>
+    <button class="tour-voice" aria-label="Голос гида" title="Голос гида" aria-pressed="false">
+     <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9h4l6-5v16l-6-5H3z"/><path class="voice-on" d="M16 9a5 5 0 0 1 0 6m3-9a9 9 0 0 1 0 12"/><path class="voice-off" d="m17 10 4 4m0-4-4 4"/></svg>
+    </button>
+   </div>
+  </div>
+ </section>
 </main>
 <script>
 const intro=document.querySelector('.js-intro'),stage=intro.querySelector('.js-status')
@@ -189,17 +224,29 @@ function cameraChanged(){
 // Интерьер загружается только по кнопке. У него своя камера и тот же WebGL-контекст.
 let lobby=null,inLobby=false,resumeClock=false,resumeWind=false
 const enterHall=$('.js-lobby'),hallNav=$('.hall-nav')
-enterHall.onclick=async()=>{
- enterHall.disabled=true
- enterHall.textContent='Загружаем…'
- try{
-  await Promise.all(['lobby','landing'].map(name=>new Promise((resolve,reject)=>{
-   if(window[name==='lobby'?'createLobby':'buildLanding'])return resolve()
+enterHall.onclick=()=>openHall().catch(error=>{
+ console.error(error)
+ enterHall.textContent='Повторить вход'
+})
+const hallScripts=new Map()
+function loadHallScript(name){
+ if(!hallScripts.has(name)){
+  const pending=new Promise((resolve,reject)=>{
    const script=document.createElement('script')
    script.src=name+'.js';script.onload=resolve;script.onerror=reject
    document.head.append(script)
-  })))
-  if(enterHall.hidden)return
+  })
+  hallScripts.set(name,pending)
+  pending.catch(()=>hallScripts.delete(name))
+ }
+ return hallScripts.get(name)
+}
+async function openHall(valid=()=>!enterHall.hidden){
+ enterHall.disabled=true
+ enterHall.textContent='Загружаем…'
+ try{
+  await Promise.all(['lobby','landing'].map(loadHallScript))
+  if(!valid()||inLobby)return
   lobby??=createLobby()
   resumeClock=!!frame
   resumeWind=$('.js-wind').getAttribute('aria-pressed')==='true'
@@ -208,10 +255,8 @@ enterHall.onclick=async()=>{
   orbit.enabled=false
   inLobby=true
   main.classList.add('in-hall');hallNav.hidden=false
-  lobby.enter();$('.hall-exit').focus()
- }catch(error){
-  console.error(error)
-  enterHall.textContent='Повторить вход'
+  lobby.enter()
+  if(!main.classList.contains('touring'))$('.hall-exit').focus()
  }finally{
   enterHall.disabled=false
   if(enterHall.textContent==='Загружаем…')enterHall.textContent='Войти →'
@@ -245,6 +290,7 @@ function draw({windTime}={}){
 }
 function angle(i=0,view=0){
  enterHall.hidden=i!==4
+ $('header .tour-start').hidden=!window.yasenTourReady||(i!==4&&i!==5)
  $('.js-houses').hidden=i!==5
  $('.js-office').hidden=i!==5
  $('.js-stop').hidden=i!==16
@@ -383,6 +429,7 @@ function paint(){
 schemes.forEach(([label,a,b],i)=>{let el=document.createElement('button');el.innerHTML='<i style="--a:'+a+';--b:'+b+'"></i>'+label;el.onclick=()=>{scheme=i;paint()};$('#finishes').append(el)})
 for(let i=4;i>=0;i--){let el=document.createElement('button');el.textContent=i||'Все';el.dataset.floor=i;el.title=i?'Этаж '+i:'Все этажи';el.onclick=()=>{level=i===level?0:i;paint()};$('.floors').append(el)}
 </script>
+<script defer src="tour.js"></script>
 <script src="town.js"></script>
 <script src="district-valley.js"></script>
 <script src="bbq.js"></script>
