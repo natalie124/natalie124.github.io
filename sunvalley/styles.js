@@ -6,6 +6,14 @@ const timber={
  honey:[0xc0915e,0xc5986b,0xc79862,0xcfa372,0xc69969]
 }
 const flatFinishes={
+ stars:{sage:0x526d8b,pine:0x273f5e,clay:0xc97343,linen:0xf2dbaf,walnut:0x896446,plank:timber.honey},
+ reed:{sage:0x798c70,pine:0x405549,clay:0xcb855d,linen:0xf1e2c9,walnut:0xa37b51,plank:timber.birch},
+ lagoon:{sage:0x367678,pine:0x24474e,clay:0xd68257,linen:0xeee1c9,walnut:0x9b7251,plank:timber.classic},
+ pottery:{sage:0xa04936,pine:0x68372f,clay:0xd58d60,linen:0xf3debe,walnut:0x88563b,plank:timber.honey},
+ atelier:{sage:0x80546a,pine:0x533c54,clay:0xbb705e,linen:0xe5d4c3,walnut:0x996f55,plank:timber.birch},
+ jazz:{sage:0x37524c,pine:0x223333,clay:0xbe7940,linen:0xe0cca6,walnut:0x805038,plank:timber.smoked},
+ mocha:{sage:0x80614b,pine:0x42342f,clay:0xc6784f,linen:0xefdbb6,walnut:0x71452d,plank:timber.classic},
+ cabin:{sage:0x56657b,pine:0x353d51,clay:0xb9573a,linen:0xeed4a8,walnut:0xaa7041,plank:timber.honey},
  family:{sage:0x467576,pine:0x255155,clay:0xcf693e,linen:0xf1cd87,plank:timber.honey},
  nordic:{sage:0xa4b4aa,pine:0x647c71,walnut:0xba9368,oak:0xd1ad80,clay:0x967456,linen:0xe1dbcf,plank:timber.birch},
  studio:{sage:0x284657,pine:0x1d2f38,clay:0xca7044,linen:0xa5b9bb,walnut:0x764a35,plank:timber.smoked},
@@ -23,7 +31,8 @@ const flatFinishes={
  meadow:{sage:0x819a73,pine:0x385f54,linen:0xeaddc1,clay:0xc78946,walnut:0xa87548,plank:timber.birch},
  tea:{sage:0x8b8865,pine:0x595844,clay:0xa7553b,linen:0xe7d7b8,walnut:0x784a31,oak:0xc49763,plank:timber.honey}
 }
-const flatStyles={49:'family',50:'nordic',51:'studio',52:'cottage',53:'garden',54:'loft',55:'gallery',56:'tea',
+const flatStyles={33:'stars',34:'reed',35:'lagoon',36:'pottery',37:'atelier',38:'jazz',39:'mocha',40:'cabin',
+ 49:'family',50:'nordic',51:'studio',52:'cottage',53:'garden',54:'loft',55:'gallery',56:'tea',
  57:'seashore',58:'riviera',59:'cinema',60:'classic',61:'paris',62:'foundry',63:'journey',64:'meadow'}
 function flatStyle({number}){
  const defaultAccent=[0x779184,0xb57254,0x496579,0x66704a,0x986578,0x326c69,0xb77633,0x617591][number-41]

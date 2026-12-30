@@ -111,11 +111,11 @@ function checkInterior(f) {
     pane([center,.78+height/2,6.79,width,height,0],'кухонное окно')
   }
   if(f.extension) pane([f.width+.06,f.sideSill+f.sideHeight/2,f.sideWindow,f.sideWidth,f.sideHeight,Math.PI/2],'торцевое окно')
-  if(f.bay) for(let i=1;i<4;i++) {
+  if(f.bay&&!f.studio) for(let i=1;i<4;i++) {
     const [a,b]=f.bay[i-1], [c,d]=f.bay[i]
     if(a!==c) pane([(a+c)/2,1.77,(b+d)/2,Math.hypot(c-a,d-b),2.08,-Math.atan2(d-b,c-a)],'стекло эркера')
   }
-  assert.equal(panes.length,2+(f.bay?2:0)+(f.extraWindow||f.extension?1:0),label+'число стёкол')
+  assert.equal(panes.length,2+(f.bay&&!f.studio?2:0)+(f.extraWindow||f.extension?1:0),label+'число стёкол')
   return boxes
 }
 const rooms=new Map(flats.map(f=>[f.number,checkInterior(f)]))
@@ -137,17 +137,18 @@ function checkPlan(level) {
   const section=context.yasenSection(level)
   {
     const built=context.buildLanding({...hall,flats:section})
-    if(level>1) {
-      const first=33+(level-1)*8
-      assert.equal(built.level,level)
-      assert.equal(built.labels[1],first+'–'+(first+4))
-      assert.equal(built.labels[2],(first+5)+'–'+(first+7))
-      for(const [i,f] of section.entries()){
-        assert.equal(built.labels[f.view],'№ '+(first+i))
-        assert(built.views[f.view]?.every(Number.isFinite),'Камера у № '+f.number)
-      }
-      expect(hall.panels,[0,1.47,7.726,landing.windowWidth,1.38],'Окно площадки')
+    // На первом этаже ось общего коридора смещена относительно начала координат.
+    const first=33+(level-1)*8
+    assert.equal(built.level,level)
+    assert.equal(built.labels[1],first+'–'+(first+4))
+    assert.equal(built.labels[2],(first+5)+'–'+(first+7))
+    for(const [i,f] of section.entries()){
+      assert.equal(built.labels[f.view],'№ '+(first+i))
+      const pose=built.views[f.view],offset=level===1?-3.24:0
+      assert(pose?.every(Number.isFinite),'Камера у № '+f.number)
+      assert(Math.abs(pose[2]-offset)<.91&&Math.abs(pose[5]-offset)<.91,'Камера вне площадки № '+f.number)
     }
+    if(level>1)expect(hall.panels,[0,1.47,7.726,landing.windowWidth,1.38],'Окно площадки')
     const span=landing.split-landing.left-.04, width=(span-.05)/2
     const center=landing.left-landing.axis+span/2, base=level===1?-3.24:0
     const direction=level===4?-1:1
@@ -184,14 +185,20 @@ function checkPlan(level) {
     expect(doors,f.extension?[0,-f.entry,-90]:[f.entry,0,0],label+'вход')
     expect(hall.doors,f.extension?[n,f.entry-.91,1,f.left-landing.axis,true]:
       [n,(f.street?f.right-f.entry:f.left+f.entry)-landing.axis,s,.91],label+'вход со стороны площадки')
-    const boxes=rooms.get(n)??rooms.get(f.layout)
+    const boxes=rooms.get(n)
+    assert(boxes,label+'интерьер')
     if(f.layout===42) {
       rect([3.99,0,1.56,2.15],'лифт')
       expect(boxes,[4.77,1.5,1.075,1.56,3,2.15],label+'шахта в 3D')
     }
-    if(level===1 && [34,40].includes(n)) {
-      rect([n===34?f.divider:0,3.64,n===34?f.width-f.divider:f.divider,3.2],'эркер холла')
-      continue
+    if(f.studio){
+      const {hallX,hallZ,hallWidth,bedX,bedZ,fridgeX,fridgeZ}=f.studio
+      rect([hallX,hallZ,hallWidth,6.84-hallZ],'эркер холла')
+      expect(boxes,[hallX+hallWidth/2,1.5,(hallZ+6.84)/2,hallWidth,3,6.84-hallZ],label+'граница с холлом')
+      rect([bedX-.457,bedZ-1.004,.914,2.008],'тахта')
+      expect(boxes,[bedX,.186,bedZ,.914,.316,2.008],label+'спальное место')
+      rect([fridgeX-.34,fridgeZ-.3375,.68,.675],'холодильник')
+      expect(boxes,[fridgeX,1.14,fridgeZ,.68,2.28,.675],label+'холодильник')
     }
     // Глубина мебели условная. Сравниваем длину ряда и ось мойки.
     const end=!!f.extension
@@ -213,12 +220,12 @@ function checkPlan(level) {
       expect(boxes,[axis,2.28,2.6,clear+2*frame,.054,.156],label+'перемычка спальни')
       line('M-'+clear/2+' 0H'+clear/2,'ширина проёма спальни')
     }
-    if(f.layout===48){
+    if(f.layout===48&&!f.studio){
       const z=n>=56?4.399:1.379
       rect([f.width-.68,z-.3375,.68,.675],'холодильник')
       expect(boxes,[f.width-.34,1.14,z,.68,2.28,.675],label+'холодильник')
     }
-    if(n===54||n===62){
+    if([38,54,62].includes(n)){
       rect([5.67,1.468,.4,1.024],'место шкафа')
       expect(boxes,[5.914,1.477,1.98,.3,2.954,1.024],label+'шкаф в прихожей')
     }
@@ -227,7 +234,7 @@ function checkPlan(level) {
       rect([x-w/2,z-d/2,w,d],'детское спальное место')
       assert(boxes.some(([u,,v,a,,b])=>near(u,x)&&near(v,z)&&near(a,w)&&near(b,d)),label+'детская кровать')
     }
-    if(n===51||n===59){
+    if([35,51,59].includes(n)){
       assert(!paths.includes("M5.71 6.84V4.56H7.88")&&!boxes.some(([x,y,z])=>near(x,5.71)&&near(y,2.32)&&near(z,5.68)),label+"открытая гостиная")
       if(n===51){
         rect([.513,5.906,1.594,.708],"стол в спальне")
@@ -257,6 +264,5 @@ function checkPlan(level) {
     }
   }
 }
-// Для этажей без интерьеров сверяем план с образцом той же планировки.
 for(const level of [2,3,1,4]) checkPlan(level)
-console.log('Ясень ✓ 4 этажа фасада, 32 квартиры на планах, 4 площадки, 24 интерьера.')
+console.log('Ясень ✓ 4 этажа фасада, 32 квартиры на планах, 4 площадки, 32 интерьера.')

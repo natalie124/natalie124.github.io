@@ -2,6 +2,8 @@
 const {context,flats,recorder,near,T}=require('./geometry-scene.cjs')
 const assert=require('node:assert/strict')
 const names={
+  readingNook:'читальня',aquarium:'аквариум',piano:'пианино',wallTable:'пристенный стол',
+  daybed:'тахта',kitchenette:'кухня студии',
   suitcases:'чемоданы',dollhouse:'кукольный домик',familySofa:'угловой диван',bunkBed:'двухъярусная кровать',cot:'кроватка',juniorBed:'детская кровать',
   houseBed:'детская кровать',headboardShelf:'изголовье с полками',sofaBed:'диван-кровать',platformBed:'подиум',credenza:'комод',plantStand:'этажерка',
   pedestalTable:'стол',trestle:'стол',workstation:'рабочее место',hangingPot:'кашпо',breakfast:'обеденная группа',cameraKit:'фотокамера',
@@ -118,7 +120,7 @@ function collisions(groups) {
 function bedsides(f,groups) {
   const issues=[]
   for(const bed of groups){
-    if(!['doubleBed','lowBed','platformBed','houseBed','bunkBed','cot','juniorBed'].includes(bed.kind))continue
+    if(!['daybed','doubleBed','lowBed','platformBed','houseBed','bunkBed','cot','juniorBed'].includes(bed.kind))continue
     const horizontal=bed.kind==='juniorBed'
     const bounds=bed.parts.map(p=>{
       const dx=Math.abs(p.c)*p.a+Math.abs(p.s)*p.b, dz=Math.abs(p.s)*p.a+Math.abs(p.c)*p.b
@@ -207,6 +209,10 @@ function swings(f,groups) {
     slide(g.name,g,x+side*(depth/2+.048),z,.088,1.024)
   }
   for(const unit of groups){
+    if(unit.kind==='daybed'){
+      const [x,z]=unit.args
+      slide('ящики тахты',unit,x+.705,z,.46,1.968,.178,.265)
+    }
     if(unit.kind==='juniorBed'){
       const [{x,z}]=unit.args
       slide('ящики детской кровати',unit,x,z-.566,1.644,.396,.142,.217)
@@ -245,11 +251,11 @@ function routes(f,groups) {
   const goals=[
     ['балкон',at(doorAxis+opening/4,6.8)],
     ['санузел',at((f.bathX||0)+1.14,1.56)],
-    ['кухня',f.extension?at(1.36,-3.05):at(f.width-1.12,groups.find(g=>['stoneKitchen','kitchen'].includes(g.kind)).args[f.layout===41?1:0]+.8)]
+    ['кухня',f.studio?at(f.studio.kitchenX+(f.number===34?.84:-.84),f.studio.start+.81):f.extension?at(1.36,-3.05):at(f.width-1.12,groups.find(g=>['stoneKitchen','kitchen'].includes(g.kind)).args[f.layout===41?1:0]+.8)]
   ]
-  const beds=groups.filter(g=>['doubleBed','lowBed','houseBed','platformBed'].includes(g.kind))
-  assert.equal(beds.length,f.number===49?2:1,'Число кроватей в № '+f.number)
-  if(f.level===4)assert(groups.some(g=>g.parts.length&&['wardrobe','sideWardrobe'].includes(g.kind)),'Нет шкафа в № '+f.number)
+  const beds=groups.filter(g=>['daybed','doubleBed','lowBed','houseBed','platformBed'].includes(g.kind))
+  assert.equal(beds.length,[33,49].includes(f.number)?2:1,'Число кроватей в № '+f.number)
+  if(f.level===1||f.level===4)assert(groups.some(g=>g.parts.length&&['wardrobe','sideWardrobe'].includes(g.kind)),'Нет шкафа в № '+f.number)
   if(f.childBed){
     const {kind,x,z,w,d}=f.childBed
     assert.equal(groups.filter(g=>g.kind===kind).length,1,'Детское место в № '+f.number)
@@ -259,6 +265,10 @@ function routes(f,groups) {
     else goals.push(['детская кровать',at(x,z-d/2-.32)])
   }
   for(const bed of beds){
+    if(bed.kind==='daybed'){
+      goals.push(['тахта',at(bed.args[0]+.829,bed.args[1])])
+      continue
+    }
     const child=bed.kind==='houseBed'
     const head=child||bed.kind==='lowBed'?bed.args[1]:bed.args[2]??2.74
     goals.push([child?'детская кровать':'кровать',at(bed.args[0]+1.16,head+1.15)])
@@ -277,9 +287,13 @@ function routes(f,groups) {
       goals.push(['шкаф-купе',at(x+side*(depth/2+.511),z)])
     }
   }
-  if(f.number===49){
+  if([33,49].includes(f.number)){
     goals.push(['стол в детской',at(1.982,5.537)])
   }
+  if(f.number===38)goals.push(['пианино',at(1.472,5.693)])
+  if(f.number===35)goals.push(['аквариум',at(3.895,4.87)])
+  if(f.number===34)goals.push(['стол',at(3.481,2.545)])
+  if(f.number===40)goals.push(['стеллаж',at(.821,3.004)],['читальня',at(2.204,2.619)])
   if(f.number===55)goals.push(['фотостол',at(1.34,-2.19)])
   if(f.number===56)goals.push(['чайный столик',at(2.052,5.754)])
   if(f.number===62)goals.push(['место за верстаком',at(1.603,5.751)])

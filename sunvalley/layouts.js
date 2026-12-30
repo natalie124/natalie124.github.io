@@ -1,7 +1,35 @@
 // Индекс планировки равен номеру её образца на втором этаже.
 // Проёмы, встроенная кухня, перегородки и базовые ракурсы общие по вертикали.
 function buildLayout({room,box,soft,pi,cream,oak,pine,walnut,milk,linen,iron,brass,sage,
- partition,balcony,bayWindow,windowWall,wardrobe,kitchen,stoneKitchen,fridge},plan){
+ partition,balcony,kitchenette,bayWindow,windowWall,wardrobe,kitchen,stoneKitchen,fridge},plan){
+ if(plan.studio){
+  const {divider,width,studio:s}=plan,left=plan.number===34
+  const {hallX,hallWidth,hallZ,fridgeX,fridgeZ}=s
+  // Объём вестибюля исключён из жилой части до самой стены балкона.
+  box(cream,hallX+hallWidth/2,1.5,(hallZ+6.84)/2,hallWidth,3,6.84-hallZ)
+  box(cream,.865,1.5,2.6,1.73,3,.105)
+  box(milk,.866,.055,2.666,1.732,.11,.024)
+  box(oak,hallX+hallWidth/2,.055,hallZ-.013,hallWidth,.11,.026)
+  box(oak,divider+(left?-.013:.013),.055,5.24,.026,.11,3.2)
+  if(left)box(cream,4.77,1.5,1.075,1.56,3,2.15)
+  else wardrobe(3.25,3,linen)
+  balcony(left?0:divider,left?divider:width,.72)
+  kitchenette(s)
+  fridge(fridgeX,fridgeZ,linen,{handles:true})
+  const center=plan.balcony.doorAxis
+  return {
+   labels:['Прихожая','Студия','Кухня','У стола','Ниша','Санузел','Балкон','Вход'],
+   views:[[2.577,1.492,.806,2.259,1.161,3.755,83],
+    [center,1.406,6.169,s.bedX+.253,1.005,4.099,78],
+    [left?2.501:3.089,1.442,3.31,s.kitchenX,1.213,3.746,73],
+    [center,1.319,5.91,s.bedX+1.658,1.059,4.83,76],
+    [2.644,1.388,2.753,left?4.368:.472,1.133,3.064,75],
+    [1.60,1.412,1.91,.33,.923,1.31,86],
+    [center,1.49,7.183,center-.94,.971,9.18,74],
+    [3.028,1.42,2.621,2.598,1.171,.18,74]],
+   lights:[[.82,1.26],[2.694,1.532],[left?4.339:1.343,3.035],[center,3.975],[center,6.244]]
+  }
+ }
  switch(plan.layout){
   case 41: {
    for(const [x,z,len] of [[2.6,4.435,4.81],[5.16,4.435,4.81]]){

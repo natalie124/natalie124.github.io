@@ -300,7 +300,8 @@ function buildFlat(tools,plan){
   rail(iron,[a,2.85,6.428],[b,2.85,6.428],.021)
   for(const d of [-1,1]){
    const u=d<0?a+.211:b-r<.4?a+.574:b-.211
-   curtain(u,6.428,d,.77,[44,46].includes(plan.layout)?1.88:2.72)
+   if(plan.studio&&d<0)continue
+   curtain(u,6.428,d,.77,plan.studio||[44,46].includes(plan.layout)?1.88:2.72)
   }
  }
  function balconyDeck(){
@@ -329,7 +330,7 @@ function buildFlat(tools,plan){
   labels[i]=label
   if(pose)views[i]=pose
  }
- const interior=plan.furnish({...tools,...items,lookingGlass,view,lights,childBed:plan.childBed})||{}
+ const interior=plan.furnish({...tools,...items,lookingGlass,view,lights,studio:plan.studio,childBed:plan.childBed})||{}
  items.finishItems()
  return {...base,...interior,outside,wood:[oak,walnut,...plank],outlook,targets,reflect(pos){mirror(pos);interior.reflect?.(pos)}}
 }

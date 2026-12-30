@@ -17,18 +17,17 @@ async function profile() {
     await page.waitForFunction(()=>!document.querySelector('.intro'),null,{timeout:90000})
     await page.locator('[data-angle="4"]').click()
     await page.locator('.js-lobby').click()
-    await page.locator('.hall-level').click()
-    await page.waitForSelector('.flat-enter')
+    await page.getByRole('button',{name:'№ 33',exact:true}).waitFor()
     console.error(await page.evaluate(()=>{
       const gl=ren.getContext(), ext=gl.getExtension('WEBGL_debug_renderer_info')
       return [ext?gl.getParameter(ext.UNMASKED_RENDERER_WEBGL):gl.getParameter(gl.RENDERER),
         gl.drawingBufferWidth,gl.drawingBufferHeight]
     }))
-    let level=2
+    let level=1
     for(const f of process.argv.includes('--reverse')?[...flats].reverse():flats) {
       while(f.level!==level){
         const step=Math.sign(f.level-level)
-        await page.locator(step>0?'.hall-up':'.hall-level').click()
+        await page.locator(step>0&&level>1?'.hall-up':'.hall-level').click()
         level+=step
       }
       await page.locator('[data-hall]').nth(f.view).click()

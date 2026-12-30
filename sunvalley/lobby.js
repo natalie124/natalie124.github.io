@@ -25,8 +25,20 @@ function yasenSection(level=2){
  for(const f of flats){
   f.level=level
   f.number=f.layout+8*(level-2)
-  if(f.layout===48)f.fridgeZ=f.number>=56?4.399:1.379
-  f.glassOffice=f.layout===43&&level<=2
+  if(f.layout===48&&level>1)f.fridgeZ=f.number>=56?4.399:1.379
+  f.glassOffice=f.number===43
+  if(level===1){
+   f.view+=3 // В вестибюле восемь общих ракурсов.
+   if(f.number===34||f.number===40){
+    // У обеих студий эркер остаётся частью общего холла.
+    const left=f.number===34
+    f.studio={hallX:left?f.divider:0,hallWidth:left?f.width-f.divider:f.divider,
+     hallZ:3.64,kitchenX:left?.33:f.width-.33,start:2.71,length:1.88,
+     bedX:left?.504:f.divider+.56,bedZ:left?5.635:5.01,
+     fridgeX:f.width-.34,fridgeZ:left?2.56:2.34}
+   }
+  }
+  if(f.number===35)f.childBed={kind:'cot',x:.445,z:5.737,w:.708,d:1.268}
   // Спальные места в детских зонах и их габариты на плане.
   if(f.number===57)f.childBed={kind:'bunkBed',x:.607,z:3.83,w:1,d:2}
   if(f.number===59)f.childBed={kind:'cot',x:.445,z:5.737,w:.708,d:1.268}
@@ -70,8 +82,10 @@ function createLobby(){
  const keys=[...hallNav.querySelectorAll('[data-hall]')]
  function select(i){
   if(current===upper){
-   const door=i===1?upper.flats[0]:i===2?upper.flats[5]:upper.flats.find(a=>a.view===i)
+   const start=current===ground?6:1
+   const door=i===start?upper.flats[0]:i===start+1?upper.flats[5]:upper.flats.find(a=>a.view===i)
    if(door)chosen=door
+   enterFlat.hidden=current===ground&&!door
    enterFlat.textContent='Войти в № '+chosen.number+' →'
   }
   const [x,y,z,X,Y,Z,f]=views[i]
@@ -101,7 +115,7 @@ function createLobby(){
   }
   keys.forEach((key,j)=>{key.hidden=!floor.labels[j];key.textContent=floor.labels[j]||''})
   enterFlat.hidden=floor!==upper
-  ascend.hidden=floor!==upper||floor.level>=4
+  ascend.hidden=floor===ground||floor!==upper||floor.level>=4
   if(!ascend.hidden)ascend.textContent='↑ '+(floor.level+1)+' этаж'
   changeFloor.textContent=floor===flat?'← На этаж':floor===ground?'↑ 2 этаж':'↓ '+(floor.level-1)+' этаж'
   if(floor===flat){
@@ -113,10 +127,9 @@ function createLobby(){
   select(i)
  }
  function visitLevel(level){
-  if(level===1){show(ground);return}
   if(!landings.has(level))landings.set(level,buildRoom(level))
   // У лифта остаёмся у лифта, с лестницы выходим на площадку.
-  const lift=current===upper&&keys[4].getAttribute('aria-pressed')==='true'
+  const lift=current===upper&&current!==ground&&level>1&&keys[4].getAttribute('aria-pressed')==='true'
   upper=landings.get(level)
   chosen=upper.flats[0]
   show(upper,lift?4:0)
@@ -177,6 +190,7 @@ function createLobby(){
   }
  }
  const ground=buildRoom(1)
+ landings.set(1,ground)
  function buildRoom(level,plan=null){
   const upstairs=level>1
   const inside=!!plan
@@ -523,7 +537,7 @@ function createLobby(){
   foliage.setIndex(indices);foliage.computeVertexNormals()
   room.add(new T.Mesh(foliage,new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide})))
 
-  floor={views,labels,bayGlass,window:frosted.material,lights:[...common.lights,[0,3.08],[-2.8,4],[2.8,4]]}
+  floor={...common,views:views.concat(common.views.slice(labels.length)),labels:labels.concat(common.labels.slice(labels.length)),bayGlass,window:frosted.material,lights:[...common.lights,[0,3.08],[-2.8,4],[2.8,4]]}
   }
   const finish=new T.MeshLambertMaterial()
   // Мягкое затемнение у пола и по углам без карты теней.
@@ -567,7 +581,7 @@ function createLobby(){
  }
  return {
   enter(){
-   controls.enabled=true;eye.aspect=cam.aspect;show(ground)},
+   controls.enabled=true;eye.aspect=cam.aspect;visitLevel(1)},
   leave(){controls.enabled=false},
   draw(){current.reflect?.(eye.position);ren.render(current.room,eye)},resize
  }

@@ -133,6 +133,130 @@ function createInterior({
   cover(x,z,accent,1.68,.43,.794,.34,.046)
   for(const d of [-1,1])pillow(milk,x+d*.37,z+.46,d)
  }
+ function readingNook(){
+  // Неглубокие полки занимают узкую часть ниши, скамья выходит в прихожую.
+  box(walnut,2.419,.218,3.417,.662,.436,.438)
+  soft(sage,2.419,.493,3.417,.662,.12,.438)
+  soft(clay,2.409,.809,3.567,.529,.485,.087,0,0,.183)
+  for(const d of [-1,1])box(oak,.871+d*.812,1.273,3.5,.035,2.546,.271)
+  for(let j=0;j<6;j++){
+   const y=.168+j*.471
+   box(oak,.871,y,3.495,1.593,.038,.278)
+   if(j===5)break
+   for(let k=0;k<2;k++)for(let i=0;i<9;i++){
+    const x=.113+.057*i+.976*k,h=.241+.066*(1+Math.cos(i*j+i+k*.7))
+    book(18*j+9*k+i,x,y+.019+h/2,3.497,.053,h,.216,pi,0,i%4===1)
+   }
+   if(j===2)pot(.873,y+.02,3.496,.092)
+   else for(let i=0;i<3;i++)book(i+8+j*3,.875,y+.043+.048*i,3.488,.048,.348,.208,pi,pi/2)
+  }
+  box(oak,2.215,1.727,3.489,1.034,.04,.282)
+  lamp(0xffdfae,2.221,1.703,3.442,.961,.01,.039)
+  pot(2.197,1.748,3.49,.09)
+  openBook(2.437,.579,3.365)
+ }
+ function aquarium(){
+  const z=4.862
+  box(pine,3.068,.432,z,.59,.813,1.984)
+  for(const i of [-1,0,1])box(oak,3.371,.438,z+i*.653,.024,.76,.647)
+  for(const y of [.882,1.808])box(iron,3.075,y,z,.624,.084,2.021)
+  lamp(0xb7f1f4,3.074,1.754,z,.49,.022,1.941)
+  panel(2.784,1.344,z,1.983,.847,pi/2,c=>{
+   const sea=c.createLinearGradient(0,0,0,.847)
+   sea.addColorStop(0,'#42949b');sea.addColorStop(1,'#092c36')
+   c.fillStyle=sea;c.fillRect(0,0,1.983,.847)
+   c.fillStyle='#95f3e982'
+   for(let i=0;i<58;i++){
+    c.beginPath();c.arc(.11+(i*.313)%1.76,(i*i*.0713)%.84,.003+i%4*.0018,0,2*pi);c.fill()
+   }
+  })
+  const oval=part(new T.SphereGeometry(1,12,8))
+  for(let i=0;i<76;i++){
+   const v=z-.935+i%19*.104
+   oval([0xb69973,0x967454,0xd0b58d][i%3],2.872+Math.floor(i/19)*.139,.935,v,.087,.039+i%5*.006,.074)
+   if(i<19)for(const d of [-1,1]){
+    const h=.091+.185*(.5+.5*Math.cos(i*1.31+d*.37))
+    oval(i%2?0x4b9160:0x718e39,2.897,.943+h,v,.031,h,.044,0,0,.243*d)
+   }
+  }
+  for(let j=0;j<9;j++){
+   const u=3.102+j%3*.064,v=z-.824+j*.204,y=1.167+.42*(.5+.5*Math.sin(j*1.93)),s=j%3?-1:1
+   const color=[0xefaf49,0xf5793f,0x97e2da][j%3]
+   oval(color,u,y,v,.028,.047,.094)
+   for(const d of [-1,1])oval(color,u,y+d*.021,v-s*.095,.012,.039,.018,0,0,s*d*.514)
+   oval(iron,u+.022,y+.01,v+s*.047,.008,.008,.008)
+  }
+  const water=new T.Mesh(new T.BoxGeometry(.573,.841,1.972),new T.MeshPhongMaterial({
+   color:0x6bcede,transparent:true,opacity:.144,depthWrite:false,shininess:38}))
+  water.position.set(3.078,1.342,z)
+  room.add(water)
+ }
+ function piano(z){
+  trestle(.282,z,.471,1.384,.705)
+  box(coal,.284,.743,z,.431,.079,1.356)
+  box(iron,.177,.813,z,.214,.106,1.356)
+  for(const d of [-1,1])box(iron,.389,.788,z+d*.641,.217,.099,.071)
+  for(let j=0;j<52;j++){
+   const v=z+(j-25.5)*.0231
+   box(milk,.382,.797,v,.201,.028,.0219)
+   if(j!==51&&![1,4].includes(j%7))box(coal,.347,.827,v+.01155,.124,.032,.013)
+  }
+  box(coal,.167,.999,z,.026,.291,.723,.175)
+  box(brass,.212,.859,z,.064,.01,.732)
+  for(let j=0;j<3;j++)box(brass,.366,.033,z+(j-1)*.067,.13,.045,.037)
+  box(coal,.279,.045,z,.097,.073,.319)
+  for(const d of [-1,1])for(const v of [-1,1])box(coal,.891+d*.136,.232,z+v*.236,.043,.464,.043)
+  soft(clay,.891,.503,z,.36,.114,.547)
+  const band=part(new T.TorusGeometry(.101,.013,8,24,pi))
+  band(iron,.229,.952,z+.499,1,1,1,0,pi/2)
+  for(const d of [-1,1])soft(coal,.229,.928,z+.499+d*.089,.127,.116,.057)
+ }
+ function wallTable(){
+  box(oak,2.602,.754,4.732,.45,.041,.825)
+  for(const z of [4.435,5.025])rail(walnut,[2.79,.392,z],[2.43,.737,z],.015)
+ }
+ // Кухня студии. Между мойкой и двухконфорочной панелью — рабочая поверхность.
+ function kitchenette({kitchenX:x,start,length}){
+  const s=x<1?1:-1,z=start+length/2
+  box(milk,x,.916,z,.66,.061,length)
+  for(const d of [-1,0,1]){
+   const v=z+d*.63
+   if(!d&&plan.laundry==='kitchen')washer(x+s*.305,v,s,.016)
+   else{
+    box(iron,x,.06,v,.53,.12,.615)
+    box(sage,x,.5,v,.597,.77,.618)
+    box(brass,x+s*.314,.798,v,.027,.018,.226)
+   }
+   box(oak,x-s*.129,2.19,v,.381,1.182,.618)
+   lamp(0xffdfad,x-s*.091,1.594,v,.14,.012,.61)
+   for(let j=0;j<5;j++)box(j%2?cream:linen,x-s*.314,1.274,v+.125*(j-2),.028,.654,.122)
+  }
+  // В студии с тахтой рядом с гарнитуром мойка отделяет плиту от постели.
+  const sink=z+s*.613,hob=z-s*.608
+  box(iron,x,.95,sink,.452,.018,.463)
+  box(coal,x,.962,sink,.404,.009,.421)
+  cylinder(rock,x,.968,sink,.041,.006,.041)
+  rail(brass,[x-s*.257,.947,sink],[x-s*.257,1.24,sink],.016)
+  rail(brass,[x-s*.257,1.24,sink],[x,1.24,sink],.016)
+  cylinder(brass,x,1.211,sink,.018,.076,.018)
+  box(coal,x,.956,hob,.513,.018,.367)
+  for(const d of [-1,1])cylinder(iron,x+d*.12,.967,hob,.102,.009,.102)
+  for(const off of [.36,.57])box(walnut,x+s*.302,off,z-s*.63,.011,.005,.614)
+ }
+ // Полноразмерная односпальная тахта с ящиками и съёмными подушками.
+ function daybed(x,z){
+  box(walnut,x,.186,z,.914,.316,2.008)
+  soft(linen,x,.455,z,.92,.233,2.006)
+  soft(sage,x-.438,.657,z,.09,1.208,2.023)
+  for(const d of [-1,1]){
+   box(oak,x+.464,.178,z+d*.494,.024,.265,.973)
+   box(iron,x+.481,.241,z+d*.494,.019,.021,.161)
+   soft(sage,x-.288,.773,z+.453*d,.215,.449,.889,-.15)
+  }
+  soft(clay,x-.06,.728,z-.66,.216,.398,.406,-.23)
+  soft(pine,x,.59,z+.632,.942,.058,.528)
+  for(let i=0;i<4;i++)box(linen,x,.621,z+.42+i*.035,.911,.004,.014)
+ }
  function kitchen(start,count,color,width=plan.width){
   if(!plan.endKitchen)return runKitchen(start,count,color,width,box,cylinder,lamp,rail,pot)
   // Поворот гарнитура на 90° вдоль задней стены торцевой кухни.
@@ -1262,7 +1386,7 @@ function createInterior({
   drinks.forEach((matrix,i)=>tea.setMatrixAt(i,matrix))
  }
  return {
-  suitcases,dollhouse,brickWall,familySofa,coast,cot,bunkBed,juniorBed,blocks,
+  readingNook,aquarium,piano,wallTable,kitchenette,daybed,suitcases,dollhouse,brickWall,familySofa,coast,cot,bunkBed,juniorBed,blocks,
   houseBed,headboardShelf,sofaBed,platformBed,credenza,paperLight,breakfast,pedestalTable,trestle,plantStand,
   hangingPot,flowerVase,teaSet,cameraKit,workstation,print,
   // Мебель

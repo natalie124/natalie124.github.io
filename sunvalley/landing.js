@@ -41,10 +41,10 @@ function buildLanding({flats,door,box,cylinder,lamp,rail,panel,text,iron,brass,c
   const s=f.street?-1:1,x=f.doorX-axis,n=f.number
   if(f.extension){
    door(n,f.entry-wall,1,right,true)
-   views[f.view]=[right-1.63,1.36,0,right,1.21,wall-f.entry-.43,72]
+   views[f.view]=[right-1.63,1.36,base,right,1.21,z(wall-f.entry-.43),72]
   }else{
    door(n,x,s,wall)
-   views[f.view]=[x-s*.31,1.33,-s*.54,x-s*.458,1.18,s*.89,91]
+   views[f.view]=[x-s*.31,1.33,z(-s*.54),x-s*.458,1.18,z(s*.89),91]
   }
  }
  // Лифт открывается непосредственно в коридор.
@@ -136,7 +136,9 @@ function buildLanding({flats,door,box,cylinder,lamp,rail,panel,text,iron,brass,c
   lamp(0xffeaca,x,2.96,base,.144,.012,.144)
  }
  lights.push([1.19,z(2.68)],[-.81,z(2.47)])
- if(!up)return {lights}
+ const labels=['Площадка',first+'–'+(first+4),(first+5)+'–'+(first+7),'Окно','Лифт']
+ for(const f of flats)labels[f.view]='№ '+f.number
+ if(!up)return {flats,level,lights,views,labels}
  lights.push([0,6.37])
  const rear=(endWall+back)/2
  box(cream,(core+aisle)/2,-.072,rear,aisle-core,.11,back-endWall)
@@ -171,5 +173,5 @@ function buildLanding({flats,door,box,cylinder,lamp,rail,panel,text,iron,brass,c
   c.fillStyle=sky;c.fillRect(0,0,1.54,1.4)
   for(let j=0;j<115;j++){c.fillStyle='#fff8e366';c.fillRect(0,j*.012,1.54,.006)}
  })
- return {flats,level,window:pane.material,lights,views,labels:['Площадка',first+'–'+(first+4),(first+5)+'–'+(first+7),'Окно','Лифт',...flats.map(f=>'№ '+f.number)]}
+ return {flats,level,window:pane.material,lights,views,labels}
 }
